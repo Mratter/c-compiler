@@ -20,7 +20,7 @@ fn classify(ty: &Type, start: usize, parts: &mut [Class]) {
             });
         }
         Type::Array(elem, n) => {
-            for i in 0..*n {
+            for i in 0..n.unwrap_or(0) {
                 classify(elem, start + i * elem.size(), parts);
             }
         }

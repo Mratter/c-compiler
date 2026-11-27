@@ -29,7 +29,7 @@ pub enum Type {
     Record(Record),
     Integer(Integer),
     Pointer(Box<Type>),
-    Array(Box<Type>, usize),
+    Array(Box<Type>, Option<usize>),
 }
 
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
@@ -106,7 +106,7 @@ impl Type {
             Self::Integer(i) => i.size(),
             Self::Float(f) => f.size(),
             Self::Pointer(_) => 8,
-            Self::Array(element, len) => element.size() * len,
+            Self::Array(element, len) => element.size() * len.unwrap_or(0),
         }
     }
     pub fn align(&self) -> usize {
@@ -217,7 +217,7 @@ pub enum Expr {
     Cast(Box<Expr>, Type),
     Local(Local),
     Global(String, Type),
-    StringLiteral(Vec<u8>),
+    StringLiteral(Vec<u8>, Integer),
     Deref(Box<Expr>, Type),
     Address(Box<Expr>),
     Member(Box<Expr>, Field),
@@ -248,9 +248,10 @@ impl Expr {
             Self::Local(var) => var.ty.clone(),
             Self::VaStart(..) | Self::VaEnd(_) | Self::VaCopy(..) => Type::Void,
             Self::VaArg(_, ty) => ty.clone(),
-            Self::StringLiteral(bytes) => {
-                Type::Array(Box::new(Type::Integer(Integer::CHAR)), bytes.len())
-            }
+            Self::StringLiteral(bytes, element) => Type::Array(
+                Box::new(Type::Integer(*element)),
+                Some(bytes.len() / element.size()),
+            ),
             Self::Global(_, ty) | Self::Deref(_, ty) | Self::Call(_, _, ty, _) => ty.clone(),
             Self::Function(_, sig) => Type::Function(sig.clone()),
             Self::BitField(inner, _) => inner.ty(),
@@ -319,7 +320,7 @@ impl Expr {
         }
         matches!(
             self,
-            Self::Local(_) | Self::Global(..) | Self::StringLiteral(_) | Self::Deref(..)
+            Self::Local(_) | Self::Global(..) | Self::StringLiteral(..) | Self::Deref(..)
         )
     }
     pub fn assign(self, rhs: Expr) -> Result<Expr, String> {

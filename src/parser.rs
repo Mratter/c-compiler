@@ -97,6 +97,7 @@ struct Parser<'a> {
     globals: BTreeMap<String, Object>,
     internal: HashSet<String>,
     frame_size: usize,
+    function_name: String,
     result: Type,
 }
 
@@ -111,7 +112,7 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
         ("overflow_arg_area".into(), ptr.clone(), None),
         ("reg_save_area".into(), ptr, None),
     ])?;
-    let va_type = Type::Array(Box::new(Type::Record(va_tag)), 1);
+    let va_type = Type::Array(Box::new(Type::Record(va_tag)), Some(1));
     let builtins = HashMap::from([("__builtin_va_list".into(), Binding::Alias(va_type.clone()))]);
     let mut p = Parser {
         next_label: 0,
@@ -130,6 +131,7 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
         globals: BTreeMap::new(),
         internal: HashSet::new(),
         frame_size: 0,
+        function_name: String::new(),
         result: Type::Integer(Integer::INT),
     };
     let mut functions = Vec::new();
@@ -151,11 +153,11 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
     for (name, obj) in &mut p.globals {
         if obj.defined && obj.ty.size() == 0 {
             if let Type::Array(_, n) = &mut obj.ty
-                && *n == 0
+                && n.is_none()
             {
-                *n = 1;
+                *n = Some(1);
             }
-            if obj.ty.size() == 0 {
+            if obj.ty.size() == 0 && !matches!(obj.ty, Type::Array(_, Some(0))) {
                 return Err(format!("incomplete definition of '{name}'"));
             }
         }
@@ -203,6 +205,70 @@ impl<'a> Parser<'a> {
         self.scopes.iter().rev().find_map(|scope| scope.get(name))
     }
 
+    fn attributes(&mut self) -> Result<(), String> {
+        while matches!(self.peek(), "__attribute__" | "__attribute") {
+            self.take(self.peek());
+            self.expect("(")?;
+            self.expect("(")?;
+            loop {
+                if self.take(")") {
+                    break;
+                }
+                if self.take(",") {
+                    continue;
+                }
+                let word = self.peek();
+                if !matches!(
+                    word.trim_matches('_'),
+                    "unused"
+                        | "used"
+                        | "noinline"
+                        | "always_inline"
+                        | "noclone"
+                        | "noipa"
+                        | "nothrow"
+                        | "pure"
+                        | "const"
+                        | "noreturn"
+                        | "format"
+                        | "format_arg"
+                        | "malloc"
+                        | "alloc_size"
+                        | "nonnull"
+                        | "warn_unused_result"
+                        | "cold"
+                        | "hot"
+                        | "leaf"
+                        | "deprecated"
+                        | "fallthrough"
+                        | "returns_nonnull"
+                        | "access"
+                ) {
+                    return Err(format!("unsupported declaration attribute '{word}'"));
+                }
+                self.take(word);
+                if self.take("(") {
+                    let mut depth = 1;
+                    while depth != 0 {
+                        if self.tokens.is_empty() {
+                            return Err("unterminated attribute".into());
+                        }
+                        match self.peek() {
+                            "(" => depth += 1,
+                            ")" => depth -= 1,
+                            _ => (),
+                        }
+                        self.take(self.peek());
+                    }
+                }
+                if self.peek() != ")" {
+                    self.expect(",")?;
+                }
+            }
+            self.expect(")")?;
+        }
+        Ok(())
+    }
     fn starts_type(&self) -> bool {
         self.is_type_word(self.peek())
     }
@@ -220,6 +286,7 @@ impl<'a> Parser<'a> {
         let mut words = Vec::new();
         let mut base = None;
         loop {
+            self.attributes()?;
             let word = self.peek();
             if q.add(word) {
                 self.take(word);
@@ -463,6 +530,10 @@ impl<'a> Parser<'a> {
     }
 
     fn external_declaration(&mut self) -> Result<Option<Function>, String> {
+        self.attributes()?;
+        if self.take(";") {
+            return Ok(None);
+        }
         if self.take("typedef") {
             self.typedef()?;
             return Ok(None);
@@ -521,6 +592,7 @@ impl<'a> Parser<'a> {
                         params.push(self.declare(p.name.ok_or("missing parameter name")?, p.ty)?);
                     }
                     self.labels.clear();
+                    self.function_name = name.clone();
                     let body = self.block()?;
                     if let Some((name, _)) = self.labels.iter().find(|(_, (_, defined))| !*defined)
                     {
@@ -575,11 +647,11 @@ impl<'a> Parser<'a> {
         }
         if let (Type::Array(a, n), Type::Array(b, m)) = (&obj.ty, &mut *ty)
             && a == b
-            && *m == 0
+            && m.is_none()
         {
             *m = *n;
         }
-        let completing = matches!((&obj.ty,&*ty),(Type::Array(a,0),Type::Array(b,_)) if a==b);
+        let completing = matches!((&obj.ty,&*ty),(Type::Array(a,None),Type::Array(b,_)) if a==b);
         if obj.ty != *ty && !completing {
             return Err(format!("conflicting type of '{name}'"));
         }
@@ -677,7 +749,7 @@ impl<'a> Parser<'a> {
                 if ty.size() == 0 && !matches!(ty, Type::Array(..)) {
                     return Err("incomplete local object".into());
                 }
-                if ty.size() == 0 {
+                if matches!(ty, Type::Array(_, None)) {
                     self.expect("=")?;
                     let entries = self.initializer(&mut ty)?;
                     let var = self.declare(name, ty)?;
@@ -715,27 +787,28 @@ impl<'a> Parser<'a> {
         }
         let braces = self.take("{");
         if let Type::Array(elem, count) = ty {
-            if self.peek().starts_with('"')
-                && matches!(elem.bare(),Type::Integer(i) if i.rank==integer::Rank::Char)
-            {
-                let Expr::StringLiteral(mut bytes) = self.primary()? else {
+            if crate::literal::is_string(self.peek()) && matches!(elem.bare(), Type::Integer(_)) {
+                let Expr::StringLiteral(bytes, element) = self.primary()? else {
                     unreachable!()
                 };
-                if *count == 0 {
-                    *count = bytes.len();
+                if !matches!(elem.bare(), Type::Integer(i) if *i == element || i.rank == integer::Rank::Char && element == Integer::CHAR)
+                {
+                    return Err("incompatible string initializer".into());
                 }
-                if bytes.len() == *count + 1 {
-                    bytes.pop();
-                }
-                if bytes.len() > *count {
+                let width = element.size();
+                let length = bytes.len() / width;
+                let count = *count.get_or_insert(length);
+                if length - 1 > count {
                     return Err("string initializer too long".into());
                 }
-                for (i, b) in bytes.into_iter().enumerate() {
+                for (i, unit) in bytes.chunks_exact(width).take(count).enumerate() {
+                    let mut bits = [0u8; 8];
+                    bits[..width].copy_from_slice(unit);
                     entries.push(InitialValue {
                         bits: None,
-                        offset: offset + i,
+                        offset: offset + i * width,
                         ty: (**elem).clone(),
-                        expr: Expr::Int(b as u64, Integer::INT),
+                        expr: Expr::Int(u64::from_le_bytes(bits), element),
                     });
                 }
             } else {
@@ -744,7 +817,7 @@ impl<'a> Parser<'a> {
                 }
                 let mut i = 0usize;
                 loop {
-                    if *count != 0 && i >= *count {
+                    if count.is_some_and(|n| i >= n) {
                         return Err("too many array initializers".into());
                     }
                     let stride = elem.size();
@@ -762,9 +835,7 @@ impl<'a> Parser<'a> {
                     }
                     self.take(",");
                 }
-                if *count == 0 {
-                    *count = i;
-                }
+                count.get_or_insert(i);
             }
         } else if let Type::Record(record) = ty
             && braces
@@ -1226,29 +1297,62 @@ impl<'a> Parser<'a> {
     }
 
     fn primary(&mut self) -> Result<Expr, String> {
+        if self.take("__func__") {
+            if self.scopes.len() < 2 {
+                return Err("__func__ outside function".into());
+            }
+            let symbol = format!(".Lfunc.{}", self.function_name);
+            let ty = Type::Array(
+                Box::new(Type::Integer(Integer::CHAR).qualified(Qualifiers {
+                    constant: true,
+                    ..Qualifiers::default()
+                })),
+                Some(self.function_name.len() + 1),
+            );
+            self.globals
+                .entry(symbol.clone())
+                .or_insert_with(|| Object {
+                    ty: ty.clone(),
+                    internal: true,
+                    defined: true,
+                    value: Some(
+                        self.function_name
+                            .bytes()
+                            .enumerate()
+                            .map(|(offset, b)| Data {
+                                offset,
+                                width: 1,
+                                value: crate::constant::StaticValue {
+                                    high: 0,
+                                    bits: b as u64,
+                                    symbol: None,
+                                },
+                            })
+                            .collect(),
+                    ),
+                });
+            return Ok(Expr::Global(symbol, ty));
+        }
         let token = self.peek();
         if self.take("(") {
             let expr = self.expression(0)?;
             self.expect(")")?;
             return Ok(expr);
         }
-        if token.starts_with('"') {
-            let mut bytes = Vec::new();
-            while self.peek().starts_with('"') {
+        if crate::literal::is_string(token) {
+            let mut parts = Vec::new();
+            while crate::literal::is_string(self.peek()) {
                 let part = self.peek();
-                bytes.extend(crate::literal::bytes(part)?);
+                parts.push(part);
                 self.take(part);
             }
-            bytes.push(0);
-            return Ok(Expr::StringLiteral(bytes));
+            let (bytes, element) = crate::literal::string(&parts)?;
+            return Ok(Expr::StringLiteral(bytes, element));
         }
-        if token.starts_with('\'') {
+        if crate::literal::quote_offset(token).is_some() {
             self.take(token);
-            let bytes = crate::literal::bytes(token)?;
-            if bytes.len() != 1 {
-                return Err("unsupported character constant".into());
-            }
-            return Ok(Expr::Int(bytes[0] as i8 as i64 as u64, Integer::INT));
+            let (bits, ty) = crate::literal::character(token)?;
+            return Ok(Expr::Int(bits, ty));
         }
         if token.as_bytes()[0].is_ascii_digit() || token.starts_with('.') {
             let hex = token.starts_with("0x") || token.starts_with("0X");
@@ -1263,6 +1367,20 @@ impl<'a> Parser<'a> {
             return integer::constant(token).map(|(n, i)| Expr::Int(n, i));
         }
         let name = self.identifier()?;
+        if name == "__builtin_expect" {
+            self.expect("(")?;
+            let tested = self.expression(1)?;
+            self.expect(",")?;
+            crate::constant::integer(&self.expression(1)?)?;
+            self.expect(")")?;
+            if !tested.ty().arithmetic() {
+                return Err("expected integer expression".into());
+            }
+            return Ok(tested.cast(Type::Integer(Integer::new(integer::Rank::Long, false))));
+        }
+        if let Some(function) = builtin_function(&name) {
+            return Ok(function);
+        }
         if name == "__builtin_offsetof" {
             self.expect("(")?;
             let base = self.base_type()?;
@@ -1371,6 +1489,43 @@ impl<'a> Parser<'a> {
             })
             .ok_or_else(|| format!("undeclared object '{name}'"))
     }
+}
+
+fn builtin_function(name: &str) -> Option<Expr> {
+    let name = name.strip_prefix("__builtin_")?;
+    let void = Type::Void;
+    let int = Type::Integer(Integer::INT);
+    let size = Type::Integer(Integer::SIZE);
+    let ptr = |t| Type::Pointer(Box::new(t));
+    let cptr = |t: Type| {
+        ptr(t.qualified(Qualifiers {
+            constant: true,
+            ..Qualifiers::default()
+        }))
+    };
+    let ch = Type::Integer(Integer::CHAR);
+    let (result, params) = match name {
+        "abort" => (void, vec![]),
+        "exit" | "_Exit" => (void, vec![int]),
+        "memcpy" | "memmove" => (ptr(void.clone()), vec![ptr(void.clone()), cptr(void), size]),
+        "memset" => (ptr(void.clone()), vec![ptr(void), int, size]),
+        "memcmp" => (int, vec![cptr(void.clone()), cptr(void), size]),
+        "strlen" => (size, vec![cptr(ch)]),
+        "strcmp" => (int, vec![cptr(ch.clone()), cptr(ch)]),
+        "fabs" | "floor" | "ceil" | "sqrt" => {
+            (Type::Float(Float::Double), vec![Type::Float(Float::Double)])
+        }
+        _ => return None,
+    };
+    Some(Expr::Function(
+        name.to_owned(),
+        Signature {
+            result: Box::new(result),
+            params,
+            prototype: true,
+            variadic: false,
+        },
+    ))
 }
 
 pub fn binary_precedence(op: &str) -> Option<u8> {

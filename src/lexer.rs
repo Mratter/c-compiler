@@ -38,23 +38,23 @@ pub fn tokenize(source: &str) -> Result<Vec<&str>, String> {
                 }
             }
             i
-        } else if bytes[0].is_ascii_alphabetic() || bytes[0] == b'_' {
-            bytes
-                .iter()
-                .take_while(|b| b.is_ascii_alphanumeric() || **b == b'_')
-                .count()
-        } else if matches!(bytes[0], b'\'' | b'"') {
-            let mut end = 1;
-            while end < bytes.len() && bytes[end] != bytes[0] && bytes[end] != b'\n' {
+        } else if let Some(start) = crate::literal::quote_offset(rest) {
+            let mut end = start + 1;
+            while end < bytes.len() && bytes[end] != bytes[start] && bytes[end] != b'\n' {
                 if bytes[end] == b'\\' {
                     end += 1;
                 }
                 end += 1;
             }
-            if bytes.get(end) != Some(&bytes[0]) {
+            if bytes.get(end) != Some(&bytes[start]) {
                 return Err("unterminated quoted literal".into());
             }
             end + 1
+        } else if bytes[0].is_ascii_alphabetic() || bytes[0] == b'_' {
+            bytes
+                .iter()
+                .take_while(|b| b.is_ascii_alphanumeric() || **b == b'_')
+                .count()
         } else if let Some(op) = [
             "<<=", ">>=", "...", "==", "!=", "<=", ">=", "<<", ">>", "&&", "||", "++", "--", "+=",
             "-=", "*=", "/=", "%=", "&=", "|=", "^=", "->", "##",

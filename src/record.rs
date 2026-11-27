@@ -83,9 +83,11 @@ impl Record {
         let mut align = 1;
         let count = members.len();
         for (index, (name, ty, width)) in members.into_iter().enumerate() {
-            let flexible =
-                matches!(ty, Type::Array(_, 0)) && !self.union && index > 0 && index + 1 == count;
-            if ty.size() == 0 && !flexible {
+            let flexible = matches!(ty, Type::Array(_, None))
+                && !self.union
+                && index > 0
+                && index + 1 == count;
+            if ty.size() == 0 && !flexible && !matches!(ty, Type::Array(_, Some(0))) {
                 return Err(format!("incomplete member '{name}'"));
             }
             if !name.is_empty() && fields.iter().any(|f: &Field| f.name == name) {

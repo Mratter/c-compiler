@@ -20,7 +20,14 @@ mod record;
 mod x86;
 
 fn compile(owned: &[String]) -> Result<String, String> {
-    let tokens = owned.iter().map(String::as_str).collect::<Vec<_>>();
+    let tokens = owned
+        .iter()
+        .map(|s| match s.as_str() {
+            "__inline" | "__inline__" => "inline",
+            "__signed" | "__signed__" => "signed",
+            w => w,
+        })
+        .collect::<Vec<_>>();
     let unit = parser::parse(&tokens)?;
     x86::emit(&unit)
 }

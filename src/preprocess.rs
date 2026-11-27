@@ -3,7 +3,7 @@ use crate::{
     macros::{self, Definition},
 };
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs,
     path::{Path, PathBuf},
 };
@@ -16,20 +16,33 @@ pub fn process(
 ) -> Result<Vec<String>, String> {
     let mut pp = Preprocessor {
         names: HashMap::new(),
+        once: HashSet::new(),
         includes,
         budget: 2_000_000,
         next_id: 0,
     };
-    for name in ["__x86_64__", "__linux__", "__LP64__", "__STDC__"] {
+    for name in [
+        "__x86_64__",
+        "__linux__",
+        "__LP64__",
+        "__STDC__",
+        "__STDC_HOSTED__",
+    ] {
         macros::define(&mut pp.names, name, &["1"], pp.next_id)?;
         pp.next_id += 1;
     }
     for (name, body) in [
+        ("__STDC_VERSION__", "199901L"),
         ("__SIZE_TYPE__", "long unsigned int"),
         ("__PTRDIFF_TYPE__", "long int"),
         ("__WCHAR_TYPE__", "int"),
         ("__WINT_TYPE__", "unsigned int"),
         ("__FLT_MANT_DIG__", "24"),
+        ("__FLT_MAX__", "0x1.fffffep127F"),
+        ("__FLT_MIN__", "0x1p-126F"),
+        ("__DBL_MIN__", "0x1p-1022"),
+        ("__FLT_EPSILON__", "0x1p-23F"),
+        ("__DBL_EPSILON__", "0x1p-52"),
         ("__DBL_MANT_DIG__", "53"),
         ("__LDBL_MANT_DIG__", "64"),
         ("__DBL_MAX_EXP__", "1024"),
@@ -71,6 +84,7 @@ pub fn process(
 
 struct Preprocessor<'a> {
     names: HashMap<String, Definition>,
+    once: HashSet<PathBuf>,
     includes: &'a [PathBuf],
     budget: usize,
     next_id: usize,
@@ -182,6 +196,12 @@ impl Preprocessor<'_> {
                     ));
                 }
                 _ if !enabled => (),
+                ["pragma", "once"] => {
+                    self.once
+                        .insert(fs::canonicalize(path).map_err(|e| e.to_string())?);
+                }
+                ["pragma", "GCC", "diagnostic" | "system_header", ..] => (),
+                ["error", words @ ..] => return Err(format!("#error {}", words.join(" "))),
                 ["define", name, body @ ..] if macros::identifier(name) => {
                     macros::define(&mut self.names, name, body, self.next_id)?;
                     self.next_id += 1;
@@ -237,13 +257,25 @@ impl Preprocessor<'_> {
                         .chain(search)
                         .find(|(p, _)| p.is_file())
                         .ok_or_else(|| format!("header '{name}' not found"))?;
+                    if !self.once.is_empty()
+                        && self
+                            .once
+                            .contains(&fs::canonicalize(&header).map_err(|e| e.to_string())?)
+                    {
+                        continue;
+                    }
                     let contents = fs::read_to_string(&header)
                         .map_err(|e| format!("reading '{name}': {e}"))?;
                     self.file(&contents, &header, depth + 1, resume, output)
                         .map_err(|e| format!("{name}: {e}"))?;
                 }
                 [] => (),
-                [kind, ..] => return Err(format!("unsupported preprocessing directive #{kind}")),
+                [kind, ..] => {
+                    return Err(format!(
+                        "unsupported preprocessing directive #{kind} {}",
+                        directive[1..].join(" ")
+                    ));
+                }
             }
         }
         if !conditions.is_empty() {

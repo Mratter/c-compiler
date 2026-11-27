@@ -92,7 +92,7 @@ pub fn initializer(expr: &Expr) -> Result<StaticValue, String> {
     let mut symbol = None;
     let bits = match expr {
         Expr::Cast(arg, Type::Pointer(_)) => return initializer(arg),
-        Expr::StringLiteral(bytes) => {
+        Expr::StringLiteral(bytes, _) => {
             symbol = Some(Symbol::String(bytes.clone()));
             0
         }
@@ -101,6 +101,9 @@ pub fn initializer(expr: &Expr) -> Result<StaticValue, String> {
             0
         }
         Expr::Address(lvalue) => return address(lvalue),
+        Expr::Deref(..) | Expr::Member(..) if matches!(expr.ty().bare(), Type::Array(..)) => {
+            return address(expr);
+        }
         Expr::Offset {
             base,
             index,
@@ -135,11 +138,11 @@ fn address(expr: &Expr) -> Result<StaticValue, String> {
             bits: 0,
             symbol: Some(Symbol::Object(n.clone())),
         }),
-        Expr::StringLiteral(_) => initializer(expr),
+        Expr::StringLiteral(..) => initializer(expr),
         Expr::Deref(p, _) => initializer(p),
         Expr::Member(base, f) => {
             let mut a = address(base)?;
-            a.bits += f.offset as u64;
+            a.bits = a.bits.wrapping_add(f.offset as u64);
             Ok(a)
         }
         _ => Err("expected static address".into()),

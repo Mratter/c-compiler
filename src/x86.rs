@@ -65,7 +65,7 @@ pub fn emit(unit: &Unit) -> Result<String, String> {
                     crate::constant::Symbol::Object(n) => n.clone(),
                     crate::constant::Symbol::String(bytes) => {
                         let l = out.label();
-                        out.line(".pushsection .rodata");
+                        out.line(".pushsection .rodata\n  .balign 4");
                         out.mark(l);
                         out.bytes(bytes);
                         out.line(".popsection");
@@ -334,9 +334,9 @@ impl Emitter {
                 )
                 .unwrap();
             }
-            Expr::StringLiteral(bytes) => {
+            Expr::StringLiteral(bytes, _) => {
                 let label = self.label();
-                self.line(".pushsection .rodata");
+                self.line(".pushsection .rodata\n  .balign 4");
                 self.mark(label);
                 self.bytes(bytes);
                 self.line(".popsection");

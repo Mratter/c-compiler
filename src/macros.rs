@@ -70,6 +70,11 @@ pub fn define(
                     return Err("invalid or duplicate macro parameter".into());
                 }
                 args.push(arg.into());
+                if let Some(rest) = words.strip_prefix(&["..."]) {
+                    words = rest;
+                    variadic = true;
+                    break;
+                }
                 if words.first() != Some(&",") {
                     break;
                 }
@@ -173,7 +178,7 @@ fn stringify(arg: &[Token]) -> String {
         if i > 0 && t.space {
             out.push(' ');
         }
-        let quoted = t.text.starts_with(['\'', '"']);
+        let quoted = crate::literal::quote_offset(&t.text).is_some();
         for ch in t.text.chars() {
             if quoted && matches!(ch, '"' | '\\') {
                 out.push('\\');

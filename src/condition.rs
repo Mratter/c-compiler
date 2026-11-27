@@ -25,14 +25,11 @@ impl Value {
         if macros::identifier(word) {
             return Ok(Self::boolean(false));
         }
-        if word.starts_with('\'') {
-            let bytes = literal::bytes(word)?;
-            if bytes.len() != 1 {
-                return Err("unsupported character constant in #if".into());
-            }
+        if literal::quote_offset(word).is_some() && !literal::is_string(word) {
+            let (bits, ty) = literal::character(word)?;
             return Ok(Self {
-                bits: bytes[0] as i8 as i64 as u64,
-                unsigned: false,
+                bits,
+                unsigned: ty.unsigned,
             });
         }
         let (bits, radix, explicit_unsigned, _) = crate::integer::parts(word)?;
