@@ -85,11 +85,15 @@ def main():
         gcc_cases = [p for p in groot.rglob("*") if p.suffix in (".c", ".S")
                      and "lib" not in p.relative_to(groot).parts
                      and not p.name.endswith("-lib.c")]
+        local = REPO / "tests"
+        regression = run_suite("regressions", local, local.glob("*.c"))
+        if regression["passed"] != regression["total"]:
+            raise RuntimeError(regression)
         suites = [run_suite("c-testsuite", croot, croot.glob("*.c")),
                   run_suite("gcc-execute", groot, gcc_cases)]
     report = dict(backend="x86-64-linux", optimization="off",
                   image=(REPO / "scripts/image.txt").read_text().strip(),
-                  sources=[p for p in pins if "suite_path" in p], suites=suites)
+                  sources=[p for p in pins if "suite_path" in p], regressions=regression, suites=suites)
     out = Path("/results/x86-64.json")
     with tempfile.NamedTemporaryFile("w", dir=out.parent, delete=False) as f:
         json.dump(report, f, indent=2)

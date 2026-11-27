@@ -4,8 +4,17 @@ use std::{
     process::ExitCode,
 };
 
-fn compile(_source: &str) -> Result<String, String> {
-    Err("C translation units are not implemented".into())
+mod lexer;
+mod parser;
+mod preprocess;
+mod x86;
+
+fn compile(source: &str) -> Result<String, String> {
+    let source = source.replace("\r\n", "\n").replace("\\\n", "");
+    let tokens = lexer::tokenize(&source)?;
+    let tokens = preprocess::process(&tokens)?;
+    let functions = parser::parse(&tokens)?;
+    Ok(x86::emit(&functions))
 }
 
 fn run() -> Result<(), String> {
@@ -28,6 +37,25 @@ fn main() -> ExitCode {
         Err(message) => {
             eprintln!("{message}");
             ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::compile;
+
+    #[test]
+    fn rejects_invalid_scope_lvalues_and_calls() {
+        for source in [
+            "int f(int x) { int x; return 0; }",
+            "int f(void) { {int x;} return x; }",
+            "int f(void) { (3+2)=1; }",
+            "int f(int x) { return f(); }",
+            "int f(int); int f(int x,int y){return x;}",
+            "int f(void) { return 0; } trailing",
+        ] {
+            assert!(compile(source).is_err(), "{source}");
         }
     }
 }
