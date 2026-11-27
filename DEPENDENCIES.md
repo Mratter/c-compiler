@@ -7,7 +7,8 @@ Linux compiler executable from Windows. These tools build the compiler itself.
 
 The x86-64 back end emits GNU assembly for Linux. The test runner invokes the system
 assembler and linker through `gcc -x assembler`. The linker supplies the normal C
-startup objects and glibc. GCC does not translate the C input to the project compiler.
+startup objects and glibc. The suite runner queries GCC for its installed header path
+and passes the include directories to the project preprocessor.
 
 ## Test inputs and tools
 
@@ -28,4 +29,5 @@ Docker Desktop runs the Linux/amd64 manifest of the official GCC Bookworm image
 in `scripts/image.txt`. Python's standard library, tar, GNU binutils and glibc in
 that image run the execution suites. The check disables container networking and
 limits the container to four CPUs and four GB of RAM. Rust and the suite runner
-also limit parallel work to four jobs.
+also limit parallel work to four jobs. Rustfmt formats the Rust source. Clippy checks it
+for common mistakes during development.

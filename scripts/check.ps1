@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
+$previousCargoHome = $env:CARGO_HOME
 Push-Location $root
 try {
     & docker version --format '{{.Server.Version}}'
@@ -7,6 +8,7 @@ try {
     & "$PSScriptRoot/fetch.ps1"
     $cargo = (Get-Command cargo -ErrorAction SilentlyContinue).Source
     if (!$cargo) { $cargo = Join-Path $env:USERPROFILE '.cargo/bin/cargo.exe' }
+    $env:CARGO_HOME = Join-Path $root 'target/cargo-home'
     & $cargo test --locked -- --test-threads=4
     if ($LASTEXITCODE) { throw 'Rust tests failed' }
     $target = 'x86_64-unknown-linux-musl'
@@ -22,4 +24,7 @@ try {
         --mount "type=bind,source=$root/results,target=/results" `
         $image python3 -B /repo/scripts/suites.py
     if ($LASTEXITCODE) { throw 'Linux suite runner failed' }
-} finally { Pop-Location }
+} finally {
+    $env:CARGO_HOME = $previousCargoHome
+    Pop-Location
+}

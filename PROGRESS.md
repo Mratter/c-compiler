@@ -1,34 +1,55 @@
 # Progress
 
-M0 runs end to end. M1 compiles signed int and char functions, nested calls, expressions,
-loops, scoped locals, pointers and single-dimension local arrays. The preprocessor
-handles comments, line splicing, object and function-like macros, quoted and angle-bracket includes, and integer #if/#elif conditions.
-Macros support stringification, token pasting and variadic arguments.
-File-scope objects, extern declarations, void functions and narrow string literals also work.
-The latest complete measurements are in `results/x86-64.json` from `scripts/check.ps1`.
+M0 is complete. M1 has a working x86-64 Linux back end. Run `./scripts/check.ps1`
+from PowerShell with the Docker Desktop Linux engine running.
 
-| x86-64 Linux, default settings | Passed | Total |
-| --- | ---: | ---: |
-| c-testsuite single-exec | 68 | 220 |
-| GCC torture execute | 73 | 1779 |
-| Project execution regressions | 7 | 7 |
+| x86-64 Linux, optimizations off | Passed | Total | Other outcomes |
+| --- | ---: | ---: | --- |
+| c-testsuite single-exec | 69 | 220 | 151 rejected during translation |
+| GCC torture execute | 75 | 1779 | 1248 rejected during translation, 456 require unsupported harness features |
+| Project execution regressions | 8 | 8 | All passed |
 
-The suite exposed no output mismatches in the accepted external cases. A local ABI
-test caught an overwritten fourth argument. The prologue used rcx as a scratch register
-before saving the incoming rcx. The minimized reproducer is `tests/fourth_argument.c`.
+The check builds the compiler, runs its Rust tests and executes the generated programs.
+`results/x86-64.json` identifies the compiler binary by SHA-256, records the input and
+image pins, and lists every case. GCC execute is a baseline at the default settings.
+Its denominator includes the IEEE and builtins sub-suites. The runner counts helper
+translation units as part of their parent test.
+
+## What works
+
+The preprocessor reads headers, expands object and function macros, handles
+stringification and token pasting, and evaluates integer conditional directives.
+The parser resolves typedefs in scope and checks assignments, returns and calls
+for the supported types. The emitter handles signed int and char, pointers,
+fixed-size arrays, file-scope objects, recursion, loops and narrow string literals.
+The system assembler and linker turn its output into Linux executables.
 
 ## Resume here
 
-1. Parse typedef names with block scope and ordinary-name shadowing.
-2. Implement the remaining signed and unsigned integer widths for header declarations.
-3. Lay out structs and unions and parse aggregate initializers.
+1. Implement short, long and unsigned integer types, literal suffixes, promotions and
+   conversions. Exercise the boundaries using GCC reference cases. The compiler reaches
+   the declarations from glibc's stdio header and rejects a long integer type.
+2. Add struct and union layout, member access and aggregate initializers. Struct
+   declarations are the most common first translation error in GCC execute.
+3. Extend declarators for qualified types, function pointers and variadic function
+   prototypes. Rerun both suites and inspect the per-case changes before starting M2.
 
-Git is the larger real-program target. Source archives are cached and verified. The large
-GCC archive exceeded a short download timeout once. The fetch script allows a longer
-transfer. The GitHub API rate limit blocked revision lookup, so use `git ls-remote`.
-The Rustup binaries in the Windows user profile are outside this shell's PATH.
+## Decisions and failures
 
-The GCC result counts each program once, including unimplemented sub-suite harnesses
-and DejaGnu directives. The compiler still lacks the types needed by libc headers.
-Real program builds, optimizer, differential campaign, WebAssembly and browser work
-are pending.
+- Git is the larger real-program target. Its release archive and the zlib, Lua,
+  Lua test and SQLite archives are pinned. Their builds and workloads are pending.
+- A fourth argument went missing because the prologue reused rcx while saving the
+  preceding parameters. `tests/fourth_argument.c` reproduces the wrong result.
+  A C function named rax exposed an assembler syntax error in the function size
+  directive. `tests/register_name.c` covers it.
+- The suite runner reads the pinned archives for every measurement. The GCC archive
+  exceeded a short download timeout during setup. The fetch script allows a longer
+  transfer and verifies the published SHA-512. GitHub's API rate limit blocked
+  revision lookup, so the c-testsuite revision came from `git ls-remote`.
+- The Windows Rustup installation is outside this shell's PATH. The check script
+  finds Cargo under the user profile and uses the bundled Rust linker to build a
+  static Linux compiler from Windows. A rerun waited on the machine-wide package
+  cache. The script now keeps its Cargo cache in `target/cargo-home/`.
+- Execution has been checked only on x86-64 Linux. The SSA optimizer, GCC/Clang
+  differential campaign, WebAssembly back end, browser playground, benchmarks and
+  pipeline tour remain open.
