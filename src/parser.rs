@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::ast::{Expr, Local, Type};
+use crate::integer::{self, Integer};
 
 #[derive(Debug)]
 pub enum Stmt {
@@ -21,7 +22,7 @@ pub struct Object {
     pub ty: Type,
     pub internal: bool,
     pub defined: bool,
-    pub value: Option<i32>,
+    pub value: Option<u64>,
 }
 pub struct Unit {
     pub globals: BTreeMap<String, Object>,
@@ -62,7 +63,7 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
         globals: BTreeMap::new(),
         internal: HashSet::new(),
         frame_size: 0,
-        result: Type::Int,
+        result: Type::Integer(Integer::INT),
     };
     let mut functions = Vec::new();
     while !p.tokens.is_empty() {
@@ -114,7 +115,8 @@ impl<'a> Parser<'a> {
     }
 
     fn starts_type(&self) -> bool {
-        matches!(self.peek(), "int" | "char" | "void")
+        self.peek() == "void"
+            || integer::specifier(self.peek())
             || matches!(self.binding(self.peek()), Some(Binding::Alias(_)))
     }
 
@@ -126,11 +128,16 @@ impl<'a> Parser<'a> {
         }
         if self.take("void") {
             Ok(Type::Void)
-        } else if self.take("char") {
-            Ok(Type::Char)
         } else {
-            self.expect("int")?;
-            Ok(Type::Int)
+            let mut words = Vec::new();
+            while integer::specifier(self.peek()) {
+                words.push(self.peek());
+                self.take(self.peek());
+            }
+            if words.is_empty() {
+                return Err(format!("expected type, found '{}'", self.peek()));
+            }
+            Ok(Type::Integer(integer::declared(&words)?))
         }
     }
 
@@ -173,10 +180,11 @@ impl<'a> Parser<'a> {
                 return Err("array element has void type".into());
             }
             let text = self.peek();
-            let n = integer(text)?;
+            let (n, _) = integer::constant(text)?;
             self.take(text);
             self.expect("]")?;
-            if n <= 0
+            if n == 0
+                || n >= i32::MAX as u64
                 || ty
                     .size()
                     .checked_mul(n as usize)
@@ -244,13 +252,20 @@ impl<'a> Parser<'a> {
                 let value = if self.take("=") {
                     let negative = self.take("-");
                     let token = self.peek();
-                    let n = integer(token)?;
+                    let (n, i) = integer::constant(token)?;
                     self.take(token);
-                    let n = if negative { -n } else { n };
-                    if !object_type.accepts(&Expr::Int(n)) {
+                    let n = if negative {
+                        i.promoted().convert(n.wrapping_neg())
+                    } else {
+                        n
+                    };
+                    if !object_type.accepts(&Expr::Int(n, i)) {
                         return Err("incompatible file-scope initializer".into());
                     }
-                    Some(n)
+                    Some(match object_type {
+                        Type::Integer(t) => t.convert(n),
+                        _ => n,
+                    })
                 } else {
                     None
                 };
@@ -520,6 +535,29 @@ impl<'a> Parser<'a> {
 
     fn prefix(&mut self) -> Result<Expr, String> {
         let token = self.peek();
+        let sizeof = self.take("sizeof");
+        let saved = self.tokens;
+        if self.take("(") && self.starts_type() {
+            let base = self.base_type()?;
+            let ty = self.pointers(base);
+            let ty = self.array_suffix(ty)?;
+            self.expect(")")?;
+            if sizeof {
+                return Self::size_of(ty);
+            }
+            if matches!(ty, Type::Array(..)) {
+                return Err("cast to array type".into());
+            }
+            let arg = self.prefix()?;
+            if ty != Type::Void && arg.ty() == Type::Void {
+                return Err("cast from void".into());
+            }
+            return Ok(Expr::Cast(Box::new(arg), ty));
+        }
+        self.tokens = saved;
+        if sizeof {
+            return Self::size_of(self.prefix()?.ty());
+        }
         if matches!(token, "+" | "-" | "!" | "~" | "&" | "*" | "++" | "--") {
             self.take(token);
             let arg = self.prefix()?;
@@ -529,8 +567,8 @@ impl<'a> Parser<'a> {
                 "&" => Err("address-of needs an lvalue".into()),
                 "++" | "--" => arg.update(token, false),
                 "!" if arg.ty() != Type::Void => Ok(Expr::Unary(token.into(), Box::new(arg))),
-                _ if matches!(arg.ty().decay(), Type::Int | Type::Char) => {
-                    Ok(Expr::Unary(token.into(), Box::new(arg)))
+                _ if matches!(arg.ty().decay(), Type::Integer(_)) => {
+                    Ok(Expr::Unary(token.into(), Box::new(arg.promote())))
                 }
                 _ => Err(format!("invalid operand for '{token}'")),
             };
@@ -549,6 +587,13 @@ impl<'a> Parser<'a> {
                 return Ok(value);
             }
         }
+    }
+
+    fn size_of(ty: Type) -> Result<Expr, String> {
+        if ty == Type::Void {
+            return Err("sizeof needs a complete object type".into());
+        }
+        Ok(Expr::Int(ty.size() as u64, Integer::SIZE))
     }
 
     fn primary(&mut self) -> Result<Expr, String> {
@@ -574,11 +619,11 @@ impl<'a> Parser<'a> {
             if bytes.len() != 1 {
                 return Err("unsupported character constant".into());
             }
-            return Ok(Expr::Int(i32::from(bytes[0] as i8)));
+            return Ok(Expr::Int(bytes[0] as i8 as i64 as u64, Integer::INT));
         }
         if token.as_bytes()[0].is_ascii_digit() {
             self.take(token);
-            return integer(token).map(Expr::Int);
+            return integer::constant(token).map(|(n, i)| Expr::Int(n, i));
         }
         let name = self.identifier()?;
         let local = match self.binding(&name) {
@@ -623,21 +668,6 @@ impl<'a> Parser<'a> {
             })
             .ok_or_else(|| format!("undeclared object '{name}'"))
     }
-}
-
-fn integer(token: &str) -> Result<i32, String> {
-    let (digits, radix) = if let Some(hex) = token
-        .strip_prefix("0x")
-        .or_else(|| token.strip_prefix("0X"))
-    {
-        (hex, 16)
-    } else if token.starts_with('0') {
-        (token, 8)
-    } else {
-        (token, 10)
-    };
-    i32::from_str_radix(digits, radix)
-        .map_err(|_| format!("unsupported integer constant '{token}'"))
 }
 
 pub fn binary_precedence(op: &str) -> Option<u8> {

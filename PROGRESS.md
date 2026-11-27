@@ -5,9 +5,9 @@ from PowerShell with the Docker Desktop Linux engine running.
 
 | x86-64 Linux, optimizations off | Passed | Total | Other outcomes |
 | --- | ---: | ---: | --- |
-| c-testsuite single-exec | 69 | 220 | 151 rejected during translation |
-| GCC torture execute | 75 | 1779 | 1248 rejected during translation, 456 require unsupported harness features |
-| Project execution regressions | 8 | 8 | All passed |
+| c-testsuite single-exec | 83 | 220 | 137 rejected during translation |
+| GCC torture execute | 168 | 1779 | 1155 rejected during translation, 456 require unsupported harness features |
+| Project execution regressions | 9 | 9 | All passed |
 
 The check builds the compiler, runs its Rust tests and executes the generated programs.
 `results/x86-64.json` identifies the compiler binary by SHA-256, records the input and
@@ -20,15 +20,15 @@ translation units as part of their parent test.
 The preprocessor reads headers, expands object and function macros, handles
 stringification and token pasting, and evaluates integer conditional directives.
 The parser resolves typedefs in scope and checks assignments, returns and calls
-for the supported types. The emitter handles signed int and char, pointers,
+for the supported types. The emitter handles LP64 integer types and scalar casts, pointers,
 fixed-size arrays, file-scope objects, recursion, loops and narrow string literals.
 The system assembler and linker turn its output into Linux executables.
 
 ## Resume here
 
-1. Implement short, long and unsigned integer types, literal suffixes, promotions and
-   conversions. Exercise the boundaries using GCC reference cases. The compiler reaches
-   the declarations from glibc's stdio header and rejects a long integer type.
+1. Integer ranks, usual arithmetic conversions, casts and sizeof now work on x86-64.
+   The boundary regression also ran with the pinned image's GCC at -O2. Both outside
+   suites retained every previous pass.
 2. Add struct and union layout, member access and aggregate initializers. Struct
    declarations are the most common first translation error in GCC execute.
 3. Extend declarators for qualified types, function pointers and variadic function

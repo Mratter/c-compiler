@@ -7,6 +7,7 @@ use std::{
 
 mod ast;
 mod condition;
+mod integer;
 mod lexer;
 mod literal;
 mod macros;

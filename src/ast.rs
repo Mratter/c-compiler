@@ -1,8 +1,8 @@
+use crate::integer::Integer;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Type {
     Void,
-    Int,
-    Char,
+    Integer(Integer),
     Pointer(Box<Type>),
     Array(Box<Type>, usize),
 }
@@ -11,8 +11,7 @@ impl Type {
     pub fn size(&self) -> usize {
         match self {
             Self::Void => 0,
-            Self::Int => 4,
-            Self::Char => 1,
+            Self::Integer(i) => i.size(),
             Self::Pointer(_) => 8,
             Self::Array(element, len) => element.size() * len,
         }
@@ -32,9 +31,9 @@ impl Type {
     pub fn accepts(&self, rhs: &Expr) -> bool {
         let source = rhs.ty().decay();
         match self {
-            Self::Int | Self::Char => matches!(source, Self::Int | Self::Char),
+            Self::Integer(_) => matches!(source, Self::Integer(_)),
             Self::Pointer(a) => {
-                matches!(rhs, Expr::Int(0))
+                matches!(rhs, Expr::Int(0, _))
                     || matches!(source, Self::Pointer(ref b) if a == b || **a == Self::Void || **b == Self::Void)
             }
             Self::Void | Self::Array(..) => false,
@@ -50,7 +49,8 @@ pub struct Local {
 
 #[derive(Debug)]
 pub enum Expr {
-    Int(i32),
+    Int(u64, Integer),
+    Cast(Box<Expr>, Type),
     Local(Local),
     Global(String, Type),
     StringLiteral(Vec<u8>),
@@ -76,12 +76,39 @@ impl Expr {
     pub fn ty(&self) -> Type {
         match self {
             Self::Local(var) => var.ty.clone(),
-            Self::StringLiteral(bytes) => Type::Array(Box::new(Type::Char), bytes.len()),
+            Self::StringLiteral(bytes) => {
+                Type::Array(Box::new(Type::Integer(Integer::CHAR)), bytes.len())
+            }
             Self::Global(_, ty) | Self::Deref(_, ty) | Self::Call(_, _, ty) => ty.clone(),
             Self::Address(expr) => Type::Pointer(Box::new(expr.ty())),
             Self::Assign(target, _) | Self::Update { target, .. } => target.ty(),
             Self::Offset { base, .. } => base.ty().decay(),
-            _ => Type::Int,
+            Self::Int(_, i) => Type::Integer(*i),
+            Self::Cast(_, ty) => ty.clone(),
+            Self::Unary(op, arg) if op != "!" => arg.ty(),
+            Self::Binary(op, lhs, _)
+                if !matches!(
+                    op.as_str(),
+                    "==" | "!=" | "<" | ">" | "<=" | ">=" | "&&" | "||"
+                ) =>
+            {
+                lhs.ty()
+            }
+            _ => Type::Integer(Integer::INT),
+        }
+    }
+    pub fn cast(self, ty: Type) -> Self {
+        if self.ty().decay() == ty {
+            self
+        } else {
+            Self::Cast(Box::new(self), ty)
+        }
+    }
+    pub fn promote(self) -> Self {
+        if let Type::Integer(i) = self.ty() {
+            self.cast(Type::Integer(i.promoted()))
+        } else {
+            self
         }
     }
     pub fn is_lvalue(&self) -> bool {
@@ -152,6 +179,14 @@ impl Expr {
                 ));
             }
         }
-        Ok(Self::Binary(op.into(), Box::new(self), Box::new(rhs)))
+        let (lhs, rhs) = match (&left, &right, op) {
+            (Type::Integer(_), Type::Integer(_), "<<" | ">>") => (self.promote(), rhs.promote()),
+            (Type::Integer(a), Type::Integer(b), _) => {
+                let ty = Type::Integer(a.common(*b));
+                (self.cast(ty.clone()), rhs.cast(ty))
+            }
+            _ => (self, rhs),
+        };
+        Ok(Self::Binary(op.into(), Box::new(lhs), Box::new(rhs)))
     }
 }

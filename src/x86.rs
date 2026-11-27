@@ -1,4 +1,5 @@
 use crate::ast::{Expr, Type};
+use crate::integer::{Integer, Rank};
 use crate::parser::{Stmt, Unit};
 use std::fmt::Write;
 
@@ -9,7 +10,7 @@ pub fn emit(unit: &Unit) -> String {
         asm: ".intel_syntax noprefix\n.text\n".into(),
         labels: 0,
         pushed: 0,
-        result: Type::Int,
+        result: Type::Integer(Integer::INT),
     };
     for (name, obj) in &unit.globals {
         if !obj.defined {
@@ -23,8 +24,21 @@ pub fn emit(unit: &Unit) -> String {
         let linkage = if obj.internal { ".local" } else { ".globl" };
         writeln!(out.asm,".att_syntax prefix\n{section}\n{linkage} {name}\n.type {name}, @object\n.balign {}\n{name}:",obj.ty.align()).unwrap();
         match (&obj.ty, obj.value) {
-            (Type::Int, Some(v)) => writeln!(out.asm, "  .long {v}").unwrap(),
-            (Type::Char, Some(v)) => writeln!(out.asm, "  .byte {}", v as i8).unwrap(),
+            (Type::Integer(i), Some(v)) => {
+                let directive = match i.size() {
+                    1 => ".byte",
+                    2 => ".short",
+                    4 => ".long",
+                    8 => ".quad",
+                    _ => unreachable!(),
+                };
+                writeln!(
+                    out.asm,
+                    "  {directive} 0x{:x}",
+                    v & (u64::MAX >> (64 - 8 * i.size()))
+                )
+                .unwrap();
+            }
             _ => writeln!(out.asm, "  .zero {}", obj.ty.size()).unwrap(),
         }
         writeln!(out.asm, ".size {name}, .-{name}").unwrap();
@@ -109,9 +123,7 @@ impl Emitter {
                 if let Some(value) = expr {
                     self.expr(value);
                 }
-                if self.result == Type::Char {
-                    self.line("movsx eax, al");
-                }
+                self.convert(&self.result.clone());
                 self.line("leave\n  ret");
             }
             Stmt::If(cond, yes, no) => {
@@ -162,11 +174,7 @@ impl Emitter {
 
     fn test(&mut self, expr: &Expr) {
         self.expr(expr);
-        self.line(if matches!(expr.ty().decay(), Type::Pointer(_)) {
-            "test rax, rax"
-        } else {
-            "test eax, eax"
-        });
+        self.line("test rax, rax");
     }
 
     fn address(&mut self, expr: &Expr) {
@@ -200,27 +208,60 @@ impl Emitter {
     }
 
     fn load(&mut self, ty: &Type) {
-        match ty {
-            Type::Int => self.line("mov eax, DWORD PTR [rax]"),
-            Type::Char => self.line("movsx eax, BYTE PTR [rax]"),
-            Type::Pointer(_) => self.line("mov rax, QWORD PTR [rax]"),
+        let instruction = match ty {
+            Type::Array(..) => return,
             Type::Void => unreachable!("void object"),
-            Type::Array(..) => (),
-        }
+            Type::Integer(i) => match (i.size(), i.unsigned) {
+                (1, true) => "movzx eax, BYTE PTR [rax]",
+                (1, false) => "movsx rax, BYTE PTR [rax]",
+                (2, true) => "movzx eax, WORD PTR [rax]",
+                (2, false) => "movsx rax, WORD PTR [rax]",
+                (4, true) => "mov eax, DWORD PTR [rax]",
+                (4, false) => "movsxd rax, DWORD PTR [rax]",
+                (8, _) => "mov rax, QWORD PTR [rax]",
+                _ => unreachable!(),
+            },
+            Type::Pointer(_) => "mov rax, QWORD PTR [rax]",
+        };
+        self.line(instruction);
+    }
+
+    // Every scalar expression leaves its sign- or zero-extended value in rax.
+    fn convert(&mut self, ty: &Type) {
+        let Type::Integer(i) = ty else {
+            return;
+        };
+        let instruction = match (i.rank, i.unsigned) {
+            (Rank::Bool, _) => "test rax, rax\n  setne al\n  movzx eax, al",
+            (Rank::Char, true) => "movzx eax, al",
+            (Rank::Char, false) => "movsx rax, al",
+            (Rank::Short, true) => "movzx eax, ax",
+            (Rank::Short, false) => "movsx rax, ax",
+            (Rank::Int, true) => "mov eax, eax",
+            (Rank::Int, false) => "movsxd rax, eax",
+            _ => return,
+        };
+        self.line(instruction);
     }
 
     fn store(&mut self, ty: &Type) {
-        self.line(match ty {
-            Type::Int => "mov DWORD PTR [r11], eax",
-            Type::Char => "mov BYTE PTR [r11], al\n  movsx eax, al",
-            Type::Pointer(_) => "mov QWORD PTR [r11], rax",
-            Type::Void | Type::Array(..) => unreachable!("invalid assignment"),
+        self.convert(ty);
+        self.line(match ty.size() {
+            1 => "mov BYTE PTR [r11], al",
+            2 => "mov WORD PTR [r11], ax",
+            4 => "mov DWORD PTR [r11], eax",
+            8 => "mov QWORD PTR [r11], rax",
+            _ => unreachable!("invalid scalar store"),
         });
     }
 
     fn expr(&mut self, expr: &Expr) {
         match expr {
-            Expr::Int(n) => writeln!(self.asm, "  mov eax, {n}").unwrap(),
+            Expr::Int(n, _) => writeln!(self.asm, "  mov rax, 0x{n:x}").unwrap(),
+            Expr::Cast(arg, ty) => {
+                self.expr(arg);
+                self.convert(ty);
+            }
             Expr::Local(_) | Expr::Deref(..) | Expr::Global(..) | Expr::StringLiteral(..) => {
                 self.address(expr);
                 self.load(&expr.ty());
@@ -249,7 +290,7 @@ impl Emitter {
                 if let Type::Pointer(elem) = &ty {
                     writeln!(self.asm, "  {op} rax, {}", elem.size()).unwrap();
                 } else {
-                    writeln!(self.asm, "  {op} eax, 1").unwrap();
+                    writeln!(self.asm, "  {op} rax, 1").unwrap();
                 }
                 self.store(&ty);
                 if *post {
@@ -264,7 +305,7 @@ impl Emitter {
                 self.expr(base);
                 self.push();
                 self.expr(index);
-                self.line("movsxd rcx, eax");
+                self.line("mov rcx, rax");
                 let Type::Pointer(element) = base.ty().decay() else {
                     unreachable!()
                 };
@@ -284,11 +325,12 @@ impl Emitter {
                 }
                 self.expr(arg);
                 match op.as_str() {
-                    "-" => self.line("neg eax"),
-                    "~" => self.line("not eax"),
+                    "-" => self.line("neg rax"),
+                    "~" => self.line("not rax"),
                     "+" => (),
                     _ => unreachable!(),
                 }
+                self.convert(&expr.ty());
             }
             Expr::Binary(op, lhs, rhs) if matches!(op.as_str(), "&&" | "||") => {
                 let end = self.label();
@@ -304,30 +346,36 @@ impl Emitter {
                 self.expr(rhs);
                 self.line("mov rcx, rax");
                 self.pop("rax");
+                let unsigned = matches!(lhs.ty().decay(),Type::Integer(i) if i.unsigned)
+                    || matches!(lhs.ty().decay(), Type::Pointer(_))
+                    || matches!(rhs.ty().decay(), Type::Pointer(_));
                 match op.as_str() {
-                    "+" => self.line("add eax, ecx"),
-                    "-" => self.line("sub eax, ecx"),
-                    "*" => self.line("imul eax, ecx"),
-                    "/" => self.line("cdq\n  idiv ecx"),
-                    "%" => self.line("cdq\n  idiv ecx\n  mov eax, edx"),
-                    "&" => self.line("and eax, ecx"),
-                    "|" => self.line("or eax, ecx"),
-                    "^" => self.line("xor eax, ecx"),
-                    "<<" => self.line("sal eax, cl"),
-                    ">>" => self.line("sar eax, cl"),
-                    cmp => {
-                        let pointer = matches!(lhs.ty().decay(), Type::Pointer(_))
-                            || matches!(rhs.ty().decay(), Type::Pointer(_));
-                        self.line(if pointer {
-                            "cmp rax, rcx"
+                    "+" => self.line("add rax, rcx"),
+                    "-" => self.line("sub rax, rcx"),
+                    "*" => self.line("imul rax, rcx"),
+                    "/" | "%" => {
+                        self.line(if unsigned {
+                            "xor edx, edx\n  div rcx"
                         } else {
-                            "cmp eax, ecx"
+                            "cqo\n  idiv rcx"
                         });
+                        if op == "%" {
+                            self.line("mov rax, rdx");
+                        }
+                    }
+                    "&" => self.line("and rax, rcx"),
+                    "|" => self.line("or rax, rcx"),
+                    "^" => self.line("xor rax, rcx"),
+                    "<<" => self.line("shl rax, cl"),
+                    ">>" if unsigned => self.line("shr rax, cl"),
+                    ">>" => self.line("sar rax, cl"),
+                    cmp => {
+                        self.line("cmp rax, rcx");
                         let flag = match cmp {
-                            "<" if pointer => "b",
-                            "<=" if pointer => "be",
-                            ">" if pointer => "a",
-                            ">=" if pointer => "ae",
+                            "<" if unsigned => "b",
+                            "<=" if unsigned => "be",
+                            ">" if unsigned => "a",
+                            ">=" if unsigned => "ae",
                             "==" => "e",
                             "!=" => "ne",
                             "<" => "l",
@@ -339,13 +387,12 @@ impl Emitter {
                         writeln!(self.asm, "  set{flag} al\n  movzx eax, al").unwrap();
                     }
                 }
+                self.convert(&expr.ty());
             }
             Expr::Call(name, args, result) => {
                 for (arg, ty) in args {
                     self.expr(arg);
-                    if *ty == Type::Char {
-                        self.line("movsx eax, al");
-                    }
+                    self.convert(ty);
                     self.push();
                 }
                 for reg in ARGUMENTS.iter().take(args.len()).rev() {
@@ -364,9 +411,10 @@ impl Emitter {
                 if pad {
                     self.line("add rsp, 8");
                 }
-                if *result == Type::Char {
-                    self.line("movsx eax, al");
+                if matches!(result,Type::Integer(i) if i.rank==Rank::Bool) {
+                    self.line("movzx eax, al");
                 }
+                self.convert(result);
             }
         }
     }

@@ -35,31 +35,8 @@ impl Value {
                 unsigned: false,
             });
         }
-        let digits = word.trim_end_matches(['u', 'U', 'l', 'L']);
-        let suffix = &word[digits.len()..];
-        if suffix.contains("lL")
-            || suffix.contains("Ll")
-            || !matches!(
-                suffix.to_ascii_lowercase().as_str(),
-                "" | "u" | "l" | "ll" | "ul" | "ull" | "lu" | "llu"
-            )
-        {
-            return Err(format!("invalid integer suffix in '{word}'"));
-        }
-        let (digits, base) = if let Some(s) = digits
-            .strip_prefix("0x")
-            .or_else(|| digits.strip_prefix("0X"))
-        {
-            (s, 16)
-        } else if digits.starts_with('0') {
-            (digits, 8)
-        } else {
-            (digits, 10)
-        };
-        let bits = u64::from_str_radix(digits, base)
-            .map_err(|_| format!("invalid integer in #if: '{word}'"))?;
-        let unsigned =
-            suffix.to_ascii_lowercase().contains('u') || (base != 10 && bits > i64::MAX as u64);
+        let (bits, radix, explicit_unsigned, _) = crate::integer::parts(word)?;
+        let unsigned = explicit_unsigned || (radix != 10 && bits > i64::MAX as u64);
         if !unsigned && bits > i64::MAX as u64 {
             return Err("signed preprocessing constant out of range".into());
         }
