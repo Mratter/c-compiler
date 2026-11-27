@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import shutil
 import tempfile
 
 
@@ -21,7 +22,7 @@ def oracle_tools(archives, pins):
         yield root, env
 
 
-def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 129)):
+def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 1025)):
     with oracle_tools(archives,pins) as (root,env):
         header = "-I" + str(root / "usr/include/csmith")
         versions = {d: subprocess.check_output([d, "--version"], env=env, text=True).splitlines()[0]
@@ -55,7 +56,9 @@ def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 129)
             def diagnostic(stage, proc):
                 return {"stage": stage, "exit": proc.returncode,
                         "diagnostic": proc.stderr.decode(errors="replace").replace(str(root), "<tools>")[:600]}
-            generated = run(["csmith", "--seed", str(seed)])
+            flags = [] if seed <= 128 else ["--max-funcs", "5", "--max-block-depth", "3", "--max-expr-complexity", "5"]
+            row["generator_flags"] = flags
+            generated = run(["csmith", "--seed", str(seed), *flags])
             generated.check_returncode()
             source.write_bytes(generated.stdout)
             row["source_sha256"] = hashlib.sha256(generated.stdout).hexdigest()
@@ -80,6 +83,7 @@ def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 129)
                 status = next(c["stage"] + " failed" for c in candidates if c["stage"] != "executed")
             else:
                 status = "matched"
+            shutil.rmtree(work)
             return dict(row, status=status)
 
         with ThreadPoolExecutor(max_workers=4) as pool:
