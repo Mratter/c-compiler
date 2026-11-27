@@ -55,7 +55,12 @@ pub fn emit(unit: &Unit) -> String {
         }
         out.statement(&f.body);
         out.line("xor eax, eax\n  leave\n  ret");
-        writeln!(out.asm, ".size \"{0}\", .-\"{0}\"", f.name).unwrap();
+        writeln!(
+            out.asm,
+            ".att_syntax prefix\n.size {0}, .-{0}\n.intel_syntax noprefix",
+            f.name
+        )
+        .unwrap();
     }
     out.asm
         .push_str(".section .note.GNU-stack,\"\",@progbits\n");
