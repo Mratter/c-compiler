@@ -23,10 +23,10 @@
   ],
   "regressions": {
     "name": "regressions",
-    "passed": 5,
-    "total": 5,
+    "passed": 7,
+    "total": 7,
     "counts": {
-      "passed": 5
+      "passed": 7
     },
     "cases": [
       {
@@ -46,7 +46,15 @@
         "status": "passed"
       },
       {
+        "case": "macro_operators.c",
+        "status": "passed"
+      },
+      {
         "case": "pointers.c",
+        "status": "passed"
+      },
+      {
+        "case": "register_name.c",
         "status": "passed"
       }
     ]
@@ -54,11 +62,11 @@
   "suites": [
     {
       "name": "c-testsuite",
-      "passed": 63,
+      "passed": 68,
       "total": 220,
       "counts": {
-        "passed": 63,
-        "translation rejected": 157
+        "passed": 68,
+        "translation rejected": 152
       },
       "cases": [
         {
@@ -231,7 +239,7 @@
         {
           "case": "00040.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00041.c",
@@ -310,7 +318,7 @@
         {
           "case": "00056.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00057.c",
@@ -426,18 +434,15 @@
         },
         {
           "case": "00083.c",
-          "status": "translation rejected",
-          "reason": "unsupported or duplicate macro parameter"
+          "status": "passed"
         },
         {
           "case": "00084.c",
-          "status": "translation rejected",
-          "reason": "unsupported or duplicate macro parameter"
+          "status": "passed"
         },
         {
           "case": "00085.c",
-          "status": "translation rejected",
-          "reason": "unsupported or duplicate macro parameter"
+          "status": "passed"
         },
         {
           "case": "00086.c",
@@ -494,8 +499,7 @@
         },
         {
           "case": "00097.c",
-          "status": "translation rejected",
-          "reason": "unsupported or duplicate macro parameter"
+          "status": "passed"
         },
         {
           "case": "00098.c",
@@ -627,7 +631,7 @@
         {
           "case": "00125.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00126.c",
@@ -655,12 +659,12 @@
         {
           "case": "00131.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00132.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00133.c",
@@ -684,7 +688,7 @@
         {
           "case": "00137.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected ';', found '?'"
         },
         {
           "case": "00138.c",
@@ -702,8 +706,7 @@
         },
         {
           "case": "00141.c",
-          "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "status": "passed"
         },
         {
           "case": "00142.c",
@@ -766,7 +769,7 @@
         {
           "case": "00154.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00155.c",
@@ -776,32 +779,32 @@
         {
           "case": "00156.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00157.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00158.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00159.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00160.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00161.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00162.c",
@@ -811,232 +814,232 @@
         {
           "case": "00163.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00164.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00165.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00166.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00167.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00168.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00169.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00170.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00171.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00172.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00173.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00174.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00175.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00176.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00177.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00178.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00179.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00180.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00181.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00182.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00183.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00184.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00185.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00186.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00187.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00188.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00189.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00190.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00191.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00192.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00193.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00194.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00195.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00196.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00197.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00198.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00199.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00200.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00201.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00202.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00203.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00204.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00205.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00206.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "unsupported preprocessing directive #pragma"
         },
         {
           "case": "00207.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00208.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00209.c",
@@ -1056,7 +1059,7 @@
         {
           "case": "00212.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00213.c",
@@ -1076,7 +1079,7 @@
         {
           "case": "00216.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00217.c",
@@ -1091,12 +1094,12 @@
         {
           "case": "00219.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00220.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "wchar.h: bits/wchar.h: unexpected ''\\0'' in #if"
         }
       ]
     },
@@ -1113,7 +1116,7 @@
         {
           "case": "20000112-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20000113-1.c",
@@ -1137,7 +1140,7 @@
         {
           "case": "20000223-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected an identifier, found 'const'"
         },
         {
           "case": "20000224-1.c",
@@ -1150,7 +1153,7 @@
         {
           "case": "20000227-1.c",
           "status": "translation rejected",
-          "reason": "/tmp/tmpkat71pmp/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
+          "reason": "/tmp/tmpaf1j4779/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
         },
         {
           "case": "20000313-1.c",
@@ -1413,12 +1416,12 @@
         {
           "case": "20000910-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20000910-2.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20000914-1.c",
@@ -1870,7 +1873,7 @@
         {
           "case": "20020307-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20020314-1.c",
@@ -2049,7 +2052,7 @@
         {
           "case": "20021010-2.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20021011-1.c",
@@ -2097,7 +2100,7 @@
         {
           "case": "20021120-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'volatile'"
         },
         {
           "case": "20021120-2.c",
@@ -2378,7 +2381,7 @@
         {
           "case": "20031204-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20031211-1.c",
@@ -2577,7 +2580,7 @@
         {
           "case": "20040823-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20040831-1.c",
@@ -2592,7 +2595,7 @@
         {
           "case": "20041011-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20041019-1.c",
@@ -2692,7 +2695,7 @@
         {
           "case": "20050121-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "non-prototype function declaration is unsupported"
         },
         {
           "case": "20050124-1.c",
@@ -2701,17 +2704,17 @@
         {
           "case": "20050125-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20050131-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20050203-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20050215-1.c",
@@ -3245,7 +3248,7 @@
         {
           "case": "20120111-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20120207-1.c",
@@ -3420,7 +3423,7 @@
         {
           "case": "20221006-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20230509-1.c",
@@ -3534,7 +3537,7 @@
         {
           "case": "920501-6.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "920501-7.c",
@@ -3624,7 +3627,7 @@
         {
           "case": "920726-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "920728-1.c",
@@ -3644,7 +3647,7 @@
         {
           "case": "920810-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "920812-1.c",
@@ -4143,7 +4146,7 @@
         {
           "case": "941014-2.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "941015-1.c",
@@ -4339,17 +4342,17 @@
         {
           "case": "960311-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "960311-2.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "960311-3.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "960312-1.c",
@@ -4374,7 +4377,7 @@
         {
           "case": "960327-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "960402-1.c",
@@ -4613,7 +4616,7 @@
         {
           "case": "980707-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "980709-1.c",
@@ -4722,7 +4725,7 @@
         {
           "case": "990513-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "990524-1.c",
@@ -4756,7 +4759,7 @@
         {
           "case": "990628-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "990804-1.c",
@@ -5042,7 +5045,7 @@
         {
           "case": "bitops-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found '__attribute__'"
         },
         {
           "case": "bswap-1.c",
@@ -5480,7 +5483,7 @@
         {
           "case": "const-addr-expr-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "conversion.c",
@@ -6158,7 +6161,7 @@
         {
           "case": "memchr-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "memcpy-1.c",
@@ -6168,27 +6171,27 @@
         {
           "case": "memcpy-2.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "memcpy-bi.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "memset-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "memset-2.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "memset-3.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "memset-4.c",
@@ -6198,7 +6201,7 @@
         {
           "case": "minmaxcmp-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found '_Bool'"
         },
         {
           "case": "mod-1.c",
@@ -6298,7 +6301,7 @@
         {
           "case": "postmod-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'float'"
         },
         {
           "case": "pr100453.c",
@@ -6328,7 +6331,7 @@
         {
           "case": "pr103209.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr103255.c",
@@ -6413,7 +6416,7 @@
         {
           "case": "pr107881-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found '_Bool'"
         },
         {
           "case": "pr108064.c",
@@ -6503,7 +6506,7 @@
         {
           "case": "pr110666-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "missing parameter name"
         },
         {
           "case": "pr110817-1.c",
@@ -6563,7 +6566,7 @@
         {
           "case": "pr111431-1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found '__attribute__'"
         },
         {
           "case": "pr111469-1.c",
@@ -6598,7 +6601,7 @@
         {
           "case": "pr114207.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr114396.c",
@@ -6917,7 +6920,7 @@
         {
           "case": "pr28982a.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'float'"
         },
         {
           "case": "pr28982b.c",
@@ -7385,7 +7388,7 @@
         {
           "case": "pr41463.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr41750.c",
@@ -8111,7 +8114,7 @@
         {
           "case": "pr58831.c",
           "status": "translation rejected",
-          "reason": "assert.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'const'"
         },
         {
           "case": "pr58943.c",
@@ -8550,22 +8553,22 @@
         {
           "case": "pr69320-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr69320-2.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr69320-3.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr69320-4.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr69403.c",
@@ -9065,7 +9068,7 @@
         {
           "case": "pr88904.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'volatile'"
         },
         {
           "case": "pr89195.c",
@@ -9435,17 +9438,17 @@
         {
           "case": "return-addr.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "scal-to-vec1.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'volatile'"
         },
         {
           "case": "scal-to-vec2.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "scal-to-vec3.c",
@@ -9535,12 +9538,12 @@
         {
           "case": "strcmp-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "strcpy-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "strcpy-2.c",
@@ -9595,32 +9598,32 @@
         {
           "case": "strlen-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "strlen-2.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "strlen-3.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "strlen-4.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'const'"
         },
         {
           "case": "strlen-5.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "strlen-6.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "strlen-7.c",
@@ -9665,7 +9668,7 @@
         {
           "case": "struct-ret-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "struct-ret-2.c",
@@ -9770,12 +9773,12 @@
         {
           "case": "va-arg-21.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "conflicting definition of '__attribute__'"
         },
         {
           "case": "va-arg-22.c",
           "status": "translation rejected",
-          "reason": "macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-23.c",
@@ -9785,7 +9788,7 @@
         {
           "case": "va-arg-24.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-26.c",

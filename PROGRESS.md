@@ -3,14 +3,15 @@
 M0 runs end to end. M1 compiles signed int and char functions, nested calls, expressions,
 loops, scoped locals, pointers and single-dimension local arrays. The preprocessor
 handles comments, line splicing, object and function-like macros, quoted and angle-bracket includes, and integer #if/#elif conditions.
+Macros support stringification, token pasting and variadic arguments.
 File-scope objects, extern declarations, void functions and narrow string literals also work.
 The latest complete measurements are in `results/x86-64.json` from `scripts/check.ps1`.
 
 | x86-64 Linux, default settings | Passed | Total |
 | --- | ---: | ---: |
-| c-testsuite single-exec | 63 | 220 |
+| c-testsuite single-exec | 68 | 220 |
 | GCC torture execute | 73 | 1779 |
-| Project execution regressions | 5 | 5 |
+| Project execution regressions | 7 | 7 |
 
 The suite exposed no output mismatches in the accepted external cases. A local ABI
 test caught an overwritten fourth argument. The prologue used rcx as a scratch register
@@ -18,9 +19,9 @@ before saving the incoming rcx. The minimized reproducer is `tests/fourth_argume
 
 ## Resume here
 
-1. Extend macro replacement for stringification, token pasting and variadic arguments.
-2. Parse typedef names and the aggregate declarations that appear in libc headers.
-3. Extend declarators and initializers for aggregates.
+1. Parse typedef names with block scope and ordinary-name shadowing.
+2. Implement the remaining signed and unsigned integer widths for header declarations.
+3. Lay out structs and unions and parse aggregate initializers.
 
 Git is the larger real-program target. Source archives are cached and verified. The large
 GCC archive exceeded a short download timeout once. The fetch script allows a longer
