@@ -24,7 +24,7 @@ def verdict(returncode, output, expected):
     return "passed", ""
 
 
-def execute(path, suite):
+def execute(path, suite, include_flags):
     if suite == "gcc-execute":
         if path.parent.name != "execute":
             return "unsupported harness", f"{path.parent.name} sub-suite"
@@ -35,7 +35,7 @@ def execute(path, suite):
             return "unsupported harness", directive[1].decode()
     expected = Path(str(path) + ".expected").read_bytes() if suite == "c-testsuite" else None
     with tempfile.TemporaryDirectory() as work:
-        result = command(["/compiler", path], work)
+        result = command(["/compiler", *include_flags, path], work)
         if result.returncode:
             reason = result.stderr.decode(errors="replace").strip()
             status = "translation rejected" if result.returncode == 1 else "compiler failed"
@@ -50,10 +50,10 @@ def execute(path, suite):
         return verdict(ran.returncode, ran.stdout, expected)
 
 
-def run_suite(name, root, paths):
+def run_suite(name, root, paths, include_flags):
     def check(path):
         try:
-            status, reason = execute(path, name)
+            status, reason = execute(path, name, include_flags)
         except subprocess.TimeoutExpired as error:
             status, reason = "timeout", Path(error.cmd[0]).name
         row = dict(case=path.relative_to(root).as_posix(), status=status)
@@ -74,6 +74,11 @@ def main():
     assert verdict(0, b"x", b"x") == ("passed", "")
     assert verdict(0, b"x", b"y")[0] == "wrong output"
     assert verdict(1, b"x", b"x")[0] == "execution failed"
+    gcc_headers = subprocess.check_output(["gcc", "-print-file-name=include"], text=True).strip()
+    include_dirs = [gcc_headers, "/usr/include/x86_64-linux-gnu", "/usr/include"]
+    if not all(Path(p).is_dir() for p in include_dirs):
+        raise RuntimeError(f"Missing headers in the test image: {include_dirs}")
+    include_flags = ["-I" + p for p in include_dirs]
     pins = json.loads((REPO / "scripts/sources.json").read_text())
     with tempfile.TemporaryDirectory() as work:
         for pin in pins:
@@ -86,12 +91,12 @@ def main():
                      and "lib" not in p.relative_to(groot).parts
                      and not p.name.endswith("-lib.c")]
         local = REPO / "tests"
-        regression = run_suite("regressions", local, local.glob("*.c"))
+        regression = run_suite("regressions", local, local.glob("*.c"), include_flags)
         if regression["passed"] != regression["total"]:
             raise RuntimeError(regression)
-        suites = [run_suite("c-testsuite", croot, croot.glob("*.c")),
-                  run_suite("gcc-execute", groot, gcc_cases)]
-    report = dict(backend="x86-64-linux", optimization="off",
+        suites = [run_suite("c-testsuite", croot, croot.glob("*.c"), include_flags),
+                  run_suite("gcc-execute", groot, gcc_cases, include_flags)]
+    report = dict(backend="x86-64-linux", optimization="off", include_dirs=include_dirs,
                   image=(REPO / "scripts/image.txt").read_text().strip(),
                   sources=[p for p in pins if "suite_path" in p], regressions=regression, suites=suites)
     out = Path("/results/x86-64.json")

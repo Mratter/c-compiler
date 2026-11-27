@@ -1,32 +1,43 @@
 use std::{
     env, fs,
     io::{self, Write},
+    path::{Path, PathBuf},
     process::ExitCode,
 };
 
 mod ast;
 mod lexer;
 mod literal;
+mod macros;
 mod parser;
 mod preprocess;
 mod x86;
 
-fn compile(source: &str) -> Result<String, String> {
-    let source = source.replace("\r\n", "\n").replace("\\\n", "");
-    let tokens = lexer::tokenize(&source)?;
-    let tokens = preprocess::process(&tokens)?;
+fn compile(source: &str, path: &Path, includes: &[PathBuf]) -> Result<String, String> {
+    let owned = preprocess::process(source, path, includes)?;
+    let tokens = owned.iter().map(String::as_str).collect::<Vec<_>>();
     let unit = parser::parse(&tokens)?;
     Ok(x86::emit(&unit))
 }
 
 fn run() -> Result<(), String> {
     let mut args = env::args_os().skip(1);
-    let path = args.next().ok_or("usage: compiler FILE.c > FILE.s")?;
-    if args.next().is_some() {
-        return Err("expected one C source file".into());
+    let mut includes = Vec::new();
+    let mut path = None;
+    while let Some(arg) = args.next() {
+        if arg == "-I" {
+            includes.push(PathBuf::from(
+                args.next().ok_or("expected a directory after -I")?,
+            ));
+        } else if let Some(dir) = arg.to_str().and_then(|s| s.strip_prefix("-I")) {
+            includes.push(PathBuf::from(dir));
+        } else if path.replace(PathBuf::from(arg)).is_some() {
+            return Err("expected one C source file".into());
+        }
     }
-    let source = fs::read_to_string(path).map_err(|e| e.to_string())?;
-    let assembly = compile(&source)?;
+    let path = path.ok_or("usage: compiler [-I directory] FILE.c > FILE.s")?;
+    let source = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let assembly = compile(&source, &path, &includes)?;
     io::stdout()
         .lock()
         .write_all(assembly.as_bytes())
@@ -60,7 +71,10 @@ mod tests {
             "int f(void) { int a[3]; a++; return 0; }",
             "int f(void) { int x; return *x; }",
         ] {
-            assert!(compile(source).is_err(), "{source}");
+            assert!(
+                compile(source, std::path::Path::new("test.c"), &[]).is_err(),
+                "{source}"
+            );
         }
     }
 }

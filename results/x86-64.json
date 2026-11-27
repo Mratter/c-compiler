@@ -1,6 +1,11 @@
 {
   "backend": "x86-64-linux",
   "optimization": "off",
+  "include_dirs": [
+    "/usr/local/lib/gcc/x86_64-linux-gnu/14.2.0/include",
+    "/usr/include/x86_64-linux-gnu",
+    "/usr/include"
+  ],
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "sources": [
     {
@@ -18,10 +23,10 @@
   ],
   "regressions": {
     "name": "regressions",
-    "passed": 4,
-    "total": 4,
+    "passed": 5,
+    "total": 5,
     "counts": {
-      "passed": 4
+      "passed": 5
     },
     "cases": [
       {
@@ -30,6 +35,10 @@
       },
       {
         "case": "globals.c",
+        "status": "passed"
+      },
+      {
+        "case": "headers.c",
         "status": "passed"
       },
       {
@@ -45,11 +54,11 @@
   "suites": [
     {
       "name": "c-testsuite",
-      "passed": 51,
+      "passed": 56,
       "total": 220,
       "counts": {
-        "passed": 51,
-        "translation rejected": 169
+        "passed": 56,
+        "translation rejected": 164
       },
       "cases": [
         {
@@ -222,7 +231,7 @@
         {
           "case": "00040.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00041.c",
@@ -301,7 +310,7 @@
         {
           "case": "00056.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00057.c",
@@ -338,13 +347,11 @@
         },
         {
           "case": "00065.c",
-          "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "status": "passed"
         },
         {
           "case": "00066.c",
-          "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "status": "passed"
         },
         {
           "case": "00067.c",
@@ -406,8 +413,7 @@
         },
         {
           "case": "00079.c",
-          "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "status": "passed"
         },
         {
           "case": "00080.c",
@@ -426,17 +432,17 @@
         {
           "case": "00083.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "unsupported or duplicate macro parameter"
         },
         {
           "case": "00084.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "unsupported or duplicate macro parameter"
         },
         {
           "case": "00085.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "unsupported or duplicate macro parameter"
         },
         {
           "case": "00086.c",
@@ -494,7 +500,7 @@
         {
           "case": "00097.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "unsupported or duplicate macro parameter"
         },
         {
           "case": "00098.c",
@@ -526,7 +532,7 @@
         {
           "case": "00104.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdint.h: unsupported conditional directive #if"
         },
         {
           "case": "00105.c",
@@ -611,8 +617,7 @@
         },
         {
           "case": "00122.c",
-          "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "status": "passed"
         },
         {
           "case": "00123.c",
@@ -627,7 +632,7 @@
         {
           "case": "00125.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00126.c",
@@ -655,12 +660,12 @@
         {
           "case": "00131.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00132.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00133.c",
@@ -684,17 +689,16 @@
         {
           "case": "00137.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "00138.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected ';', found '?'"
         },
         {
           "case": "00139.c",
-          "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "status": "passed"
         },
         {
           "case": "00140.c",
@@ -704,7 +708,7 @@
         {
           "case": "00141.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "00142.c",
@@ -764,12 +768,12 @@
         {
           "case": "00153.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00154.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00155.c",
@@ -779,32 +783,32 @@
         {
           "case": "00156.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00157.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00158.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00159.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00160.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00161.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00162.c",
@@ -814,232 +818,232 @@
         {
           "case": "00163.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00164.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00165.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00166.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00167.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00168.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00169.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00170.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00171.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00172.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00173.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00174.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00175.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00176.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00177.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00178.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00179.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00180.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00181.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00182.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00183.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00184.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00185.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00186.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00187.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00188.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00189.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00190.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00191.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00192.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00193.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00194.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00195.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00196.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00197.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00198.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00199.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00200.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00201.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00202.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00203.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00204.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "00205.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00206.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00207.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00208.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00209.c",
@@ -1059,7 +1063,7 @@
         {
           "case": "00212.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00213.c",
@@ -1079,7 +1083,7 @@
         {
           "case": "00216.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00217.c",
@@ -1094,12 +1098,12 @@
         {
           "case": "00219.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "00220.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         }
       ]
     },
@@ -1116,7 +1120,7 @@
         {
           "case": "20000112-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20000113-1.c",
@@ -1140,7 +1144,7 @@
         {
           "case": "20000223-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "20000224-1.c",
@@ -1153,7 +1157,7 @@
         {
           "case": "20000227-1.c",
           "status": "translation rejected",
-          "reason": "stream did not contain valid UTF-8"
+          "reason": "/tmp/tmpr3yukv9b/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
         },
         {
           "case": "20000313-1.c",
@@ -1178,7 +1182,7 @@
         {
           "case": "20000402-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20000403-1.c",
@@ -1238,7 +1242,7 @@
         {
           "case": "20000519-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "20000519-2.c",
@@ -1416,12 +1420,12 @@
         {
           "case": "20000910-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20000910-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20000914-1.c",
@@ -1620,7 +1624,7 @@
         {
           "case": "20010329-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20010403-1.c",
@@ -1655,7 +1659,7 @@
         {
           "case": "20010604-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdbool.h: unsupported conditional directive #if"
         },
         {
           "case": "20010605-1.c",
@@ -1798,7 +1802,7 @@
         {
           "case": "20020108-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20020118-1.c",
@@ -1863,7 +1867,7 @@
         {
           "case": "20020226-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20020227-1.c",
@@ -1873,7 +1877,7 @@
         {
           "case": "20020307-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "20020314-1.c",
@@ -1953,27 +1957,27 @@
         {
           "case": "20020506-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20020508-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20020508-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20020508-3.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20020510-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20020529-1.c",
@@ -1988,7 +1992,7 @@
         {
           "case": "20020614-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20020615-1.c",
@@ -2047,12 +2051,12 @@
         {
           "case": "20021010-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20021010-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20021011-1.c",
@@ -2100,7 +2104,7 @@
         {
           "case": "20021120-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "20021120-2.c",
@@ -2228,7 +2232,7 @@
         {
           "case": "20030403-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20030404-1.c",
@@ -2336,7 +2340,7 @@
         {
           "case": "20030916-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20030920-1.c",
@@ -2346,12 +2350,12 @@
         {
           "case": "20030928-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20031003-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20031010-1.c",
@@ -2361,7 +2365,7 @@
         {
           "case": "20031011-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected ')', found '?'"
         },
         {
           "case": "20031012-1.c",
@@ -2371,7 +2375,7 @@
         {
           "case": "20031020-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20031201-1.c",
@@ -2381,7 +2385,7 @@
         {
           "case": "20031204-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20031211-1.c",
@@ -2466,7 +2470,7 @@
         {
           "case": "20040409-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20040409-1w.c",
@@ -2476,7 +2480,7 @@
         {
           "case": "20040409-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20040409-2w.c",
@@ -2486,7 +2490,7 @@
         {
           "case": "20040409-3.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20040409-3w.c",
@@ -2581,7 +2585,7 @@
         {
           "case": "20040823-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20040831-1.c",
@@ -2596,7 +2600,7 @@
         {
           "case": "20041011-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "20041019-1.c",
@@ -2611,12 +2615,12 @@
         {
           "case": "20041113-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "20041114-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20041124-1.c",
@@ -2636,7 +2640,7 @@
         {
           "case": "20041210-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20041212-1.c",
@@ -2696,7 +2700,7 @@
         {
           "case": "20050121-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "20050124-1.c",
@@ -2705,17 +2709,17 @@
         {
           "case": "20050125-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20050131-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20050203-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20050215-1.c",
@@ -2942,7 +2946,7 @@
         {
           "case": "20070623-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20070724-1.c",
@@ -3010,7 +3014,7 @@
         {
           "case": "20071213-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "20071216-1.c",
@@ -3065,7 +3069,7 @@
         {
           "case": "20080506-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected an identifier, found 'unsigned'"
         },
         {
           "case": "20080506-2.c",
@@ -3110,7 +3114,7 @@
         {
           "case": "20081112-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "20081117-1.c",
@@ -3249,7 +3253,7 @@
         {
           "case": "20120111-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20120207-1.c",
@@ -3329,7 +3333,7 @@
         {
           "case": "20141022-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected '{', found '__attribute__'"
         },
         {
           "case": "20141107-1.c",
@@ -3424,7 +3428,7 @@
         {
           "case": "20221006-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "20230509-1.c",
@@ -3538,7 +3542,7 @@
         {
           "case": "920501-6.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "920501-7.c",
@@ -3593,7 +3597,7 @@
         {
           "case": "920625-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "920710-1.c",
@@ -3628,7 +3632,7 @@
         {
           "case": "920726-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "920728-1.c",
@@ -3648,7 +3652,7 @@
         {
           "case": "920810-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "920812-1.c",
@@ -3663,7 +3667,7 @@
         {
           "case": "920908-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "920908-2.c",
@@ -4008,7 +4012,7 @@
         {
           "case": "931004-10.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "931004-11.c",
@@ -4018,7 +4022,7 @@
         {
           "case": "931004-12.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "931004-13.c",
@@ -4028,12 +4032,12 @@
         {
           "case": "931004-14.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "931004-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "931004-3.c",
@@ -4043,7 +4047,7 @@
         {
           "case": "931004-4.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "931004-5.c",
@@ -4053,7 +4057,7 @@
         {
           "case": "931004-6.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "931004-7.c",
@@ -4063,7 +4067,7 @@
         {
           "case": "931004-8.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "931004-9.c",
@@ -4148,7 +4152,7 @@
         {
           "case": "941014-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "941015-1.c",
@@ -4344,17 +4348,17 @@
         {
           "case": "960311-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "960311-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "960311-3.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "960312-1.c",
@@ -4379,7 +4383,7 @@
         {
           "case": "960327-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "960402-1.c",
@@ -4394,7 +4398,7 @@
         {
           "case": "960416-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "960419-1.c",
@@ -4507,7 +4511,7 @@
         {
           "case": "970214-2.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected ')', found ''1''"
         },
         {
           "case": "970217-1.c",
@@ -4522,7 +4526,7 @@
         {
           "case": "980205.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "980223.c",
@@ -4619,7 +4623,7 @@
         {
           "case": "980707-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "980709-1.c",
@@ -4629,7 +4633,7 @@
         {
           "case": "980716-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "980929-1.c",
@@ -4728,7 +4732,7 @@
         {
           "case": "990513-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "990524-1.c",
@@ -4762,7 +4766,7 @@
         {
           "case": "990628-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "990804-1.c",
@@ -4854,7 +4858,7 @@
         {
           "case": "991216-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "991216-4.c",
@@ -4943,22 +4947,22 @@
         {
           "case": "arith-rand-ll.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "arith-rand.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "ashldi-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "ashrdi-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "bcp-1.c",
@@ -5048,7 +5052,7 @@
         {
           "case": "bitops-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "bswap-1.c",
@@ -5073,12 +5077,12 @@
         {
           "case": "builtin-bitops-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "builtin-constant.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected an identifier, found 'sizeof'"
         },
         {
           "case": "builtin-prefetch-1.c",
@@ -5108,7 +5112,7 @@
         {
           "case": "builtin-prefetch-6.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "builtin-types-compatible-p.c",
@@ -5487,7 +5491,7 @@
         {
           "case": "const-addr-expr-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "conversion.c",
@@ -5549,12 +5553,12 @@
         {
           "case": "doloop-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "doloop-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "eeprof-1.c",
@@ -5574,7 +5578,7 @@
         {
           "case": "enum-3.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "extzvsi.c",
@@ -6046,7 +6050,7 @@
         {
           "case": "loop-2b.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "loop-2c.c",
@@ -6136,7 +6140,7 @@
         {
           "case": "lshrdi-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "lto-tbaa-1.c",
@@ -6166,7 +6170,7 @@
         {
           "case": "memchr-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "memcpy-1.c",
@@ -6176,27 +6180,27 @@
         {
           "case": "memcpy-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "memcpy-bi.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "memset-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "memset-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "memset-3.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "memset-4.c",
@@ -6206,7 +6210,7 @@
         {
           "case": "minmaxcmp-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "mod-1.c",
@@ -6241,7 +6245,7 @@
         {
           "case": "nest-stdar-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "nestfunc-1.c",
@@ -6306,7 +6310,7 @@
         {
           "case": "postmod-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "pr100453.c",
@@ -6336,7 +6340,7 @@
         {
           "case": "pr103209.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "pr103255.c",
@@ -6391,7 +6395,7 @@
         {
           "case": "pr105777.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "header '../../gcc.dg/tree-ssa/pr105777.c' not found"
         },
         {
           "case": "pr105984.c",
@@ -6421,7 +6425,7 @@
         {
           "case": "pr107881-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "pr108064.c",
@@ -6511,7 +6515,7 @@
         {
           "case": "pr110666-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "pr110817-1.c",
@@ -6571,7 +6575,7 @@
         {
           "case": "pr111431-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "pr111469-1.c",
@@ -6606,7 +6610,7 @@
         {
           "case": "pr114207.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "pr114396.c",
@@ -6824,7 +6828,7 @@
         {
           "case": "pr23324.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected 'int', found 'union'"
         },
         {
           "case": "pr23467.c",
@@ -6910,7 +6914,7 @@
         {
           "case": "pr28651.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "limits.h: syslimits.h: unsupported preprocessing directive #include_next"
         },
         {
           "case": "pr28778.c",
@@ -6925,7 +6929,7 @@
         {
           "case": "pr28982a.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "pr28982b.c",
@@ -6975,7 +6979,7 @@
         {
           "case": "pr30314.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "header '../../gcc.dg/tree-ssa/pr30314.c' not found"
         },
         {
           "case": "pr30778.c",
@@ -7040,7 +7044,7 @@
         {
           "case": "pr33669.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr33779-1.c",
@@ -7393,7 +7397,7 @@
         {
           "case": "pr41463.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "pr41750.c",
@@ -7408,7 +7412,7 @@
         {
           "case": "pr41919.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr41935.c",
@@ -7548,7 +7552,7 @@
         {
           "case": "pr44468.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stddef.h: unsupported conditional directive #if"
         },
         {
           "case": "pr44555.c",
@@ -7558,7 +7562,7 @@
         {
           "case": "pr44575.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "pr44683.c",
@@ -7583,7 +7587,7 @@
         {
           "case": "pr44942.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "pr45034.c",
@@ -7917,7 +7921,7 @@
         {
           "case": "pr56205.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "pr56250.c",
@@ -8121,7 +8125,7 @@
         {
           "case": "pr58831.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "assert.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "pr58943.c",
@@ -8211,7 +8215,7 @@
         {
           "case": "pr60454.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr60822.c",
@@ -8226,12 +8230,12 @@
         {
           "case": "pr61306-1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr61306-2.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr61306-3.c",
@@ -8336,7 +8340,7 @@
         {
           "case": "pr64979.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "pr65053-1.c",
@@ -8386,7 +8390,7 @@
         {
           "case": "pr65369.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdint.h: unsupported conditional directive #if"
         },
         {
           "case": "pr65401.c",
@@ -8561,22 +8565,22 @@
         {
           "case": "pr69320-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "pr69320-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "pr69320-3.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "pr69320-4.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "pr69403.c",
@@ -9080,7 +9084,7 @@
         {
           "case": "pr88904.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "pr89195.c",
@@ -9170,7 +9174,7 @@
         {
           "case": "pr92904.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "pr93213.c",
@@ -9355,7 +9359,7 @@
         {
           "case": "pr98304-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "header '../../gcc.dg/pr98304-1.c' not found"
         },
         {
           "case": "pr98366.c",
@@ -9455,22 +9459,22 @@
         {
           "case": "return-addr.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "scal-to-vec1.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "scal-to-vec2.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "scal-to-vec3.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "expected ')', found '['"
         },
         {
           "case": "scope-1.c",
@@ -9530,22 +9534,22 @@
         {
           "case": "stdarg-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "stdarg-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "stdarg-3.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "stdarg-4.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "stkalign.c",
@@ -9555,12 +9559,12 @@
         {
           "case": "strcmp-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "strcpy-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "strcpy-2.c",
@@ -9590,12 +9594,12 @@
         {
           "case": "strct-stdarg-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "strct-varg-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "string-opt-17.c",
@@ -9615,32 +9619,32 @@
         {
           "case": "strlen-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "strlen-2.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "strlen-3.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "strlen-4.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "strlen-5.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "strlen-6.c",
           "status": "translation rejected",
-          "reason": "function-like macros are unsupported"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "strlen-7.c",
@@ -9685,7 +9689,7 @@
         {
           "case": "struct-ret-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
         },
         {
           "case": "struct-ret-2.c",
@@ -9725,107 +9729,107 @@
         {
           "case": "va-arg-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-10.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-11.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-12.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-13.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-14.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-15.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-16.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-17.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-18.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-19.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-20.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-21.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-22.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-23.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-24.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-26.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-4.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-5.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-6.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-7.c",
@@ -9840,17 +9844,17 @@
         {
           "case": "va-arg-9.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-pack-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "va-arg-trap-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stdarg.h: unsupported conditional directive #if"
         },
         {
           "case": "vfprintf-1.c",
@@ -9925,7 +9929,7 @@
         {
           "case": "widechar-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #include"
+          "reason": "stddef.h: unsupported conditional directive #if"
         },
         {
           "case": "widechar-3.c",

@@ -1,125 +1,167 @@
-use std::collections::HashMap;
+use crate::{
+    lexer,
+    macros::{self, Definition},
+};
+use std::{
+    collections::HashMap,
+    fs,
+    path::{Path, PathBuf},
+};
 
-type Macros<'a> = HashMap<&'a str, &'a [&'a str]>;
-
-fn identifier(s: &str) -> bool {
-    s.as_bytes()
-        .first()
-        .is_some_and(|b| b.is_ascii_alphabetic() || *b == b'_')
-        && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-}
-
-fn expand<'a>(
-    token: &'a str,
-    macros: &Macros<'a>,
-    active: &mut Vec<&'a str>,
-    out: &mut Vec<&'a str>,
-    budget: &mut usize,
-) -> Result<(), String> {
-    *budget = budget
-        .checked_sub(1)
-        .ok_or("macro expansion limit exceeded")?;
-    if let Some(replacement) = macros.get(token) {
-        if !active.contains(&token) {
-            if active.len() >= 128 {
-                return Err("macro nesting limit exceeded".into());
-            }
-            active.push(token);
-            for next in *replacement {
-                expand(next, macros, active, out, budget)?;
-            }
-            active.pop();
-            return Ok(());
-        }
-    }
-    out.push(token);
-    Ok(())
-}
-
-pub fn process<'a>(tokens: &'a [&'a str]) -> Result<Vec<&'a str>, String> {
-    let mut macros = Macros::new();
+pub fn process(source: &str, path: &Path, includes: &[PathBuf]) -> Result<Vec<String>, String> {
+    let mut pp = Preprocessor {
+        names: HashMap::new(),
+        includes,
+        budget: 2_000_000,
+        next_id: 0,
+    };
     let mut output = Vec::new();
-    let mut enabled = true;
-    let mut conditions = Vec::new();
-    let mut budget = 2_000_000;
-    for line in tokens.split(|t| *t == "\n") {
-        let Some(directive) = line.strip_prefix(&["#"]) else {
-            if enabled {
-                for token in line {
-                    expand(token, &macros, &mut Vec::new(), &mut output, &mut budget)?;
-                }
-            }
-            continue;
-        };
-        match directive {
-            [kind @ ("ifdef" | "ifndef"), name] if identifier(name) => {
-                conditions.push((enabled, false));
-                enabled &= macros.contains_key(name) == (*kind == "ifdef");
-            }
-            ["else"] => {
-                let (parent, seen_else) = conditions.last_mut().ok_or("unmatched #else")?;
-                if *seen_else {
-                    return Err("duplicate #else".into());
-                }
-                *seen_else = true;
-                enabled = *parent && !enabled;
-            }
-            ["endif"] => {
-                enabled = conditions.pop().ok_or("unmatched #endif")?.0;
-            }
-            ["if" | "elif" | "ifdef" | "ifndef" | "else" | "endif", ..] => {
-                return Err(format!(
-                    "unsupported conditional directive #{}",
-                    directive[0]
-                ));
-            }
-            _ if !enabled => (),
-            ["define", name, replacement @ ..] if identifier(name) => {
-                if replacement.first() == Some(&"(")
-                    && name.as_ptr() as usize + name.len() == replacement[0].as_ptr() as usize
-                {
-                    return Err("function-like macros are unsupported".into());
-                }
-                if replacement.iter().any(|t| matches!(*t, "#" | "##")) {
-                    return Err("macro # and ## operators are unsupported".into());
-                }
-                if macros
-                    .insert(name, replacement)
-                    .is_some_and(|old| old != replacement)
-                {
-                    return Err(format!("conflicting definition of '{name}'"));
-                }
-            }
-            ["undef", name] if identifier(name) => {
-                macros.remove(name);
-            }
-            [] => (),
-            [kind, ..] => return Err(format!("unsupported preprocessing directive #{kind}")),
-        }
-    }
-    if !conditions.is_empty() {
-        return Err("missing #endif".into());
-    }
+    pp.file(source, path, 0, &mut output)?;
     Ok(output)
+}
+
+struct Preprocessor<'a> {
+    names: HashMap<String, Definition>,
+    includes: &'a [PathBuf],
+    budget: usize,
+    next_id: usize,
+}
+
+impl Preprocessor<'_> {
+    fn file(
+        &mut self,
+        source: &str,
+        path: &Path,
+        depth: usize,
+        output: &mut Vec<String>,
+    ) -> Result<(), String> {
+        if depth >= 64 {
+            return Err("include nesting limit exceeded".into());
+        }
+        let source = source.replace("\r\n", "\n").replace("\\\n", "");
+        let tokens = lexer::tokenize(&source)?;
+        let mut pending = Vec::new();
+        let mut enabled = true;
+        let mut conditions = Vec::new();
+        for line in tokens.split(|t| *t == "\n") {
+            let Some(directive) = line.strip_prefix(&["#"]) else {
+                if enabled {
+                    pending.extend_from_slice(line);
+                }
+                continue;
+            };
+            output.extend(macros::expand(&pending, &self.names, &mut self.budget)?);
+            pending.clear();
+            match directive {
+                [kind @ ("ifdef" | "ifndef"), name] if macros::identifier(name) => {
+                    conditions.push((enabled, false));
+                    enabled &= self.names.contains_key(*name) == (*kind == "ifdef");
+                }
+                ["if", ..] if !enabled => {
+                    conditions.push((false, false));
+                }
+                ["else"] => {
+                    let (parent, seen_else) = conditions.last_mut().ok_or("unmatched #else")?;
+                    if *seen_else {
+                        return Err("duplicate #else".into());
+                    }
+                    *seen_else = true;
+                    enabled = *parent && !enabled;
+                }
+                ["endif"] => {
+                    enabled = conditions.pop().ok_or("unmatched #endif")?.0;
+                }
+                ["if" | "elif" | "ifdef" | "ifndef" | "else" | "endif", ..] => {
+                    return Err(format!(
+                        "unsupported conditional directive #{}",
+                        directive[0]
+                    ));
+                }
+                _ if !enabled => (),
+                ["define", name, body @ ..] if macros::identifier(name) => {
+                    macros::define(&mut self.names, name, body, self.next_id)?;
+                    self.next_id += 1;
+                }
+                ["undef", name] if macros::identifier(name) => {
+                    self.names.remove(*name);
+                }
+                ["include", words @ ..] => {
+                    let literal =
+                        matches!(words, [t] if t.starts_with('"')) || words.first() == Some(&"<");
+                    let expanded;
+                    let operand = if literal {
+                        words.to_vec()
+                    } else {
+                        expanded = macros::expand(words, &self.names, &mut self.budget)?;
+                        expanded.iter().map(String::as_str).collect()
+                    };
+                    let (quoted, name) = match operand.as_slice() {
+                        [t] if t.starts_with('"') && t.ends_with('"') => {
+                            (true, t[1..t.len() - 1].to_owned())
+                        }
+                        ["<", parts @ .., ">"] if !parts.is_empty() => (false, parts.concat()),
+                        _ => return Err("expected a header name after #include".into()),
+                    };
+                    let header = path
+                        .parent()
+                        .filter(|_| quoted)
+                        .into_iter()
+                        .chain(self.includes.iter().map(PathBuf::as_path))
+                        .map(|dir| dir.join(&name))
+                        .find(|p| p.is_file())
+                        .ok_or_else(|| format!("header '{name}' not found"))?;
+                    let contents = fs::read_to_string(&header)
+                        .map_err(|e| format!("reading '{name}': {e}"))?;
+                    self.file(&contents, &header, depth + 1, output)
+                        .map_err(|e| format!("{name}: {e}"))?;
+                }
+                [] => (),
+                [kind, ..] => return Err(format!("unsupported preprocessing directive #{kind}")),
+            }
+        }
+        if !conditions.is_empty() {
+            return Err("missing #endif".into());
+        }
+        output.extend(macros::expand(&pending, &self.names, &mut self.budget)?);
+        Ok(())
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::lexer::tokenize;
+    fn pp(source: &str) -> Result<Vec<String>, String> {
+        process(source, Path::new("test.c"), &[])
+    }
 
     #[test]
     fn expands_at_use_and_leaves_recursive_reference_unexpanded() {
-        let ts = tokenize("#define N K\n#define K (3)\nN\n#undef K\n#define K N\nN").unwrap();
-        assert_eq!(process(&ts).unwrap(), ["(", "3", ")", "N"]);
+        assert_eq!(
+            pp("#define N K\n#define K (3)\nN\n#undef K\n#define K N\nN").unwrap(),
+            ["(", "3", ")", "N"]
+        );
     }
 
     #[test]
     fn ignores_inactive_text_and_detects_unbalanced_conditionals() {
-        let ts =
-            tokenize("#ifdef NEVER\n#bogus\n#ifndef ALSO\nno\n#endif\n#else\nyes\n#endif").unwrap();
-        assert_eq!(process(&ts).unwrap(), ["yes"]);
-        assert!(process(&tokenize("#ifndef N").unwrap()).is_err());
-        assert!(process(&tokenize("#define F(x) x").unwrap()).is_err());
+        assert_eq!(
+            pp("#ifdef NEVER\n#bogus\n#ifndef ALSO\nno\n#endif\n#else\nyes\n#endif").unwrap(),
+            ["yes"]
+        );
+        assert!(pp("#ifndef N").is_err());
+    }
+
+    #[test]
+    fn rescans_function_macros_across_newlines_and_argument_boundaries() {
+        assert_eq!(
+            pp("#define A F\n#define F(x) (x)\nA\n(F(2))").unwrap(),
+            ["(", "(", "2", ")", ")"]
+        );
+        assert_eq!(pp("#define F(x) F(x)\nF(1)").unwrap(), ["F", "(", "1", ")"]);
+        assert_eq!(
+            pp("#define skip(x) 1\n#define two(x,y) x y\nskip(two(1))").unwrap(),
+            ["1"]
+        );
+        assert!(pp("#define G(a,b) a\nG(1)").is_err());
     }
 }
