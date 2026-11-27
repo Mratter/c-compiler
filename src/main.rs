@@ -1,7 +1,7 @@
 use std::{
     env, fs,
     io::{self, Write},
-    path::{Path, PathBuf},
+    path::PathBuf,
     process::ExitCode,
 };
 
@@ -17,8 +17,7 @@ mod preprocess;
 mod record;
 mod x86;
 
-fn compile(source: &str, path: &Path, includes: &[PathBuf]) -> Result<String, String> {
-    let owned = preprocess::process(source, path, includes)?;
+fn compile(owned: &[String]) -> Result<String, String> {
     let tokens = owned.iter().map(String::as_str).collect::<Vec<_>>();
     let unit = parser::parse(&tokens)?;
     Ok(x86::emit(&unit))
@@ -28,20 +27,39 @@ fn run() -> Result<(), String> {
     let mut args = env::args_os().skip(1);
     let mut includes = Vec::new();
     let mut path = None;
+    let mut preprocess_only = false;
+    let mut defines = Vec::new();
     while let Some(arg) = args.next() {
-        if arg == "-I" {
+        if arg == "-E" {
+            preprocess_only = true;
+        } else if arg == "-D" {
+            defines.push(
+                args.next()
+                    .and_then(|a| a.into_string().ok())
+                    .ok_or("expected macro after -D")?,
+            );
+        } else if let Some(word) = arg.to_str().and_then(|s| s.strip_prefix("-D")) {
+            defines.push(word.to_owned());
+        } else if arg == "-I" {
             includes.push(PathBuf::from(
                 args.next().ok_or("expected a directory after -I")?,
             ));
         } else if let Some(dir) = arg.to_str().and_then(|s| s.strip_prefix("-I")) {
             includes.push(PathBuf::from(dir));
+        } else if arg.to_string_lossy().starts_with('-') {
+            return Err(format!("unknown option: {}", arg.to_string_lossy()));
         } else if path.replace(PathBuf::from(arg)).is_some() {
             return Err("expected one C source file".into());
         }
     }
     let path = path.ok_or("usage: compiler [-I directory] FILE.c > FILE.s")?;
     let source = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let assembly = compile(&source, &path, &includes)?;
+    let tokens = preprocess::process(&source, &path, &includes, &defines)?;
+    let assembly = if preprocess_only {
+        format!("{}\n", tokens.join(" "))
+    } else {
+        compile(&tokens)?
+    };
     io::stdout()
         .lock()
         .write_all(assembly.as_bytes())
@@ -60,7 +78,7 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::compile;
+    use super::{compile, preprocess};
 
     #[test]
     fn rejects_invalid_scope_lvalues_and_calls() {
@@ -74,9 +92,16 @@ mod tests {
             "int f(void) { int *p; p=4; return 0; }",
             "int f(void) { int a[3]; a++; return 0; }",
             "int f(void) { int x; return *x; }",
+            "int f(void) { const int x=1; return ++x; }",
+            "int f(const int *x) { int *p=x; return *p; }",
+            "int f(const int **x) { int **p=x; return **p; }",
+            "void f(void) { struct S {const int x;} a={0},b={1}; a=b; }",
+            "int f(void) { int *const p=0; p=0; return 0; }",
         ] {
             assert!(
-                compile(source, std::path::Path::new("test.c"), &[]).is_err(),
+                preprocess::process(source, std::path::Path::new("test.c"), &[], &[])
+                    .and_then(|tokens| compile(&tokens))
+                    .is_err(),
                 "{source}"
             );
         }

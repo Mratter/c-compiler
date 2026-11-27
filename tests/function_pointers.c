@@ -6,7 +6,7 @@ long invoke(long (*fn)(long), long x) { return (*fn)(x); }
 long sum(long a,long b,long c,long d,long e,long f,long g,long h,long i) {
     return a+b+c+d+e+f+g+h+i;
 }
-extern int snprintf(char *, unsigned long, char *, ...);
+extern int snprintf(char *, unsigned long, const char *, ...);
 int main(void) {
     Op *ops[2] = {twice, choose()};
     long (*(*table)[2])(long) = &ops;

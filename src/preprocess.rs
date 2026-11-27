@@ -8,15 +8,48 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub fn process(source: &str, path: &Path, includes: &[PathBuf]) -> Result<Vec<String>, String> {
+pub fn process(
+    source: &str,
+    path: &Path,
+    includes: &[PathBuf],
+    defines: &[String],
+) -> Result<Vec<String>, String> {
     let mut pp = Preprocessor {
         names: HashMap::new(),
         includes,
         budget: 2_000_000,
         next_id: 0,
     };
-    for name in ["__x86_64__", "__linux__", "__LP64__"] {
+    for name in ["__x86_64__", "__linux__", "__LP64__", "__STDC__"] {
         macros::define(&mut pp.names, name, &["1"], pp.next_id)?;
+        pp.next_id += 1;
+    }
+    for (name, body) in [
+        ("__SIZE_TYPE__", "long unsigned int"),
+        ("__PTRDIFF_TYPE__", "long int"),
+        ("__WCHAR_TYPE__", "int"),
+        ("__WINT_TYPE__", "unsigned int"),
+        ("__CHAR_BIT__", "8"),
+        ("__SIZEOF_POINTER__", "8"),
+        ("__SIZEOF_LONG__", "8"),
+        ("__SIZEOF_INT__", "4"),
+        ("__SIZEOF_SHORT__", "2"),
+        ("__SIZEOF_LONG_LONG__", "8"),
+    ] {
+        macros::define(
+            &mut pp.names,
+            name,
+            &body.split_whitespace().collect::<Vec<_>>(),
+            pp.next_id,
+        )?;
+        pp.next_id += 1;
+    }
+    for option in defines {
+        let (name, body) = option.split_once('=').unwrap_or((option, "1"));
+        if !macros::identifier(name) {
+            return Err(format!("invalid macro name in -D: {name}"));
+        }
+        macros::define(&mut pp.names, name, &lexer::tokenize(body)?, pp.next_id)?;
         pp.next_id += 1;
     }
     let mut output = Vec::new();
@@ -157,7 +190,7 @@ impl Preprocessor<'_> {
 mod tests {
     use super::*;
     fn pp(source: &str) -> Result<Vec<String>, String> {
-        process(source, Path::new("test.c"), &[])
+        process(source, Path::new("test.c"), &[], &[])
     }
 
     #[test]

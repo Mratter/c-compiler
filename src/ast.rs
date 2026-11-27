@@ -24,6 +24,7 @@ impl Signature {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Type {
     Void,
+    Qualified(Box<Type>, Qualifiers),
     Function(Signature),
     Record(Record),
     Integer(Integer),
@@ -31,9 +32,75 @@ pub enum Type {
     Array(Box<Type>, usize),
 }
 
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
+pub struct Qualifiers {
+    pub constant: bool,
+    pub volatile: bool,
+    pub restrict: bool,
+}
+impl Qualifiers {
+    pub fn add(&mut self, word: &str) -> bool {
+        match word {
+            "const" | "__const" | "__const__" => self.constant = true,
+            "volatile" | "__volatile" | "__volatile__" => self.volatile = true,
+            "restrict" | "__restrict" | "__restrict__" => self.restrict = true,
+            _ => return false,
+        }
+        true
+    }
+    fn union(self, other: Self) -> Self {
+        Self {
+            constant: self.constant || other.constant,
+            volatile: self.volatile || other.volatile,
+            restrict: self.restrict || other.restrict,
+        }
+    }
+}
 impl Type {
+    pub fn bare(&self) -> &Self {
+        match self {
+            Self::Qualified(t, _) => t,
+            _ => self,
+        }
+    }
+    pub fn unqualified(self) -> Self {
+        match self {
+            Self::Qualified(t, _) => *t,
+            t => t,
+        }
+    }
+    pub fn qualifiers(&self) -> Qualifiers {
+        match self {
+            Self::Qualified(_, q) => *q,
+            _ => Qualifiers::default(),
+        }
+    }
+    pub fn qualified(self, q: Qualifiers) -> Self {
+        if q == Qualifiers::default() {
+            return self;
+        }
+        match self {
+            Self::Array(t, n) => Self::Array(Box::new(t.qualified(q)), n),
+            Self::Qualified(t, other) => Self::Qualified(t, q.union(other)),
+            t => Self::Qualified(Box::new(t), q),
+        }
+    }
+    fn contains_const(&self) -> bool {
+        if self.qualifiers().constant {
+            return true;
+        }
+        match self.bare() {
+            Self::Array(t, _) => t.contains_const(),
+            Self::Record(r) => r
+                .with_layout(|l| l.fields.iter().any(|f| f.ty.contains_const()))
+                .unwrap_or(false),
+            _ => false,
+        }
+    }
+
     pub fn size(&self) -> usize {
         match self {
+            Self::Qualified(t, _) => t.size(),
             Self::Void | Self::Function(_) => 0,
             Self::Record(r) => r.with_layout(|l| l.size).unwrap_or(0),
             Self::Integer(i) => i.size(),
@@ -43,30 +110,44 @@ impl Type {
     }
     pub fn align(&self) -> usize {
         match self {
+            Self::Qualified(t, _) => t.align(),
             Self::Array(element, _) => element.align(),
             Self::Record(r) => r.with_layout(|l| l.align).unwrap_or(1),
             _ => self.size(),
         }
     }
     pub fn decay(self) -> Self {
-        match self {
+        match self.unqualified() {
             Self::Array(element, _) => Self::Pointer(element),
             ty @ Self::Function(_) => Self::Pointer(Box::new(ty)),
             scalar => scalar,
         }
     }
     pub fn scalar(&self) -> bool {
-        matches!(self, Self::Integer(_) | Self::Pointer(_))
+        matches!(self.bare(), Self::Integer(_) | Self::Pointer(_))
     }
     pub fn accepts(&self, rhs: &Expr) -> bool {
         let source = rhs.ty().decay();
         match self {
+            Self::Qualified(t, _) => t.accepts(rhs),
             Self::Record(_) => source == *self && self.size() != 0,
             Self::Integer(i) if i.rank == crate::integer::Rank::Bool => source.scalar(),
             Self::Integer(_) => matches!(source, Self::Integer(_)),
             Self::Pointer(a) => {
-                matches!(rhs, Expr::Int(0, _))
-                    || matches!(source, Self::Pointer(ref b) if a == b || **a == Self::Void || **b == Self::Void)
+                if crate::constant::integer(rhs) == Ok(0) {
+                    return true;
+                }
+                let Self::Pointer(b) = source else {
+                    return false;
+                };
+                let compatible = a.bare() == b.bare()
+                    || match (a.bare(), b.bare()) {
+                        (Self::Function(f), Self::Function(g)) => f.compatible(g),
+                        (Self::Function(_), _) | (_, Self::Function(_)) => false,
+                        (Self::Void, _) | (_, Self::Void) => true,
+                        _ => false,
+                    };
+                compatible && a.qualifiers().union(b.qualifiers()) == a.qualifiers()
             }
             Self::Function(_) | Self::Void | Self::Array(..) => false,
         }
@@ -82,6 +163,10 @@ pub struct Local {
 #[derive(Debug)]
 pub enum Expr {
     Int(u64, Integer),
+    VaStart(Box<Expr>, usize),
+    VaEnd(Box<Expr>),
+    VaCopy(Box<Expr>, Box<Expr>),
+    VaArg(Box<Expr>, Type),
     Cast(Box<Expr>, Type),
     Local(Local),
     Global(String, Type),
@@ -110,6 +195,8 @@ impl Expr {
     pub fn ty(&self) -> Type {
         match self {
             Self::Local(var) => var.ty.clone(),
+            Self::VaStart(..) | Self::VaEnd(_) | Self::VaCopy(..) => Type::Void,
+            Self::VaArg(_, ty) => ty.clone(),
             Self::StringLiteral(bytes) => {
                 Type::Array(Box::new(Type::Integer(Integer::CHAR)), bytes.len())
             }
@@ -141,7 +228,7 @@ impl Expr {
         }
     }
     pub fn promote(self) -> Self {
-        if let Type::Integer(i) = self.ty() {
+        if let Type::Integer(i) = self.ty().decay() {
             self.cast(Type::Integer(i.promoted()))
         } else {
             self
@@ -157,7 +244,7 @@ impl Expr {
         )
     }
     pub fn assign(self, rhs: Expr) -> Result<Expr, String> {
-        if !self.is_lvalue() || !self.ty().accepts(&rhs) {
+        if !self.is_lvalue() || self.ty().contains_const() || !self.ty().accepts(&rhs) {
             return Err("incompatible assignment or invalid lvalue".into());
         }
         Ok(Self::Assign(Box::new(self), Box::new(rhs)))
@@ -173,6 +260,7 @@ impl Expr {
     }
     pub fn update(self, op: &str, post: bool) -> Result<Expr, String> {
         if !self.is_lvalue()
+            || self.ty().contains_const()
             || !self.ty().scalar()
             || matches!(self.ty(),Type::Pointer(elem) if elem.size() == 0)
         {

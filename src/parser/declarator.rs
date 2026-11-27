@@ -1,7 +1,7 @@
 use super::*;
 
 enum Derived {
-    Pointer,
+    Pointer(Qualifiers),
     Array(usize),
     Function {
         params: Vec<Declaration>,
@@ -19,9 +19,13 @@ pub(super) struct Declaration {
 impl Parser<'_> {
     // Collect operators from the identifier outward, then apply them to the base in reverse.
     fn derived(&mut self, abstract_ok: bool) -> Result<(Option<String>, Vec<Derived>), String> {
-        let mut pointers = 0;
+        let mut pointers = Vec::new();
         while self.take("*") {
-            pointers += 1;
+            let mut q = Qualifiers::default();
+            while q.add(self.peek()) {
+                self.take(self.peek());
+            }
+            pointers.push(q);
         }
         let grouped = self.peek() == "("
             && !(abstract_ok
@@ -71,7 +75,9 @@ impl Parser<'_> {
                             }
                             break;
                         }
-                        p.ty = p.ty.decay();
+                        if matches!(p.ty, Type::Array(..) | Type::Function(_)) {
+                            p.ty = p.ty.decay();
+                        }
                         params.push(p);
                         if !self.take(",") {
                             break;
@@ -88,7 +94,7 @@ impl Parser<'_> {
                 break;
             }
         }
-        ops.extend((0..pointers).map(|_| Derived::Pointer));
+        ops.extend(pointers.into_iter().rev().map(Derived::Pointer));
         Ok((name, ops))
     }
 
@@ -101,7 +107,7 @@ impl Parser<'_> {
         let mut names = Vec::new();
         for op in ops.into_iter().rev() {
             ty = match op {
-                Derived::Pointer => Type::Pointer(Box::new(ty)),
+                Derived::Pointer(q) => Type::Pointer(Box::new(ty)).qualified(q),
                 Derived::Array(n) => {
                     if ty.size() == 0
                         || ty
@@ -121,7 +127,7 @@ impl Parser<'_> {
                     if matches!(ty, Type::Function(_) | Type::Array(..)) {
                         return Err("invalid function return type".into());
                     }
-                    let types = params.iter().map(|p| p.ty.clone()).collect();
+                    let types = params.iter().map(|p| p.ty.clone().unqualified()).collect();
                     names = params;
                     Type::Function(Signature {
                         result: Box::new(ty),

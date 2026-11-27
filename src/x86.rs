@@ -67,6 +67,23 @@ pub fn emit(unit: &Unit) -> String {
         if frame != 0 {
             writeln!(out.asm, "  sub rsp, {frame}").unwrap();
         }
+        if f.variadic {
+            for (i, reg) in ARGUMENTS.iter().enumerate() {
+                writeln!(out.asm, "  mov QWORD PTR [rbp-{}], {reg}", 176 - i * 8).unwrap();
+            }
+            let done = out.label();
+            out.line("test al, al");
+            out.jump("jz", done);
+            for i in 0..8 {
+                writeln!(
+                    out.asm,
+                    "  movaps XMMWORD PTR [rbp-{}], xmm{i}",
+                    128 - i * 16
+                )
+                .unwrap();
+            }
+            out.mark(done);
+        }
         for (i, local) in f.params.iter().enumerate() {
             if let Some(reg) = ARGUMENTS.get(i) {
                 writeln!(out.asm, "  mov rax, {reg}").unwrap();
@@ -137,7 +154,7 @@ impl Emitter {
             }
             Stmt::Eval(expr) => self.expr(expr),
             Stmt::Initialize(var, entries) => {
-                if matches!(var.ty, Type::Array(..) | Type::Record(_)) {
+                if matches!(var.ty.bare(), Type::Array(..) | Type::Record(_)) {
                     writeln!(
                         self.asm,
                         "  lea rdi, [rbp-{}]\n  xor eax, eax\n  mov ecx, {}\n  rep stosb",
@@ -246,6 +263,10 @@ impl Emitter {
 
     fn load(&mut self, ty: &Type) {
         let instruction = match ty {
+            Type::Qualified(t, _) => {
+                self.load(t);
+                return;
+            }
             Type::Function(_) | Type::Array(..) | Type::Record(_) => return,
             Type::Void => unreachable!("void object"),
             Type::Integer(i) => match (i.size(), i.unsigned) {
@@ -265,7 +286,7 @@ impl Emitter {
 
     // Every scalar expression leaves its sign- or zero-extended value in rax.
     fn convert(&mut self, ty: &Type) {
-        let Type::Integer(i) = ty else {
+        let Type::Integer(i) = ty.bare() else {
             return;
         };
         let instruction = match (i.rank, i.unsigned) {
@@ -282,7 +303,7 @@ impl Emitter {
     }
 
     fn store(&mut self, ty: &Type) {
-        if matches!(ty, Type::Record(_)) {
+        if matches!(ty.bare(), Type::Record(_)) {
             self.line("mov rsi, rax\n  mov rdi, r11");
             writeln!(self.asm, "  mov ecx, {}", ty.size()).unwrap();
             self.line("rep movsb\n  mov rax, r11");
@@ -300,6 +321,43 @@ impl Emitter {
 
     fn expr(&mut self, expr: &Expr) {
         match expr {
+            Expr::VaStart(ap, named) => {
+                self.expr(ap);
+                writeln!(
+                    self.asm,
+                    "  mov DWORD PTR [rax], {}\n  mov DWORD PTR [rax+4], 48",
+                    8 * (*named).min(6)
+                )
+                .unwrap();
+                writeln!(
+                    self.asm,
+                    "  lea rcx, [rbp+{}]\n  mov [rax+8], rcx",
+                    16 + 8 * named.saturating_sub(6)
+                )
+                .unwrap();
+                self.line("lea rcx, [rbp-176]\n  mov [rax+16], rcx");
+            }
+            Expr::VaEnd(ap) => self.expr(ap),
+            Expr::VaCopy(dest, src) => {
+                self.expr(dest);
+                self.push();
+                self.expr(src);
+                self.pop("rdi");
+                self.line("mov rsi, rax\n  mov ecx, 24\n  rep movsb");
+            }
+            Expr::VaArg(ap, ty) => {
+                self.expr(ap);
+                let overflow = self.label();
+                let ready = self.label();
+                self.line("mov r11, rax\n  mov ecx, [r11]\n  cmp ecx, 48");
+                self.jump("jae", overflow);
+                self.line("mov rax, [r11+16]\n  add rax, rcx\n  add DWORD PTR [r11], 8");
+                self.jump("jmp", ready);
+                self.mark(overflow);
+                self.line("mov rax, [r11+8]\n  add QWORD PTR [r11+8], 8");
+                self.mark(ready);
+                self.load(ty);
+            }
             Expr::Int(n, _) => writeln!(self.asm, "  mov rax, 0x{n:x}").unwrap(),
             Expr::Cast(arg, ty) => {
                 self.expr(arg);

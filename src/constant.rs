@@ -32,7 +32,7 @@ pub fn integer(expr: &Expr) -> Result<u64, String> {
         }
         _ => return Err("expected integer constant expression".into()),
     };
-    let Type::Integer(result) = expr.ty() else {
+    let Type::Integer(result) = expr.ty().decay() else {
         return Err("expected integer result".into());
     };
     Ok(result.convert(value))

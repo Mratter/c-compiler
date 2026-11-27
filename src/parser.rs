@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 mod declarator;
-use crate::ast::{Expr, Local, Signature, Type};
+use crate::ast::{Expr, Local, Qualifiers, Signature, Type};
 use crate::integer::{self, Integer};
 use crate::record::{Definitions, Record};
 
@@ -44,6 +44,7 @@ pub struct Unit {
     pub functions: Vec<Function>,
 }
 pub struct Function {
+    pub variadic: bool,
     pub internal: bool,
     pub name: String,
     pub params: Vec<Local>,
@@ -59,6 +60,8 @@ enum Binding {
 }
 
 struct Parser<'a> {
+    va_type: Type,
+    variadic_params: Option<usize>,
     tags: Vec<HashMap<String, Record>>,
     records: Definitions,
     tokens: &'a [&'a str],
@@ -72,11 +75,25 @@ struct Parser<'a> {
 }
 
 pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
+    let mut records = Definitions::new();
+    let va_tag = Record::new(false, &mut records);
+    let uint = Type::Integer(Integer::new(integer::Rank::Int, true));
+    let ptr = Type::Pointer(Box::new(Type::Void));
+    va_tag.define(vec![
+        ("gp_offset".into(), uint.clone()),
+        ("fp_offset".into(), uint),
+        ("overflow_arg_area".into(), ptr.clone()),
+        ("reg_save_area".into(), ptr),
+    ])?;
+    let va_type = Type::Array(Box::new(Type::Record(va_tag)), 1);
+    let builtins = HashMap::from([("__builtin_va_list".into(), Binding::Alias(va_type.clone()))]);
     let mut p = Parser {
+        va_type,
+        variadic_params: None,
         tokens,
         tags: vec![HashMap::new()],
-        records: Vec::new(),
-        scopes: vec![HashMap::new()],
+        records,
+        scopes: vec![builtins],
         signatures: HashMap::new(),
         defined: HashSet::new(),
         globals: BTreeMap::new(),
@@ -140,32 +157,45 @@ impl<'a> Parser<'a> {
     }
     fn is_type_word(&self, word: &str) -> bool {
         matches!(word, "void" | "struct" | "union")
+            || Qualifiers::default().add(word)
             || integer::specifier(word)
             || matches!(self.binding(word), Some(Binding::Alias(_)))
     }
 
     fn base_type(&mut self) -> Result<Type, String> {
-        if let Some(Binding::Alias(ty)) = self.binding(self.peek()) {
-            let ty = ty.clone();
-            self.take(self.peek());
-            return Ok(ty);
+        let mut q = Qualifiers::default();
+        let mut words = Vec::new();
+        let mut base = None;
+        loop {
+            let word = self.peek();
+            if q.add(word) {
+                self.take(word);
+            } else if integer::specifier(word) && base.is_none() {
+                words.push(word);
+                self.take(word);
+            } else if words.is_empty() && base.is_none() {
+                if self.take("void") {
+                    base = Some(Type::Void);
+                } else if matches!(word, "struct" | "union") {
+                    base = Some(self.record_type()?);
+                } else if let Some(Binding::Alias(ty)) = self.binding(word) {
+                    base = Some(ty.clone());
+                    self.take(word);
+                } else {
+                    break;
+                }
+            } else {
+                break;
+            }
         }
-        if matches!(self.peek(), "struct" | "union") {
-            return self.record_type();
-        }
-        if self.take("void") {
-            Ok(Type::Void)
+        let ty = if let Some(t) = base {
+            t
+        } else if words.is_empty() {
+            return Err(format!("expected type, found '{}'", self.peek()));
         } else {
-            let mut words = Vec::new();
-            while integer::specifier(self.peek()) {
-                words.push(self.peek());
-                self.take(self.peek());
-            }
-            if words.is_empty() {
-                return Err(format!("expected type, found '{}'", self.peek()));
-            }
-            Ok(Type::Integer(integer::declared(&words)?))
-        }
+            Type::Integer(integer::declared(&words)?)
+        };
+        Ok(ty.qualified(q))
     }
 
     fn record_type(&mut self) -> Result<Type, String> {
@@ -307,7 +337,8 @@ impl<'a> Parser<'a> {
                     }
                     self.scopes.push(HashMap::new());
                     self.tags.push(HashMap::new());
-                    self.frame_size = 0;
+                    self.variadic_params = sig.variadic.then_some(sig.params.len());
+                    self.frame_size = if sig.variadic { 176 } else { 0 };
                     self.result = (*sig.result).clone();
                     let mut params = Vec::new();
                     for p in d.params {
@@ -315,6 +346,7 @@ impl<'a> Parser<'a> {
                     }
                     let body = self.block()?;
                     return Ok(Some(Function {
+                        variadic: sig.variadic,
                         internal: self.internal.contains(&name),
                         name,
                         params,
@@ -339,7 +371,7 @@ impl<'a> Parser<'a> {
                         data.push(Data {
                             offset: entry.offset,
                             width: entry.ty.size(),
-                            bits: match entry.ty {
+                            bits: match entry.ty.bare() {
                                 Type::Integer(i) => i.convert(n),
                                 _ => n,
                             },
@@ -433,6 +465,9 @@ impl<'a> Parser<'a> {
         offset: usize,
         entries: &mut Vec<InitialValue>,
     ) -> Result<(), String> {
+        if let Type::Qualified(inner, _) = ty {
+            return self.init_at(inner, offset, entries);
+        }
         let braces = self.take("{");
         if let Type::Array(elem, count) = ty {
             if self.peek().starts_with('"')
@@ -743,13 +778,15 @@ impl<'a> Parser<'a> {
                     self.take(".");
                 }
                 let name = self.identifier()?;
-                let Type::Record(record) = value.ty() else {
+                let base = value.ty();
+                let Type::Record(record) = base.bare() else {
                     return Err("member access requires a record".into());
                 };
-                let field = record
+                let mut field = record
                     .with_layout(|layout| layout.fields.iter().find(|f| f.name == name).cloned())
                     .flatten()
                     .ok_or_else(|| format!("unknown member '{name}'"))?;
+                field.ty = field.ty.qualified(base.qualifiers());
                 value = Expr::Member(Box::new(value), field);
             } else if matches!(self.peek(), "++" | "--") {
                 let op = self.peek();
@@ -798,6 +835,47 @@ impl<'a> Parser<'a> {
             return integer::constant(token).map(|(n, i)| Expr::Int(n, i));
         }
         let name = self.identifier()?;
+        if matches!(
+            name.as_str(),
+            "__builtin_va_start" | "__builtin_va_copy" | "__builtin_va_arg" | "__builtin_va_end"
+        ) {
+            self.expect("(")?;
+            let ap = Box::new(self.expression(1)?);
+            if ap.ty().decay() != self.va_type.clone().decay() {
+                return Err("expected va_list operand".into());
+            }
+            let expr = match name.as_str() {
+                "__builtin_va_end" => Expr::VaEnd(ap),
+                "__builtin_va_start" => {
+                    self.expect(",")?;
+                    self.expression(1)?;
+                    Expr::VaStart(
+                        ap,
+                        self.variadic_params
+                            .ok_or("va_start outside variadic function")?,
+                    )
+                }
+                "__builtin_va_copy" => {
+                    self.expect(",")?;
+                    let src = self.expression(1)?;
+                    if src.ty().decay() != self.va_type.clone().decay() {
+                        return Err("invalid source va_list".into());
+                    }
+                    Expr::VaCopy(ap, Box::new(src))
+                }
+                _ => {
+                    self.expect(",")?;
+                    let base = self.base_type()?;
+                    let d = self.declarator(base, true)?;
+                    if d.name.is_some() || !d.ty.scalar() {
+                        return Err("va_arg requires a supported scalar type".into());
+                    }
+                    Expr::VaArg(ap, d.ty)
+                }
+            };
+            self.expect(")")?;
+            return Ok(expr);
+        }
         let local = match self.binding(&name) {
             Some(Binding::Local(var)) => Some(var.clone()),
             Some(Binding::Alias(_)) => {
