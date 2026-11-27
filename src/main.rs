@@ -7,12 +7,14 @@ use std::{
 
 mod ast;
 mod condition;
+mod constant;
 mod integer;
 mod lexer;
 mod literal;
 mod macros;
 mod parser;
 mod preprocess;
+mod record;
 mod x86;
 
 fn compile(source: &str, path: &Path, includes: &[PathBuf]) -> Result<String, String> {

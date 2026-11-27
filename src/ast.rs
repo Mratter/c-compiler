@@ -1,7 +1,9 @@
 use crate::integer::Integer;
+use crate::record::{Field, Record};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Type {
     Void,
+    Record(Record),
     Integer(Integer),
     Pointer(Box<Type>),
     Array(Box<Type>, usize),
@@ -11,6 +13,7 @@ impl Type {
     pub fn size(&self) -> usize {
         match self {
             Self::Void => 0,
+            Self::Record(r) => r.with_layout(|l| l.size).unwrap_or(0),
             Self::Integer(i) => i.size(),
             Self::Pointer(_) => 8,
             Self::Array(element, len) => element.size() * len,
@@ -19,6 +22,7 @@ impl Type {
     pub fn align(&self) -> usize {
         match self {
             Self::Array(element, _) => element.align(),
+            Self::Record(r) => r.with_layout(|l| l.align).unwrap_or(1),
             _ => self.size(),
         }
     }
@@ -28,9 +32,14 @@ impl Type {
             scalar => scalar,
         }
     }
+    pub fn scalar(&self) -> bool {
+        matches!(self, Self::Integer(_) | Self::Pointer(_))
+    }
     pub fn accepts(&self, rhs: &Expr) -> bool {
         let source = rhs.ty().decay();
         match self {
+            Self::Record(_) => source == *self && self.size() != 0,
+            Self::Integer(i) if i.rank == crate::integer::Rank::Bool => source.scalar(),
             Self::Integer(_) => matches!(source, Self::Integer(_)),
             Self::Pointer(a) => {
                 matches!(rhs, Expr::Int(0, _))
@@ -56,6 +65,7 @@ pub enum Expr {
     StringLiteral(Vec<u8>),
     Deref(Box<Expr>, Type),
     Address(Box<Expr>),
+    Member(Box<Expr>, Field),
     Assign(Box<Expr>, Box<Expr>),
     Update {
         target: Box<Expr>,
@@ -80,6 +90,7 @@ impl Expr {
                 Type::Array(Box::new(Type::Integer(Integer::CHAR)), bytes.len())
             }
             Self::Global(_, ty) | Self::Deref(_, ty) | Self::Call(_, _, ty) => ty.clone(),
+            Self::Member(_, f) => f.ty.clone(),
             Self::Address(expr) => Type::Pointer(Box::new(expr.ty())),
             Self::Assign(target, _) | Self::Update { target, .. } => target.ty(),
             Self::Offset { base, .. } => base.ty().decay(),
@@ -112,6 +123,9 @@ impl Expr {
         }
     }
     pub fn is_lvalue(&self) -> bool {
+        if let Self::Member(base, _) = self {
+            return base.is_lvalue();
+        }
         matches!(
             self,
             Self::Local(_) | Self::Global(..) | Self::StringLiteral(_) | Self::Deref(..)
@@ -134,8 +148,8 @@ impl Expr {
     }
     pub fn update(self, op: &str, post: bool) -> Result<Expr, String> {
         if !self.is_lvalue()
-            || matches!(self.ty(), Type::Array(..))
-            || matches!(self.ty(),Type::Pointer(elem) if *elem == Type::Void)
+            || !self.ty().scalar()
+            || matches!(self.ty(),Type::Pointer(elem) if elem.size() == 0)
         {
             return Err("increment needs a modifiable lvalue".into());
         }
@@ -148,7 +162,7 @@ impl Expr {
     pub fn binary(self, op: &str, rhs: Expr) -> Result<Expr, String> {
         let left = self.ty().decay();
         let right = rhs.ty().decay();
-        if left == Type::Void || right == Type::Void {
+        if !left.scalar() || !right.scalar() {
             return Err("operator needs a value".into());
         }
         let lp = matches!(left, Type::Pointer(_));
@@ -157,7 +171,7 @@ impl Expr {
             return rhs.binary("+", self);
         }
         if lp && !rp && matches!(op, "+" | "-") {
-            if matches!(left,Type::Pointer(elem) if *elem == Type::Void) {
+            if matches!(left,Type::Pointer(elem) if elem.size() == 0) {
                 return Err("arithmetic on void pointer".into());
             }
             return Ok(Self::Offset {

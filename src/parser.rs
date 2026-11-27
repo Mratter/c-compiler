@@ -2,11 +2,13 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::ast::{Expr, Local, Type};
 use crate::integer::{self, Integer};
+use crate::record::{Definitions, Record};
 
 #[derive(Debug)]
 pub enum Stmt {
     Block(Vec<Stmt>),
     Eval(Expr),
+    Initialize(Local, Vec<InitialValue>),
     Return(Option<Expr>),
     If(Expr, Box<Stmt>, Option<Box<Stmt>>),
     Loop {
@@ -18,13 +20,25 @@ pub enum Stmt {
     },
 }
 
+#[derive(Debug)]
+pub struct InitialValue {
+    pub offset: usize,
+    pub ty: Type,
+    pub expr: Expr,
+}
+pub struct Data {
+    pub offset: usize,
+    pub width: usize,
+    pub bits: u64,
+}
 pub struct Object {
     pub ty: Type,
     pub internal: bool,
     pub defined: bool,
-    pub value: Option<u64>,
+    pub value: Option<Vec<Data>>,
 }
 pub struct Unit {
+    _records: Definitions,
     pub globals: BTreeMap<String, Object>,
     pub functions: Vec<Function>,
 }
@@ -44,6 +58,8 @@ enum Binding {
 }
 
 struct Parser<'a> {
+    tags: Vec<HashMap<String, Record>>,
+    records: Definitions,
     tokens: &'a [&'a str],
     scopes: Vec<HashMap<String, Binding>>,
     signatures: HashMap<String, (Type, Vec<Type>)>,
@@ -57,6 +73,8 @@ struct Parser<'a> {
 pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
     let mut p = Parser {
         tokens,
+        tags: vec![HashMap::new()],
+        records: Vec::new(),
         scopes: vec![HashMap::new()],
         signatures: HashMap::new(),
         defined: HashSet::new(),
@@ -71,9 +89,11 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
             functions.push(function);
         }
         p.scopes.truncate(1);
+        p.tags.truncate(1);
     }
     Ok(Unit {
         globals: p.globals,
+        _records: p.records,
         functions,
     })
 }
@@ -115,7 +135,7 @@ impl<'a> Parser<'a> {
     }
 
     fn starts_type(&self) -> bool {
-        self.peek() == "void"
+        matches!(self.peek(), "void" | "struct" | "union")
             || integer::specifier(self.peek())
             || matches!(self.binding(self.peek()), Some(Binding::Alias(_)))
     }
@@ -125,6 +145,9 @@ impl<'a> Parser<'a> {
             let ty = ty.clone();
             self.take(self.peek());
             return Ok(ty);
+        }
+        if matches!(self.peek(), "struct" | "union") {
+            return self.record_type();
         }
         if self.take("void") {
             Ok(Type::Void)
@@ -139,6 +162,54 @@ impl<'a> Parser<'a> {
             }
             Ok(Type::Integer(integer::declared(&words)?))
         }
+    }
+
+    fn record_type(&mut self) -> Result<Type, String> {
+        let union = self.peek() == "union";
+        self.take(self.peek());
+        let tag = if self.peek() == "{" {
+            None
+        } else {
+            Some(self.identifier()?)
+        };
+        let body = self.take("{");
+        let record = if let Some(name) = tag {
+            let previous = if body || self.peek() == ";" {
+                self.tags.last().unwrap().get(&name)
+            } else {
+                self.tags.iter().rev().find_map(|tags| tags.get(&name))
+            };
+            if let Some(prev) = previous {
+                if prev.union != union {
+                    return Err(format!("conflicting tag '{name}'"));
+                }
+                prev.clone()
+            } else {
+                let new = Record::new(union, &mut self.records);
+                self.tags.last_mut().unwrap().insert(name, new.clone());
+                new
+            }
+        } else {
+            Record::new(union, &mut self.records)
+        };
+        if body {
+            let mut fields = Vec::new();
+            while !self.take("}") {
+                let base = self.base_type()?;
+                loop {
+                    let ty = self.pointers(base.clone());
+                    let name = self.identifier()?;
+                    let ty = self.object_type(ty)?;
+                    fields.push((name, ty));
+                    if !self.take(",") {
+                        break;
+                    }
+                }
+                self.expect(";")?;
+            }
+            record.define(fields)?;
+        }
+        Ok(Type::Record(record))
     }
 
     fn pointers(&mut self, mut ty: Type) -> Type {
@@ -168,8 +239,8 @@ impl<'a> Parser<'a> {
     }
 
     fn object_type(&mut self, ty: Type) -> Result<Type, String> {
-        if ty == Type::Void {
-            return Err("object has void type".into());
+        if ty.size() == 0 {
+            return Err("object has incomplete type".into());
         }
         self.array_suffix(ty)
     }
@@ -179,10 +250,12 @@ impl<'a> Parser<'a> {
             if ty == Type::Void {
                 return Err("array element has void type".into());
             }
-            let text = self.peek();
-            let (n, _) = integer::constant(text)?;
-            self.take(text);
+            if self.take("]") {
+                return Ok(Type::Array(Box::new(self.array_suffix(ty)?), 0));
+            }
+            let n = crate::constant::integer(&self.expression(1)?)?;
             self.expect("]")?;
+            ty = self.array_suffix(ty)?;
             if n == 0
                 || n >= i32::MAX as u64
                 || ty
@@ -236,13 +309,16 @@ impl<'a> Parser<'a> {
             return Err("conflicting storage classes".into());
         }
         let base = self.base_type()?;
+        if matches!(base, Type::Record(_)) && self.take(";") {
+            return Ok(None);
+        }
         let result = self.pointers(base.clone());
         let name = self.identifier()?;
         if !self.take("(") {
             let mut name = name;
             let mut ty = result;
             loop {
-                let object_type = self.object_type(ty)?;
+                let mut object_type = self.object_type(ty)?;
                 if self.scopes[0].contains_key(&name) {
                     return Err(format!("'{name}' already declared as typedef"));
                 }
@@ -250,25 +326,26 @@ impl<'a> Parser<'a> {
                     return Err(format!("'{name}' already declared as function"));
                 }
                 let value = if self.take("=") {
-                    let negative = self.take("-");
-                    let token = self.peek();
-                    let (n, i) = integer::constant(token)?;
-                    self.take(token);
-                    let n = if negative {
-                        i.promoted().convert(n.wrapping_neg())
-                    } else {
-                        n
-                    };
-                    if !object_type.accepts(&Expr::Int(n, i)) {
-                        return Err("incompatible file-scope initializer".into());
+                    let entries = self.initializer(&mut object_type)?;
+                    let mut data = Vec::new();
+                    for entry in entries {
+                        let n = crate::constant::integer(&entry.expr)?;
+                        data.push(Data {
+                            offset: entry.offset,
+                            width: entry.ty.size(),
+                            bits: match entry.ty {
+                                Type::Integer(i) => i.convert(n),
+                                _ => n,
+                            },
+                        });
                     }
-                    Some(match object_type {
-                        Type::Integer(t) => t.convert(n),
-                        _ => n,
-                    })
+                    Some(data)
                 } else {
                     None
                 };
+                if object_type.size() == 0 {
+                    return Err("incomplete file-scope array".into());
+                }
                 let obj = self.globals.entry(name.clone()).or_insert(Object {
                     ty: object_type.clone(),
                     internal,
@@ -285,7 +362,9 @@ impl<'a> Parser<'a> {
                     return Err(format!("duplicate definition of '{name}'"));
                 }
                 obj.defined |= !external || value.is_some();
-                obj.value = value.or(obj.value);
+                if value.is_some() {
+                    obj.value = value;
+                }
                 if !self.take(",") {
                     break;
                 }
@@ -294,6 +373,9 @@ impl<'a> Parser<'a> {
             }
             self.expect(";")?;
             return Ok(None);
+        }
+        if matches!(result, Type::Record(_)) {
+            return Err("record returns by value unsupported".into());
         }
         if matches!(result, Type::Array(..)) {
             return Err("function cannot return an array".into());
@@ -311,6 +393,7 @@ impl<'a> Parser<'a> {
             self.internal.insert(name.clone());
         }
         self.scopes.push(HashMap::new());
+        self.tags.push(HashMap::new());
         self.frame_size = 0;
         self.result = result.clone();
         let mut types = Vec::new();
@@ -336,6 +419,9 @@ impl<'a> Parser<'a> {
                     ty = Type::Pointer(Box::new(ty));
                 } else {
                     ty = self.array_suffix(ty)?.decay();
+                }
+                if matches!(ty, Type::Record(_)) {
+                    return Err("record parameters by value unsupported".into());
                 }
                 if let Some(name) = param {
                     params.push(self.declare(name, ty.clone())?);
@@ -391,13 +477,24 @@ impl<'a> Parser<'a> {
                 self.typedef()?;
             } else if self.starts_type() {
                 let base = self.base_type()?;
+                if matches!(base, Type::Record(_)) && self.take(";") {
+                    continue;
+                }
                 loop {
                     let ty = self.pointers(base.clone());
                     let name = self.identifier()?;
-                    let ty = self.object_type(ty)?;
-                    let var = self.declare(name, ty)?;
-                    if self.take("=") {
-                        items.push(Stmt::Eval(Expr::Local(var).assign(self.expression(1)?)?));
+                    let mut ty = self.object_type(ty)?;
+                    if ty.size() == 0 {
+                        self.expect("=")?;
+                        let entries = self.initializer(&mut ty)?;
+                        let var = self.declare(name, ty)?;
+                        items.push(Stmt::Initialize(var, entries));
+                    } else {
+                        let var = self.declare(name, ty.clone())?;
+                        if self.take("=") {
+                            let entries = self.initializer(&mut ty)?;
+                            items.push(Stmt::Initialize(var, entries));
+                        }
                     }
                     if !self.take(",") {
                         break;
@@ -409,6 +506,105 @@ impl<'a> Parser<'a> {
             }
         }
         Ok(Stmt::Block(items))
+    }
+
+    fn initializer(&mut self, ty: &mut Type) -> Result<Vec<InitialValue>, String> {
+        let mut entries = Vec::new();
+        self.init_at(ty, 0, &mut entries)?;
+        Ok(entries)
+    }
+
+    fn init_at(
+        &mut self,
+        ty: &mut Type,
+        offset: usize,
+        entries: &mut Vec<InitialValue>,
+    ) -> Result<(), String> {
+        let braces = self.take("{");
+        if let Type::Array(elem, count) = ty {
+            if self.peek().starts_with('"')
+                && matches!(**elem,Type::Integer(i) if i.rank==integer::Rank::Char)
+            {
+                let Expr::StringLiteral(mut bytes) = self.primary()? else {
+                    unreachable!()
+                };
+                if *count == 0 {
+                    *count = bytes.len();
+                }
+                if bytes.len() == *count + 1 {
+                    bytes.pop();
+                }
+                if bytes.len() > *count {
+                    return Err("string initializer too long".into());
+                }
+                for (i, b) in bytes.into_iter().enumerate() {
+                    entries.push(InitialValue {
+                        offset: offset + i,
+                        ty: (**elem).clone(),
+                        expr: Expr::Int(b as u64, Integer::INT),
+                    });
+                }
+            } else {
+                if !braces {
+                    return Err("array initializer requires braces or a string".into());
+                }
+                let mut i = 0usize;
+                loop {
+                    if *count != 0 && i >= *count {
+                        return Err("too many array initializers".into());
+                    }
+                    let stride = elem.size();
+                    if stride == 0
+                        || (i + 1)
+                            .checked_mul(stride)
+                            .is_none_or(|size| size >= i32::MAX as usize)
+                    {
+                        return Err("invalid initialized array size".into());
+                    }
+                    self.init_at(&mut elem.clone(), offset + i * stride, entries)?;
+                    i += 1;
+                    if self.peek() != "," || self.tokens.get(1) == Some(&"}") {
+                        break;
+                    }
+                    self.take(",");
+                }
+                if *count == 0 {
+                    *count = i;
+                }
+            }
+        } else if let Type::Record(record) = ty
+            && braces
+        {
+            let fields = record
+                .with_layout(|l| l.fields.clone())
+                .ok_or("incomplete record initializer")?;
+            let mut members = fields
+                .into_iter()
+                .take(if record.union { 1 } else { usize::MAX });
+            loop {
+                let mut f = members.next().ok_or("too many record initializers")?;
+                self.init_at(&mut f.ty, offset + f.offset, entries)?;
+                if self.peek() != "," || self.tokens.get(1) == Some(&"}") {
+                    break;
+                }
+                self.take(",");
+            }
+        } else {
+            let expr = self.expression(1)?;
+            if !ty.accepts(&expr) {
+                return Err("incompatible initializer".into());
+            }
+            entries.push(InitialValue {
+                offset,
+                ty: ty.clone(),
+                expr,
+            });
+        }
+        if braces {
+            self.take(",");
+            self.expect("}")?;
+        }
+        Ok(())
     }
 
     fn optional_expr(&mut self, end: &str) -> Result<Option<Expr>, String> {
@@ -424,7 +620,7 @@ impl<'a> Parser<'a> {
         self.expect("(")?;
         let cond = self.expression(1)?;
         self.expect(")")?;
-        if cond.ty() == Type::Void {
+        if !cond.ty().decay().scalar() {
             return Err("condition has void type".into());
         }
         Ok(cond)
@@ -433,8 +629,10 @@ impl<'a> Parser<'a> {
     fn statement(&mut self) -> Result<Stmt, String> {
         if self.take("{") {
             self.scopes.push(HashMap::new());
+            self.tags.push(HashMap::new());
             let body = self.block()?;
             self.scopes.pop();
+            self.tags.pop();
             return Ok(body);
         }
         if self.take("return") {
@@ -488,7 +686,7 @@ impl<'a> Parser<'a> {
             self.expect("(")?;
             let init = self.optional_expr(";")?;
             let cond = self.optional_expr(";")?;
-            if cond.as_ref().is_some_and(|e| e.ty() == Type::Void) {
+            if cond.as_ref().is_some_and(|e| !e.ty().decay().scalar()) {
                 return Err("condition has void type".into());
             }
             let step = self.optional_expr(")")?;
@@ -549,7 +747,7 @@ impl<'a> Parser<'a> {
                 return Err("cast to array type".into());
             }
             let arg = self.prefix()?;
-            if ty != Type::Void && arg.ty() == Type::Void {
+            if ty != Type::Void && !(ty.scalar() && arg.ty().decay().scalar()) {
                 return Err("cast from void".into());
             }
             return Ok(Expr::Cast(Box::new(arg), ty));
@@ -566,7 +764,7 @@ impl<'a> Parser<'a> {
                 "&" if arg.is_lvalue() => Ok(Expr::Address(Box::new(arg))),
                 "&" => Err("address-of needs an lvalue".into()),
                 "++" | "--" => arg.update(token, false),
-                "!" if arg.ty() != Type::Void => Ok(Expr::Unary(token.into(), Box::new(arg))),
+                "!" if arg.ty().decay().scalar() => Ok(Expr::Unary(token.into(), Box::new(arg))),
                 _ if matches!(arg.ty().decay(), Type::Integer(_)) => {
                     Ok(Expr::Unary(token.into(), Box::new(arg.promote())))
                 }
@@ -579,6 +777,21 @@ impl<'a> Parser<'a> {
                 let index = self.expression(1)?;
                 self.expect("]")?;
                 value = value.binary("+", index)?.dereference()?;
+            } else if matches!(self.peek(), "." | "->") {
+                if self.take("->") {
+                    value = value.dereference()?;
+                } else {
+                    self.take(".");
+                }
+                let name = self.identifier()?;
+                let Type::Record(record) = value.ty() else {
+                    return Err("member access requires a record".into());
+                };
+                let field = record
+                    .with_layout(|layout| layout.fields.iter().find(|f| f.name == name).cloned())
+                    .flatten()
+                    .ok_or_else(|| format!("unknown member '{name}'"))?;
+                value = Expr::Member(Box::new(value), field);
             } else if matches!(self.peek(), "++" | "--") {
                 let op = self.peek();
                 self.take(op);
@@ -590,7 +803,7 @@ impl<'a> Parser<'a> {
     }
 
     fn size_of(ty: Type) -> Result<Expr, String> {
-        if ty == Type::Void {
+        if ty.size() == 0 {
             return Err("sizeof needs a complete object type".into());
         }
         Ok(Expr::Int(ty.size() as u64, Integer::SIZE))

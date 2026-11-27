@@ -16,30 +16,39 @@ pub fn emit(unit: &Unit) -> String {
         if !obj.defined {
             continue;
         }
-        let section = if obj.value.unwrap_or(0) == 0 {
+        let section = if obj
+            .value
+            .as_ref()
+            .is_none_or(|items| items.iter().all(|d| d.bits == 0))
+        {
             ".bss"
         } else {
             ".data"
         };
         let linkage = if obj.internal { ".local" } else { ".globl" };
         writeln!(out.asm,".att_syntax prefix\n{section}\n{linkage} {name}\n.type {name}, @object\n.balign {}\n{name}:",obj.ty.align()).unwrap();
-        match (&obj.ty, obj.value) {
-            (Type::Integer(i), Some(v)) => {
-                let directive = match i.size() {
-                    1 => ".byte",
-                    2 => ".short",
-                    4 => ".long",
-                    8 => ".quad",
-                    _ => unreachable!(),
-                };
-                writeln!(
-                    out.asm,
-                    "  {directive} 0x{:x}",
-                    v & (u64::MAX >> (64 - 8 * i.size()))
-                )
-                .unwrap();
+        let mut cursor = 0;
+        for data in obj.value.iter().flatten().filter(|d| d.bits != 0) {
+            if data.offset > cursor {
+                writeln!(out.asm, "  .zero {}", data.offset - cursor).unwrap();
             }
-            _ => writeln!(out.asm, "  .zero {}", obj.ty.size()).unwrap(),
+            let directive = match data.width {
+                1 => ".byte",
+                2 => ".short",
+                4 => ".long",
+                8 => ".quad",
+                _ => unreachable!(),
+            };
+            writeln!(
+                out.asm,
+                "  {directive} 0x{:x}",
+                data.bits & (u64::MAX >> (64 - data.width * 8))
+            )
+            .unwrap();
+            cursor = data.offset + data.width;
+        }
+        if obj.ty.size() > cursor {
+            writeln!(out.asm, "  .zero {}", obj.ty.size() - cursor).unwrap();
         }
         writeln!(out.asm, ".size {name}, .-{name}").unwrap();
     }
@@ -119,6 +128,22 @@ impl Emitter {
                 }
             }
             Stmt::Eval(expr) => self.expr(expr),
+            Stmt::Initialize(var, entries) => {
+                if matches!(var.ty, Type::Array(..) | Type::Record(_)) {
+                    writeln!(
+                        self.asm,
+                        "  lea rdi, [rbp-{}]\n  xor eax, eax\n  mov ecx, {}\n  rep stosb",
+                        var.offset,
+                        var.ty.size()
+                    )
+                    .unwrap();
+                }
+                for entry in entries {
+                    self.expr(&entry.expr);
+                    writeln!(self.asm, "  lea r11, [rbp-{}]", var.offset - entry.offset).unwrap();
+                    self.store(&entry.ty);
+                }
+            }
             Stmt::Return(expr) => {
                 if let Some(value) = expr {
                     self.expr(value);
@@ -202,6 +227,10 @@ impl Emitter {
                 self.line(".popsection");
                 writeln!(self.asm, "  lea rax, [rip+.L{label}]").unwrap();
             }
+            Expr::Member(base, field) => {
+                self.expr(base);
+                writeln!(self.asm, "  add rax, {}", field.offset).unwrap();
+            }
             Expr::Deref(addr, _) => self.expr(addr),
             _ => unreachable!("parser checked lvalue"),
         }
@@ -209,7 +238,7 @@ impl Emitter {
 
     fn load(&mut self, ty: &Type) {
         let instruction = match ty {
-            Type::Array(..) => return,
+            Type::Array(..) | Type::Record(_) => return,
             Type::Void => unreachable!("void object"),
             Type::Integer(i) => match (i.size(), i.unsigned) {
                 (1, true) => "movzx eax, BYTE PTR [rax]",
@@ -245,6 +274,12 @@ impl Emitter {
     }
 
     fn store(&mut self, ty: &Type) {
+        if matches!(ty, Type::Record(_)) {
+            self.line("mov rsi, rax\n  mov rdi, r11");
+            writeln!(self.asm, "  mov ecx, {}", ty.size()).unwrap();
+            self.line("rep movsb\n  mov rax, r11");
+            return;
+        }
         self.convert(ty);
         self.line(match ty.size() {
             1 => "mov BYTE PTR [r11], al",
@@ -262,7 +297,11 @@ impl Emitter {
                 self.expr(arg);
                 self.convert(ty);
             }
-            Expr::Local(_) | Expr::Deref(..) | Expr::Global(..) | Expr::StringLiteral(..) => {
+            Expr::Local(_)
+            | Expr::Member(..)
+            | Expr::Deref(..)
+            | Expr::Global(..)
+            | Expr::StringLiteral(..) => {
                 self.address(expr);
                 self.load(&expr.ty());
             }

@@ -5,9 +5,9 @@ from PowerShell with the Docker Desktop Linux engine running.
 
 | x86-64 Linux, optimizations off | Passed | Total | Other outcomes |
 | --- | ---: | ---: | --- |
-| c-testsuite single-exec | 83 | 220 | 137 rejected during translation |
-| GCC torture execute | 168 | 1779 | 1155 rejected during translation, 456 require unsupported harness features |
-| Project execution regressions | 9 | 9 | All passed |
+| c-testsuite single-exec | 104 | 220 | 116 rejected during translation |
+| GCC torture execute | 214 | 1779 | 1109 rejected during translation, 456 require unsupported harness features |
+| Project execution regressions | 10 | 10 | All passed |
 
 The check builds the compiler, runs its Rust tests and executes the generated programs.
 `results/x86-64.json` identifies the compiler binary by SHA-256, records the input and
@@ -26,13 +26,14 @@ The system assembler and linker turn its output into Linux executables.
 
 ## Resume here
 
-1. Integer ranks, usual arithmetic conversions, casts and sizeof now work on x86-64.
-   The boundary regression also ran with the pinned image's GCC at -O2. Both outside
-   suites retained every previous pass.
-2. Add struct and union layout, member access and aggregate initializers. Struct
-   declarations are the most common first translation error in GCC execute.
-3. Extend declarators for qualified types, function pointers and variadic function
-   prototypes. Rerun both suites and inspect the per-case changes before starting M2.
+1. Extend declarators to function pointers and variadic prototypes. Add indirect calls
+   and support scalar arguments passed on the stack.
+2. Compile against the pinned system headers. stdio.h reaches the compiler-provided
+   va_list type. Qualified types and ABI declarations still need work.
+3. Inspect each change in both outside suites before moving to the next language feature.
+   Struct and union members, recursive tags, layout padding, nested brace initializers,
+   aggregate copies and inferred array bounds now have an execution regression. Passing
+   or returning a record by value and designated initializers remain open.
 
 ## Decisions and failures
 
