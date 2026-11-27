@@ -1,43 +1,33 @@
 # Progress
 
-M0 is complete. M1 has a working x86-64 Linux back end. Run `./scripts/check.ps1`
-from PowerShell with the Docker Desktop Linux engine running.
+M3 has native execution evidence for all four real programs. M1 and M2 still have
+outside-suite failures. Run `./scripts/check.ps1` from PowerShell with the pinned
+Docker image available locally.
 
 | x86-64 Linux, optimizations off | Passed | Total | Other outcomes |
 | --- | ---: | ---: | --- |
-| c-testsuite single-exec | 196 | 220 | 24 translation rejected |
-| GCC torture execute | 950 | 1779 | 8 execution failed, 1 link failed, 364 translation rejected, 456 unsupported harness |
-| Project execution regressions | 17 | 17 | All passed |
+| c-testsuite | 211 | 220 | 9 translation rejected |
+| gcc-execute | 986 | 1779 | 5 execution failed, 1 link failed, 331 translation rejected, 456 unsupported harness |
+| regressions | 19 | 19 | All passed |
 
-The check builds the compiler, runs its Rust tests and executes the generated programs.
-`results/x86-64.json` identifies the compiler binary by SHA-256, records the input and
-image pins, and lists every case. GCC execute is a baseline at the default settings.
-Its denominator includes the IEEE and builtins sub-suites. The runner counts helper
-translation units as part of their parent test.
-
-## What works
-
-The preprocessor reads headers, expands object and function macros, handles
-stringification and token pasting, and evaluates integer conditional directives.
-The parser resolves typedefs in scope and checks assignments, returns and calls
-for the supported types. The emitter handles LP64 integer types and scalar casts, pointers,
-fixed-size arrays, file-scope objects, recursion, loops and narrow string literals.
-The system assembler and linker turn its output into Linux executables.
+The raw reports in `results/` identify the compiler and image by digest. Both zlib
+builds pass its example, coverage and gzip interoperability checks. Both Lua builds
+finish the official suite with its internal T module, dynamic libraries and locales
+enabled. SQLite matches GCC on all six query groups including reopen and integrity.
+Git builds with its own Makefile. All 17 selected upstream scripts pass,
+with 1534 passing cases and 13 prerequisite skips. The TAP records identify each skip.
 
 ## Resume here
 
-1. Build Git from the pinned archive and run upstream repository and command tests.
-   zlib passes all three workloads. Lua builds all 39 objects and finishes its official
-   all.lua suite, including the internal T module and the dynamic libraries. The run
-   reports no locale omissions. SQLite matches the GCC build in all six query groups.
-   See `results/zlib.json`, `results/lua.json` and `results/sqlite.json`.
-2. Extend initializer and declaration support and inspect the remaining c-testsuite
-   and GCC failures. The current back end handles SysV record arguments and returns,
-   named bit-fields, and x87 long double values. The check links mixed-record callers
-   and providers in both directions with GCC.
-3. Implement the SSA optimizer. The default check now runs seeded Csmith programs
-   against GCC and Clang at -O0 and -O2. The initial report records translation and
-   link failures separately from oracle timeouts in results/differential.json. The WebAssembly target and browser execution follow.
+1. Extend the GCC harness to run the IEEE and builtins sub-suites. Continue working
+   through the remaining declaration, extended integer and ABI failures.
+2. Grow the optimizer beyond straight-line integer expressions. Current -O2 code
+   folds constants, merges repeated expressions, discards dead definitions and
+   allocates registers or frame slots from live intervals. Control flow, calls and
+   floating-point operations still use the direct x86 emitter. Compare every change
+   against both native suite reports, the Csmith report and the real-program timings.
+3. Implement WebAssembly code generation and run the same outside suites. The
+   browser build, Lua and SQLite demos, browser automation and the pipeline tour follow.
 
 ## Decisions and failures
 
@@ -51,9 +41,10 @@ The system assembler and linker turn its output into Linux executables.
   2147483648.0f to signed int. This is outside the representable range. The case
   counts as an execution failure. The floating regression covers both adjacent
   representable limits. medce-1 needs an optimizer to eliminate a call to link_error.
-- Git is the larger real-program target. Its release archive and the zlib, Lua,
-  Lua test and SQLite archives are pinned. The Git build stops in git.o on designated initializers. The runner
-  lists seven pending upstream scripts in results/git.json.
+- Git needs stack allocation, designated initializers, and integer relocations for
+  pointer defaults in its option tables. The runner recognizes the upstream TAP skip
+  format. An earlier parser missed skips without a dash and reported two script
+  failures even though Git had exited successfully.
 - A fourth argument went missing because the prologue reused rcx while saving the
   preceding parameters. `tests/fourth_argument.c` reproduces the wrong result.
   A C function named rax exposed an assembler syntax error in the function size
@@ -66,6 +57,4 @@ The system assembler and linker turn its output into Linux executables.
   finds Cargo under the user profile and uses the bundled Rust linker to build a
   static Linux compiler from Windows. A rerun waited on the machine-wide package
   cache. The script now keeps its Cargo cache in `target/cargo-home/`.
-- Execution has been checked only on x86-64 Linux. The SSA optimizer, GCC/Clang
-  differential campaign, WebAssembly back end, browser playground, benchmarks and
-  pipeline tour remain open.
+- Execution has been checked on x86-64 Linux. See the resume list for open targets.
