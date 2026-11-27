@@ -6,6 +6,7 @@ use std::{
 };
 
 mod ast;
+mod condition;
 mod lexer;
 mod literal;
 mod macros;

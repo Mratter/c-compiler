@@ -15,6 +15,10 @@ pub fn process(source: &str, path: &Path, includes: &[PathBuf]) -> Result<Vec<St
         budget: 2_000_000,
         next_id: 0,
     };
+    for name in ["__x86_64__", "__linux__", "__LP64__"] {
+        macros::define(&mut pp.names, name, &["1"], pp.next_id)?;
+        pp.next_id += 1;
+    }
     let mut output = Vec::new();
     pp.file(source, path, 0, &mut output)?;
     Ok(output)
@@ -53,25 +57,47 @@ impl Preprocessor<'_> {
             output.extend(macros::expand(&pending, &self.names, &mut self.budget)?);
             pending.clear();
             match directive {
-                [kind @ ("ifdef" | "ifndef"), name] if macros::identifier(name) => {
-                    conditions.push((enabled, false));
-                    enabled &= self.names.contains_key(*name) == (*kind == "ifdef");
+                [kind @ ("if" | "ifdef" | "ifndef"), words @ ..] => {
+                    let selected = if !enabled {
+                        false
+                    } else if *kind == "if" {
+                        crate::condition::evaluate(words, &self.names, &mut self.budget)?
+                    } else {
+                        let [name] = words else {
+                            return Err(format!("invalid #{kind}"));
+                        };
+                        if !macros::identifier(name) {
+                            return Err(format!("invalid #{kind} macro name"));
+                        }
+                        self.names.contains_key(*name) == (*kind == "ifdef")
+                    };
+                    conditions.push((enabled, selected, false));
+                    enabled = selected;
                 }
-                ["if", ..] if !enabled => {
-                    conditions.push((false, false));
+                ["elif", words @ ..] => {
+                    let (parent, taken, seen_else) =
+                        conditions.last_mut().ok_or("unmatched #elif")?;
+                    if *seen_else {
+                        return Err("#elif after #else".into());
+                    }
+                    enabled = *parent
+                        && !*taken
+                        && crate::condition::evaluate(words, &self.names, &mut self.budget)?;
+                    *taken |= enabled;
                 }
                 ["else"] => {
-                    let (parent, seen_else) = conditions.last_mut().ok_or("unmatched #else")?;
+                    let (parent, taken, seen_else) =
+                        conditions.last_mut().ok_or("unmatched #else")?;
                     if *seen_else {
                         return Err("duplicate #else".into());
                     }
                     *seen_else = true;
-                    enabled = *parent && !enabled;
+                    enabled = *parent && !*taken;
                 }
                 ["endif"] => {
                     enabled = conditions.pop().ok_or("unmatched #endif")?.0;
                 }
-                ["if" | "elif" | "ifdef" | "ifndef" | "else" | "endif", ..] => {
+                ["else" | "endif", ..] => {
                     return Err(format!(
                         "unsupported conditional directive #{}",
                         directive[0]
@@ -149,6 +175,18 @@ mod tests {
             ["yes"]
         );
         assert!(pp("#ifndef N").is_err());
+    }
+
+    #[test]
+    fn conditions_preserve_signedness_and_skip_unevaluated_arithmetic() {
+        let source = "#define G(x) (2*(x))\n#if defined G && G(3)==6 && (-1 < 1U)\nno\n#elif (1 ? -1 : 0U) > 1 && (1 || 1/0) && (-8 >> 1) == -4\nyes\n#elif 1/0\nno\n#endif";
+        assert_eq!(pp(source).unwrap(), ["yes"]);
+        assert_eq!(
+            pp("#if 0\n#if invalid(\n#endif\n#else\nyes\n#endif").unwrap(),
+            ["yes"]
+        );
+        assert!(pp("#if 1/0\n#endif").is_err());
+        assert!(pp("#if (1\n#endif").is_err());
     }
 
     #[test]

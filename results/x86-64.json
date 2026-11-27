@@ -54,11 +54,11 @@
   "suites": [
     {
       "name": "c-testsuite",
-      "passed": 56,
+      "passed": 63,
       "total": 220,
       "counts": {
-        "passed": 56,
-        "translation rejected": 164
+        "passed": 63,
+        "translation rejected": 157
       },
       "cases": [
         {
@@ -231,7 +231,7 @@
         {
           "case": "00040.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00041.c",
@@ -310,7 +310,7 @@
         {
           "case": "00056.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00057.c",
@@ -355,18 +355,15 @@
         },
         {
           "case": "00067.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "00068.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "00069.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "00070.c",
@@ -388,13 +385,11 @@
         },
         {
           "case": "00074.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "00075.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "00076.c",
@@ -532,7 +527,7 @@
         {
           "case": "00104.c",
           "status": "translation rejected",
-          "reason": "stdint.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "00105.c",
@@ -632,7 +627,7 @@
         {
           "case": "00125.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00126.c",
@@ -660,12 +655,12 @@
         {
           "case": "00131.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00132.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00133.c",
@@ -712,8 +707,7 @@
         },
         {
           "case": "00142.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "00143.c",
@@ -727,8 +721,7 @@
         },
         {
           "case": "00145.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "00146.c",
@@ -773,7 +766,7 @@
         {
           "case": "00154.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00155.c",
@@ -783,32 +776,32 @@
         {
           "case": "00156.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00157.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00158.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00159.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00160.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00161.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00162.c",
@@ -818,232 +811,232 @@
         {
           "case": "00163.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00164.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00165.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00166.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00167.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00168.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00169.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00170.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00171.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00172.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00173.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00174.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00175.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00176.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00177.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00178.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00179.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00180.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00181.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00182.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00183.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00184.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00185.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00186.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00187.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00188.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00189.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00190.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00191.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00192.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00193.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00194.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00195.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00196.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00197.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00198.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00199.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00200.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00201.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00202.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00203.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00204.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00205.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00206.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00207.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00208.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00209.c",
@@ -1063,7 +1056,7 @@
         {
           "case": "00212.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00213.c",
@@ -1083,7 +1076,7 @@
         {
           "case": "00216.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00217.c",
@@ -1098,29 +1091,29 @@
         {
           "case": "00219.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "00220.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         }
       ]
     },
     {
       "name": "gcc-execute",
-      "passed": 56,
+      "passed": 73,
       "total": 1779,
       "counts": {
-        "passed": 56,
-        "translation rejected": 1267,
+        "passed": 73,
+        "translation rejected": 1250,
         "unsupported harness": 456
       },
       "cases": [
         {
           "case": "20000112-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20000113-1.c",
@@ -1157,7 +1150,7 @@
         {
           "case": "20000227-1.c",
           "status": "translation rejected",
-          "reason": "/tmp/tmpr3yukv9b/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
+          "reason": "/tmp/tmpkat71pmp/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
         },
         {
           "case": "20000313-1.c",
@@ -1242,7 +1235,7 @@
         {
           "case": "20000519-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20000519-2.c",
@@ -1420,12 +1413,12 @@
         {
           "case": "20000910-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20000910-2.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20000914-1.c",
@@ -1550,7 +1543,7 @@
         {
           "case": "20001229-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "incompatible assignment or invalid lvalue"
         },
         {
           "case": "20010106-1.c",
@@ -1659,7 +1652,7 @@
         {
           "case": "20010604-1.c",
           "status": "translation rejected",
-          "reason": "stdbool.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found '_Bool'"
         },
         {
           "case": "20010605-1.c",
@@ -2002,7 +1995,7 @@
         {
           "case": "20020619-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "unsupported preprocessing directive #error"
         },
         {
           "case": "20020716-1.c",
@@ -2056,7 +2049,7 @@
         {
           "case": "20021010-2.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20021011-1.c",
@@ -2113,7 +2106,7 @@
         {
           "case": "20021120-3.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20021127-1.c",
@@ -2385,7 +2378,7 @@
         {
           "case": "20031204-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20031211-1.c",
@@ -2464,8 +2457,7 @@
         },
         {
           "case": "20040331-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "20040409-1.c",
@@ -2585,7 +2577,7 @@
         {
           "case": "20040823-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20040831-1.c",
@@ -2615,7 +2607,7 @@
         {
           "case": "20041113-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20041114-1.c",
@@ -2709,17 +2701,17 @@
         {
           "case": "20050125-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20050131-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20050203-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20050215-1.c",
@@ -2774,7 +2766,7 @@
         {
           "case": "20050607-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20050613-1.c",
@@ -3009,12 +3001,12 @@
         {
           "case": "20071211-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected '{', found '__attribute__'"
         },
         {
           "case": "20071213-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "20071216-1.c",
@@ -3253,7 +3245,7 @@
         {
           "case": "20120111-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20120207-1.c",
@@ -3428,7 +3420,7 @@
         {
           "case": "20221006-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "20230509-1.c",
@@ -3443,22 +3435,22 @@
         {
           "case": "20230630-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20230630-2.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20230630-3.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20230630-4.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20230802-1.c",
@@ -3542,7 +3534,7 @@
         {
           "case": "920501-6.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "920501-7.c",
@@ -3597,7 +3589,7 @@
         {
           "case": "920625-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "920710-1.c",
@@ -3632,7 +3624,7 @@
         {
           "case": "920726-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "920728-1.c",
@@ -3652,7 +3644,7 @@
         {
           "case": "920810-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "920812-1.c",
@@ -3667,7 +3659,7 @@
         {
           "case": "920908-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "920908-2.c",
@@ -3781,8 +3773,7 @@
         },
         {
           "case": "921204-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "921207-1.c",
@@ -4012,7 +4003,7 @@
         {
           "case": "931004-10.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "931004-11.c",
@@ -4022,7 +4013,7 @@
         {
           "case": "931004-12.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "931004-13.c",
@@ -4032,12 +4023,12 @@
         {
           "case": "931004-14.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "931004-2.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "931004-3.c",
@@ -4047,7 +4038,7 @@
         {
           "case": "931004-4.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "931004-5.c",
@@ -4057,7 +4048,7 @@
         {
           "case": "931004-6.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "931004-7.c",
@@ -4067,7 +4058,7 @@
         {
           "case": "931004-8.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "931004-9.c",
@@ -4152,7 +4143,7 @@
         {
           "case": "941014-2.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "941015-1.c",
@@ -4348,17 +4339,17 @@
         {
           "case": "960311-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "960311-2.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "960311-3.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "960312-1.c",
@@ -4383,7 +4374,7 @@
         {
           "case": "960327-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "960402-1.c",
@@ -4393,7 +4384,7 @@
         {
           "case": "960405-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "960416-1.c",
@@ -4526,7 +4517,7 @@
         {
           "case": "980205.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "980223.c",
@@ -4583,8 +4574,7 @@
         },
         {
           "case": "980602-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "980604-1.c",
@@ -4623,7 +4613,7 @@
         {
           "case": "980707-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "980709-1.c",
@@ -4633,7 +4623,7 @@
         {
           "case": "980716-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "980929-1.c",
@@ -4732,7 +4722,7 @@
         {
           "case": "990513-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "990524-1.c",
@@ -4766,7 +4756,7 @@
         {
           "case": "990628-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "990804-1.c",
@@ -4800,7 +4790,7 @@
         {
           "case": "991014-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "991016-1.c",
@@ -4858,7 +4848,7 @@
         {
           "case": "991216-2.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "991216-4.c",
@@ -5485,18 +5475,17 @@
         },
         {
           "case": "compndlit-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "const-addr-expr-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "conversion.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'float'"
         },
         {
           "case": "cvt-1.c",
@@ -5582,8 +5571,7 @@
         },
         {
           "case": "extzvsi.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "ffs-1.c",
@@ -5593,17 +5581,17 @@
         {
           "case": "ffs-2.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "unsupported preprocessing directive #error"
         },
         {
           "case": "float-floor.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'double'"
         },
         {
           "case": "floatunsisf-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'volatile'"
         },
         {
           "case": "fprintf-1.c",
@@ -6180,27 +6168,27 @@
         {
           "case": "memcpy-2.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "memcpy-bi.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "memset-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "memset-2.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "memset-3.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "memset-4.c",
@@ -6245,7 +6233,7 @@
         {
           "case": "nest-stdar-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "nestfunc-1.c",
@@ -6340,12 +6328,12 @@
         {
           "case": "pr103209.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "pr103255.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr103376.c",
@@ -6610,7 +6598,7 @@
         {
           "case": "pr114207.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "pr114396.c",
@@ -7137,7 +7125,7 @@
         {
           "case": "pr35163.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected an identifier, found 'signed'"
         },
         {
           "case": "pr35231.c",
@@ -7347,7 +7335,7 @@
         {
           "case": "pr40404.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr40493.c",
@@ -7367,7 +7355,7 @@
         {
           "case": "pr40668.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr40747.c",
@@ -7397,7 +7385,7 @@
         {
           "case": "pr41463.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "pr41750.c",
@@ -7552,7 +7540,7 @@
         {
           "case": "pr44468.c",
           "status": "translation rejected",
-          "reason": "stddef.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr44555.c",
@@ -7562,7 +7550,7 @@
         {
           "case": "pr44575.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr44683.c",
@@ -7587,7 +7575,7 @@
         {
           "case": "pr44942.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr45034.c",
@@ -7821,7 +7809,7 @@
         {
           "case": "pr51933.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'signed'"
         },
         {
           "case": "pr52129.c",
@@ -7836,7 +7824,7 @@
         {
           "case": "pr52286.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected an identifier, found 'long'"
         },
         {
           "case": "pr52760.c",
@@ -7916,12 +7904,12 @@
         {
           "case": "pr56051.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected an identifier, found 'unsigned'"
         },
         {
           "case": "pr56205.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr56250.c",
@@ -7940,13 +7928,11 @@
         },
         {
           "case": "pr56866.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr56899.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr56962.c",
@@ -7991,7 +7977,7 @@
         {
           "case": "pr57344-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr57344-2.c",
@@ -8125,7 +8111,7 @@
         {
           "case": "pr58831.c",
           "status": "translation rejected",
-          "reason": "assert.h: features.h: unsupported conditional directive #if"
+          "reason": "assert.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "pr58943.c",
@@ -8279,8 +8265,7 @@
         },
         {
           "case": "pr63302.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr63641.c",
@@ -8340,7 +8325,7 @@
         {
           "case": "pr64979.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr65053-1.c",
@@ -8390,12 +8375,12 @@
         {
           "case": "pr65369.c",
           "status": "translation rejected",
-          "reason": "stdint.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr65401.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr65418-1.c",
@@ -8565,22 +8550,22 @@
         {
           "case": "pr69320-1.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "pr69320-2.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "pr69320-3.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "pr69320-4.c",
           "status": "translation rejected",
-          "reason": "stdlib.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdlib.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "pr69403.c",
@@ -8610,12 +8595,11 @@
         {
           "case": "pr70222-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr70222-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr70429.c",
@@ -8789,7 +8773,7 @@
         {
           "case": "pr79121.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found '__extension__'"
         },
         {
           "case": "pr79286.c",
@@ -8819,12 +8803,12 @@
         {
           "case": "pr79737-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "unsupported preprocessing directive #pragma"
         },
         {
           "case": "pr79737-2.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "unsupported preprocessing directive #pragma"
         },
         {
           "case": "pr80153.c",
@@ -8859,7 +8843,7 @@
         {
           "case": "pr81503.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr81555.c",
@@ -8913,8 +8897,7 @@
         },
         {
           "case": "pr83269.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr83298.c",
@@ -9013,8 +8996,7 @@
         },
         {
           "case": "pr85756.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr86231.c",
@@ -9078,8 +9060,7 @@
         },
         {
           "case": "pr88739.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr88904.c",
@@ -9093,13 +9074,11 @@
         },
         {
           "case": "pr89369.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr89434.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr89634.c",
@@ -9158,8 +9137,7 @@
         },
         {
           "case": "pr91635.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr92140.c",
@@ -9169,12 +9147,12 @@
         {
           "case": "pr92618.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr92904.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "pr93213.c",
@@ -9388,13 +9366,11 @@
         },
         {
           "case": "pr98853-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr98853-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "status": "passed"
         },
         {
           "case": "pr99079.c",
@@ -9534,22 +9510,22 @@
         {
           "case": "stdarg-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "stdarg-2.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "stdarg-3.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "stdarg-4.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "stkalign.c",
@@ -9559,12 +9535,12 @@
         {
           "case": "strcmp-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "strcpy-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "strcpy-2.c",
@@ -9594,12 +9570,12 @@
         {
           "case": "strct-stdarg-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "strct-varg-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "string-opt-17.c",
@@ -9619,7 +9595,7 @@
         {
           "case": "strlen-1.c",
           "status": "translation rejected",
-          "reason": "string.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "string.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "strlen-2.c",
@@ -9689,7 +9665,7 @@
         {
           "case": "struct-ret-1.c",
           "status": "translation rejected",
-          "reason": "stdio.h: bits/libc-header-start.h: features.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "struct-ret-2.c",
@@ -9729,107 +9705,107 @@
         {
           "case": "va-arg-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-10.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-11.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-12.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-13.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-14.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-15.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-16.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-17.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-18.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-19.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-2.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-20.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-21.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "va-arg-22.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "macro # and ## operators are unsupported"
         },
         {
           "case": "va-arg-23.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-24.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "stdio.h: bits/libc-header-start.h: features.h: macro # and ## operators are unsupported"
         },
         {
           "case": "va-arg-26.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-4.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-5.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-6.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-7.c",
@@ -9844,17 +9820,17 @@
         {
           "case": "va-arg-9.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-pack-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "va-arg-trap-1.c",
           "status": "translation rejected",
-          "reason": "stdarg.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "vfprintf-1.c",
@@ -9924,17 +9900,17 @@
         {
           "case": "widechar-1.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "unexpected ''\\400'' in #if"
         },
         {
           "case": "widechar-2.c",
           "status": "translation rejected",
-          "reason": "stddef.h: unsupported conditional directive #if"
+          "reason": "expected 'int', found 'typedef'"
         },
         {
           "case": "widechar-3.c",
           "status": "translation rejected",
-          "reason": "unsupported conditional directive #if"
+          "reason": "undeclared function '__builtin_strlen'"
         },
         {
           "case": "zero-struct-1.c",

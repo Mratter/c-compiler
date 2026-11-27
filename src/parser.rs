@@ -415,19 +415,12 @@ impl<'a> Parser<'a> {
         let mut lhs = self.prefix()?;
         loop {
             let op = self.peek();
-            let prec = match op {
-                "=" => 1,
-                "||" => 2,
-                "&&" => 3,
-                "|" => 4,
-                "^" => 5,
-                "&" => 6,
-                "==" | "!=" => 7,
-                "<" | "<=" | ">" | ">=" => 8,
-                "<<" | ">>" => 9,
-                "+" | "-" => 10,
-                "*" | "/" | "%" => 11,
-                _ => break,
+            let prec = if op == "=" {
+                1
+            } else if let Some(level) = binary_precedence(op) {
+                level
+            } else {
+                break;
             };
             if prec < min {
                 break;
@@ -557,4 +550,20 @@ fn integer(token: &str) -> Result<i32, String> {
     };
     i32::from_str_radix(digits, radix)
         .map_err(|_| format!("unsupported integer constant '{token}'"))
+}
+
+pub fn binary_precedence(op: &str) -> Option<u8> {
+    Some(match op {
+        "||" => 2,
+        "&&" => 3,
+        "|" => 4,
+        "^" => 5,
+        "&" => 6,
+        "==" | "!=" => 7,
+        "<" | "<=" | ">" | ">=" => 8,
+        "<<" | ">>" => 9,
+        "+" | "-" => 10,
+        "*" | "/" | "%" => 11,
+        _ => return None,
+    })
 }
