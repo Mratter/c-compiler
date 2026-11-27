@@ -18,7 +18,7 @@ try {
     if ($LASTEXITCODE) { throw 'Cargo metadata failed' }
     $binary = Join-Path $meta.target_directory "$target/debug/$($meta.packages[0].name)"
     $image = (Get-Content -Raw "$PSScriptRoot/image.txt").Trim()
-    & docker run --rm --platform linux/amd64 --cpus 4 --memory 4g --memory-swap 4g --network none `
+    & docker run --rm --pull=never --platform linux/amd64 --cpus 4 --memory 4g --memory-swap 4g --network none `
         --mount "type=bind,source=$root,target=/repo,readonly" `
         --mount "type=bind,source=$binary,target=/compiler,readonly" `
         --mount "type=bind,source=$root/results,target=/results" `

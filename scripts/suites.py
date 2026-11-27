@@ -1,4 +1,5 @@
 """Run the pinned execution suites in the Linux test image."""
+import differential
 import programs
 import hashlib
 import json
@@ -151,6 +152,16 @@ def main():
     if reference["status"] != "passed":
         raise RuntimeError(f"SQLite reference failed: {reference}")
     print(f"SQLite workload: GCC {reference['status']}, project {candidate['status']}")
+    git_pin = next(p for p in pins if p["file"].startswith("git-"))
+    git = dict(source=git_pin, compiler_sha256=report["compiler_sha256"], image=report["image"],
+               build=programs.git(ARCHIVES/git_pin["file"], include_flags, "/compiler"))
+    write_json(Path("/results/git.json"), git)
+    print("Git:", git["build"]["stages"][-1]["status"],
+          sum(t["status"] == "passed" for t in git["build"]["tests"]), "/", len(git["build"]["tests"]), "test scripts")
+    fuzz = differential.campaign(ARCHIVES, [p for p in pins if p.get("tool") == "differential"], include_flags)
+    fuzz.update(compiler_sha256=report["compiler_sha256"], image=report["image"])
+    write_json(Path("/results/differential.json"), fuzz)
+    print("Csmith:", fuzz["counts"], "out of", fuzz["total"])
     print("suite            backend       passed / total")
     for suite in [*suites, regression]:
         print(f"{suite['name']:16} x86-64-linux  {suite['passed']:5} / {suite['total']}")

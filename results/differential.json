@@ -1,0 +1,1208 @@
+{
+  "generator_options": [
+    "--seed",
+    "<seed>"
+  ],
+  "versions": {
+    "csmith": "csmith 2.3.0",
+    "gcc": "gcc (GCC) 14.2.0",
+    "clang-14": "Debian clang version 14.0.6"
+  },
+  "sources": [
+    {
+      "file": "clang-14_14.0.6-12_amd64.deb",
+      "url": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-14/clang-14_14.0.6-12_amd64.deb",
+      "sha256": "e66721b4fd2c47aa326a4100d9dfdbd8838e04c17479da560d88ac1aab5ea863",
+      "size": 101936,
+      "tool": "differential"
+    },
+    {
+      "file": "libllvm14_14.0.6-12_amd64.deb",
+      "url": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-14/libllvm14_14.0.6-12_amd64.deb",
+      "sha256": "cd986403cfe53f47c41b80667f6b344c40fe35de4c5081dad9358b4c77cf64a8",
+      "size": 21840232,
+      "tool": "differential"
+    },
+    {
+      "file": "libclang-cpp14_14.0.6-12_amd64.deb",
+      "url": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-14/libclang-cpp14_14.0.6-12_amd64.deb",
+      "sha256": "964b13d74e9aece340cde93fecd2a2f18dd63afcb707a797ce7b39d430a01c46",
+      "size": 11085548,
+      "tool": "differential"
+    },
+    {
+      "file": "libclang-common-14-dev_14.0.6-12_all.deb",
+      "url": "https://deb.debian.org/debian/pool/main/l/llvm-toolchain-14/libclang-common-14-dev_14.0.6-12_all.deb",
+      "sha256": "838781bfc798bcbdca68516db6546cf83677078efa57851bb957c19e265de7c6",
+      "size": 889680,
+      "tool": "differential"
+    },
+    {
+      "file": "csmith_2.3.0-7_amd64.deb",
+      "url": "https://deb.debian.org/debian/pool/main/c/csmith/csmith_2.3.0-7_amd64.deb",
+      "sha256": "bb6adc7acae8719875ba44140791bba2d2d53bbdbb8c319d1edcdb65bc6e7003",
+      "size": 373332,
+      "tool": "differential"
+    },
+    {
+      "file": "libcsmith-dev_2.3.0-7_amd64.deb",
+      "url": "https://deb.debian.org/debian/pool/main/c/csmith/libcsmith-dev_2.3.0-7_amd64.deb",
+      "sha256": "dab2bd193a51c3738b8d68f211f42a36b69d2e6f0ac607d192ce43102287d0e7",
+      "size": 16864,
+      "tool": "differential"
+    },
+    {
+      "file": "libz3-4_4.8.12-3.1_amd64.deb",
+      "url": "https://deb.debian.org/debian/pool/main/z/z3/libz3-4_4.8.12-3.1_amd64.deb",
+      "sha256": "6221ca25ad5abcfbe1965801029d85a88b4775320384b4b716de8fab7a4d2f7a",
+      "size": 7216172,
+      "tool": "differential"
+    }
+  ],
+  "total": 32,
+  "counts": {
+    "build failed": 5,
+    "no oracle checksum": 2,
+    "translation failed": 25
+  },
+  "cases": [
+    {
+      "seed": 1,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7B2B1F4\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7B2B1F4\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7B2B1F4\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7B2B1F4\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [l_2882 != ( ( * l_2885 ) = l_2884 )], before [) ) < ( safe_div_func_int64_t_s_s ( p_15 ,])\n"
+        }
+      },
+      "source_sha256": "0c4105d576314dc5fcda38677d3b7e324d6e2d7f918cf6bb9b7e8db5224d4df0",
+      "status": "translation failed"
+    },
+    {
+      "seed": 2,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B384B5F0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B384B5F0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B384B5F0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B384B5F0\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [] == ( ( * l_1746 ) = g_1743 )], before [) ) { int32_t l_1750 = ( -])\n"
+        }
+      },
+      "source_sha256": "fa8e67956bc58eab86310677ab258671f3cbcf6d0502dc653d4d9e5d14140013",
+      "status": "translation failed"
+    },
+    {
+      "seed": 3,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B00C0056\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B00C0056\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B00C0056\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B00C0056\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "incompatible function argument (after [) , 2 ) ) , 0x35L ) , l_1605], before [) | l_1846 ) > 0x522EL ) )])\n"
+        }
+      },
+      "source_sha256": "8d80e3ee1f31259735bfbb25258deab0d69cf92f86cc75b28bfd5bfb09e6a558",
+      "status": "translation failed"
+    },
+    {
+      "seed": 4,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C80E68FC\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C80E68FC\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C80E68FC\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C80E68FC\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        }
+      },
+      "source_sha256": "37c771d05baa193d4beca0a3b56493966eacbdf390509c2a65c8f7e28480d8d9",
+      "status": "translation failed"
+    },
+    {
+      "seed": 5,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6D682E79\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6D682E79\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6D682E79\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6D682E79\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        }
+      },
+      "source_sha256": "7df72c37746d679be01e0bf0972b8c2a9fb444b4380043c4e3bb43b95f3bc15e",
+      "status": "translation failed"
+    },
+    {
+      "seed": 6,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAAD0D5B\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAAD0D5B\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAAD0D5B\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAAD0D5B\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [) == ( ( * l_3383 ) = l_3379 )], before [) || 1L ) ) ) , (])\n"
+        }
+      },
+      "source_sha256": "c9251b0434533eb27a2f4f9780fc8bd3565eaa8351d9986e82e661323e2e0b3d",
+      "status": "translation failed"
+    },
+    {
+      "seed": 7,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D9927B6C\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D9927B6C\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D9927B6C\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D9927B6C\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [!= ( l_769 , & g_231 [ 2 ] )], before [) ) ) , p_41 ) ) |])\n"
+        }
+      },
+      "source_sha256": "c3d528430292a7eae01f83f7df51fe12333a5d4daccc054f1fa8b94a22d365a9",
+      "status": "translation failed"
+    },
+    {
+      "seed": 8,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BA52A9F4\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BA52A9F4\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BA52A9F4\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BA52A9F4\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        }
+      },
+      "source_sha256": "e5ad653a259e6f28217338154a4e7959d51ac3115e8bf6cb9e8f9c0a42859594",
+      "status": "translation failed"
+    },
+    {
+      "seed": 9,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1A8057EA\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1A8057EA\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1A8057EA\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1A8057EA\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [g_76 . f1 + 2 ) ] ) != l_2049], before [) ; } ( * g_2053 ) =])\n"
+        }
+      },
+      "source_sha256": "75caf6317c019df49a1ae27619dcc61fd355637dcb18555927ba652fce91b2d0",
+      "status": "translation failed"
+    },
+    {
+      "seed": 10,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 768AC13A\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 768AC13A\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 768AC13A\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 768AC13A\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        }
+      },
+      "source_sha256": "5c8a572bd73c116bd3342ea308fb5dec42aa19643f6624705e80a971e2c78318",
+      "status": "translation failed"
+    },
+    {
+      "seed": 11,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 84560AC5\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 84560AC5\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 84560AC5\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 84560AC5\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [) = l_3295 ) != ( l_3298 = l_3298 )], before [) ) , 3 ) ) ) )])\n"
+        }
+      },
+      "source_sha256": "b953084543a7575668ed3c8e00b62bf1ef3965872ed1dcf5ba1fffdad6c187db",
+      "status": "translation failed"
+    },
+    {
+      "seed": 12,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DCA6B5D\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DCA6B5D\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DCA6B5D\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DCA6B5D\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [) |= p_36 ) ) ^ ( p_37 == l_41], before [) ) ) { for ( g_40 .])\n"
+        }
+      },
+      "source_sha256": "71216e6df386781521181558d47bf6ce2cc1e6bdfdfb276aee0fc8fc42a58770",
+      "status": "translation failed"
+    },
+    {
+      "seed": 13,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AFCBD8FF\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AFCBD8FF\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AFCBD8FF\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AFCBD8FF\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "build",
+          "exit": 1,
+          "diagnostic": "/usr/bin/ld: /tmp/ccL7yluz.o: in function `safe_add_func_float_f_f':\n(.text+0x4001): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccL7yluz.o: in function `safe_sub_func_float_f_f':\n(.text+0x414e): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccL7yluz.o: in function `safe_mul_func_float_f_f':\n(.text+0x429b): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccL7yluz.o: in function `safe_div_func_float_f_f':\n(.text+0x43ab): undefined reference to `fabsf'\n/usr/bin/ld: (.text+0x4483): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccL7yluz.o: in function `safe_add_func_double_f_f':\n(.text"
+        }
+      },
+      "source_sha256": "267f9e6f30bcc85a09229ec9828529375445f35089afc46c820e8dbdb192aac4",
+      "status": "build failed"
+    },
+    {
+      "seed": 14,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AA18D9CC\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AA18D9CC\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AA18D9CC\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AA18D9CC\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "build",
+          "exit": 1,
+          "diagnostic": "/usr/bin/ld: /tmp/ccKDEZeU.o: in function `safe_add_func_float_f_f':\n(.text+0x4001): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccKDEZeU.o: in function `safe_sub_func_float_f_f':\n(.text+0x414e): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccKDEZeU.o: in function `safe_mul_func_float_f_f':\n(.text+0x429b): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccKDEZeU.o: in function `safe_div_func_float_f_f':\n(.text+0x43ab): undefined reference to `fabsf'\n/usr/bin/ld: (.text+0x4483): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccKDEZeU.o: in function `safe_add_func_double_f_f':\n(.text"
+        }
+      },
+      "source_sha256": "6c1e548ec6c5f805e00ae33338bcabb66aeeb7ccf3bbd9a7d194f4f7f0e5f86f",
+      "status": "build failed"
+    },
+    {
+      "seed": 15,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 37DBFFB7\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 37DBFFB7\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 37DBFFB7\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 37DBFFB7\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [, ( ( ( l_2734 != ( * g_762 )], before [) >= ( ( safe_sub_func_int16_t_s_s ( ( (])\n"
+        }
+      },
+      "source_sha256": "464bedb95bda2517b1c1ee6964d2dba7821e1b72eb2e7ddd7e0ff11b1b5eac4f",
+      "status": "translation failed"
+    },
+    {
+      "seed": 16,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 615EE89B\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 615EE89B\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 615EE89B\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 615EE89B\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        }
+      },
+      "source_sha256": "b4f5beea9e27d98191c733c2ff5b2bf431fb00874d2ecc21830f4f67383078a2",
+      "status": "translation failed"
+    },
+    {
+      "seed": 17,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C55E8AF7\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C55E8AF7\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C55E8AF7\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C55E8AF7\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "build",
+          "exit": 1,
+          "diagnostic": "/usr/bin/ld: /tmp/ccSCwBGc.o: in function `safe_add_func_float_f_f':\n(.text+0x4001): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccSCwBGc.o: in function `safe_sub_func_float_f_f':\n(.text+0x414e): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccSCwBGc.o: in function `safe_mul_func_float_f_f':\n(.text+0x429b): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccSCwBGc.o: in function `safe_div_func_float_f_f':\n(.text+0x43ab): undefined reference to `fabsf'\n/usr/bin/ld: (.text+0x4483): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccSCwBGc.o: in function `safe_add_func_double_f_f':\n(.text"
+        }
+      },
+      "source_sha256": "23843e15111a703617dc1e67850feb369f329043b2f6d1bfcf725ba6be8ea9dc",
+      "status": "build failed"
+    },
+    {
+      "seed": 18,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9B92124\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9B92124\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9B92124\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9B92124\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "build",
+          "exit": 1,
+          "diagnostic": "/usr/bin/ld: /tmp/ccFzjC1O.o: in function `safe_add_func_float_f_f':\n(.text+0x4001): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccFzjC1O.o: in function `safe_sub_func_float_f_f':\n(.text+0x414e): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccFzjC1O.o: in function `safe_mul_func_float_f_f':\n(.text+0x429b): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccFzjC1O.o: in function `safe_div_func_float_f_f':\n(.text+0x43ab): undefined reference to `fabsf'\n/usr/bin/ld: (.text+0x4483): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccFzjC1O.o: in function `safe_add_func_double_f_f':\n(.text"
+        }
+      },
+      "source_sha256": "6d2f34765506f73073a1f2460efea7e6e146cd57bb178848bfbe1f03cc3d6655",
+      "status": "build failed"
+    },
+    {
+      "seed": 19,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 82BA5750\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 82BA5750\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 82BA5750\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 82BA5750\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [( ( ( l_552 = l_550 ) != & g_229], before [) & ( l_553 >= ( ( safe_mul_func_int16_t_s_s])\n"
+        }
+      },
+      "source_sha256": "e278b5a41b5a72092257fd1ca324c2b10fddaa2ae086c5db5bb720e0d3b3a94d",
+      "status": "translation failed"
+    },
+    {
+      "seed": 20,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [( l_3937 [ 0 ] == ( * g_1198 )], before [) && ( ( ( 1UL == (])\n"
+        }
+      },
+      "source_sha256": "d536cc8c9925940bb72ea18ea2732ed6eb0586dcaacff0f1ecbb9f3ce78cffd1",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 21,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2BF14B50\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2BF14B50\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2BF14B50\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2BF14B50\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "build",
+          "exit": 1,
+          "diagnostic": "/usr/bin/ld: /tmp/ccjfpbKu.o: in function `safe_add_func_float_f_f':\n(.text+0x4001): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccjfpbKu.o: in function `safe_sub_func_float_f_f':\n(.text+0x414e): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccjfpbKu.o: in function `safe_mul_func_float_f_f':\n(.text+0x429b): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccjfpbKu.o: in function `safe_div_func_float_f_f':\n(.text+0x43ab): undefined reference to `fabsf'\n/usr/bin/ld: (.text+0x4483): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccjfpbKu.o: in function `safe_add_func_double_f_f':\n(.text"
+        }
+      },
+      "source_sha256": "b3263387fd3f053179757ff1dcd078aef5164326e98b9996d71a0437aa2f7794",
+      "status": "build failed"
+    },
+    {
+      "seed": 22,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        }
+      },
+      "source_sha256": "ca0a13a60d42b4a62f920868698d290725c1780c1e4c8e6d03b6f15ad2881821",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 23,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5CE8EBC7\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5CE8EBC7\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5CE8EBC7\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5CE8EBC7\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [[ 2 ] = & g_1410 [ 0 ] )], before [) ) ) ) ) ) ) ;])\n"
+        }
+      },
+      "source_sha256": "d9d7feb6b806b0938189d00a9632adacb745c75d9cd67a600b25f46eace18fe8",
+      "status": "translation failed"
+    },
+    {
+      "seed": 24,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8B1EF78F\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8B1EF78F\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8B1EF78F\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8B1EF78F\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [= ( void * ) 0 ) ) == g_1208], before [) , & l_1132 ) ) != &])\n"
+        }
+      },
+      "source_sha256": "c4b06b777a3444a827fd9ae8e7eb69db5e0e2424ac390eb6f402d748a8cd601b",
+      "status": "translation failed"
+    },
+    {
+      "seed": 25,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3A2E8145\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3A2E8145\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3A2E8145\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3A2E8145\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [, l_1633 ) != ( ( l_1634 != & g_693], before [) , & g_1298 ) ) ) )])\n"
+        }
+      },
+      "source_sha256": "e1d0cda7ae681957a9a0867b50497e8f38e30c03a05ab09a45dc6329c524b577",
+      "status": "translation failed"
+    },
+    {
+      "seed": 26,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE05B630\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE05B630\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE05B630\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE05B630\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        }
+      },
+      "source_sha256": "74ef7d4b4a6b4ac94ac764fed72e8379b2ba126fd0c9863b6c73acf02cd33ba8",
+      "status": "translation failed"
+    },
+    {
+      "seed": 27,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CFF2C747\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CFF2C747\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CFF2C747\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CFF2C747\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        }
+      },
+      "source_sha256": "44212248ed3548d66775cd4ed90ecefdcdf501338707647eda4171839e810033",
+      "status": "translation failed"
+    },
+    {
+      "seed": 28,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8A5D1BBC\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8A5D1BBC\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8A5D1BBC\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8A5D1BBC\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [! ( safe_add_func_int8_t_s_s ( ( ( l_1361 != & g_263], before [) , ( safe_rshift_func_uint16_t_u_s ( g_1076 [ 5])\n"
+        }
+      },
+      "source_sha256": "6199330fb5b51633463d85c82b24e9d46b6ba8f47ba84188ff66bd4378b38a8f",
+      "status": "translation failed"
+    },
+    {
+      "seed": 29,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 742C3C78\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 742C3C78\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 742C3C78\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 742C3C78\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [= l_2992 [ 3 ] ) ) ) == g_2997], before [) , ( ( ( * l_2814 )])\n"
+        }
+      },
+      "source_sha256": "c981f5d69b30a1b237f02d34b54ac31a2f416dfc8dc372818da63afccd27df4a",
+      "status": "translation failed"
+    },
+    {
+      "seed": 30,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D368AD10\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D368AD10\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D368AD10\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D368AD10\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        }
+      },
+      "source_sha256": "48c01116a4fb7ff2ec58e8eb6d5f606ca11b0ca8825a7ad42e5902639f3007ab",
+      "status": "translation failed"
+    },
+    {
+      "seed": 31,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = FFEB1E4A\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = FFEB1E4A\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = FFEB1E4A\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = FFEB1E4A\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [) ) > l_2176 ) ) , & g_2005 )], before [) ^ l_2183 [ 2 ] [ 2])\n"
+        }
+      },
+      "source_sha256": "038ecf45bfcf73a9e2d2bcd02230710bf5e0aa88dffb93c94b334e441cbdbba2",
+      "status": "translation failed"
+    },
+    {
+      "seed": 32,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D5D03D0B\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D5D03D0B\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D5D03D0B\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D5D03D0B\n",
+          "stderr": ""
+        },
+        "project": {
+          "stage": "translation",
+          "exit": 1,
+          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [) ) ) ) , ( * g_1854 ) )], before [) , 0x1DB0A705L ) ) ) , l_2004])\n"
+        }
+      },
+      "source_sha256": "7e5c9d39d596dfc80d167efbc132f3bb450fb29b521f597dd535b9fe28707eeb",
+      "status": "translation failed"
+    }
+  ],
+  "compiler_sha256": "0ae23fde808322763f6101641b87764e840ac67a6b721ddd13b4a73ba0ca672b",
+  "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82"
+}

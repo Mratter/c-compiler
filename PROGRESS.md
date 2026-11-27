@@ -5,9 +5,9 @@ from PowerShell with the Docker Desktop Linux engine running.
 
 | x86-64 Linux, optimizations off | Passed | Total | Other outcomes |
 | --- | ---: | ---: | --- |
-| c-testsuite single-exec | 193 | 220 | 27 translation rejected |
-| GCC torture execute | 609 | 1779 | 5 execution failed, 1 link failed, 708 translation rejected, 456 unsupported harness |
-| Project execution regressions | 16 | 16 | All passed |
+| c-testsuite single-exec | 196 | 220 | 24 translation rejected |
+| GCC torture execute | 950 | 1779 | 8 execution failed, 1 link failed, 364 translation rejected, 456 unsupported harness |
+| Project execution regressions | 17 | 17 | All passed |
 
 The check builds the compiler, runs its Rust tests and executes the generated programs.
 `results/x86-64.json` identifies the compiler binary by SHA-256, records the input and
@@ -35,22 +35,25 @@ The system assembler and linker turn its output into Linux executables.
    and GCC failures. The current back end handles SysV record arguments and returns,
    named bit-fields, and x87 long double values. The check links mixed-record callers
    and providers in both directions with GCC.
-3. Bring the SSA optimizer and differential campaign into the default check. Neither
-   has a measured result yet. The WebAssembly target and browser execution follow.
+3. Implement the SSA optimizer. The default check now runs seeded Csmith programs
+   against GCC and Clang at -O0 and -O2. The initial report records translation and
+   link failures separately from oracle timeouts in results/differential.json. The WebAssembly target and browser execution follow.
 
 ## Decisions and failures
 
 - Lua's standalone tests require readline to echo the input prompt. Its file tests
   require a nonseekable stdin. Running with a pipe and the upstream linux-readline
   settings makes the GCC reference pass. The pinned Debian locales-all package supplies
-  the Portuguese locale used by the decimal, collation and character tests. It was the
-  only new package download during this work.
+  the Portuguese locale used by the decimal, collation and character tests. The differential runner also needs Debian Clang and Csmith.
+  Its largest new download was libllvm14 (21,840,232 bytes), a runtime dependency
+  of the Clang oracle. The project and shared caches had no copy.
 - GCC execute 20031003-1 aborts. It expects a particular result for converting
   2147483648.0f to signed int. This is outside the representable range. The case
   counts as an execution failure. The floating regression covers both adjacent
   representable limits. medce-1 needs an optimizer to eliminate a call to link_error.
 - Git is the larger real-program target. Its release archive and the zlib, Lua,
-  Lua test and SQLite archives are pinned. The Git build and workloads are pending.
+  Lua test and SQLite archives are pinned. The Git build stops in git.o on designated initializers. The runner
+  lists seven pending upstream scripts in results/git.json.
 - A fourth argument went missing because the prologue reused rcx while saving the
   preceding parameters. `tests/fourth_argument.c` reproduces the wrong result.
   A C function named rax exposed an assembler syntax error in the function size

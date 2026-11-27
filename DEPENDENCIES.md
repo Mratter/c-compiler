@@ -29,6 +29,8 @@ Downloads live in `vendor/downloads/`.
 | zlib | First library build and upstream test target. |
 | Lua and its matching tests | Interpreter build and official language tests. |
 | SQLite amalgamation | Database build and reference query workload. |
+| Csmith and libcsmith-dev | Generate seeded C programs and supply their checksum runtime headers. |
+| Debian Clang 14 | Independent Linux oracle. libclang-cpp14, libclang-common-14-dev, libllvm14 and libz3-4 supply its runtime libraries and headers. |
 | Git release tarball | Larger multi-file program with a shell test suite. |
 
 Docker Desktop runs the Linux/amd64 manifest of the official GCC Bookworm image

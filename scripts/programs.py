@@ -197,3 +197,39 @@ def sqlite(archive, client, includes, driver):
             dict(query=name, rows=len(data.splitlines()), sha256=hashlib.sha256(data).hexdigest())
             for name, data in zip(names, groups[2::2])])
         return result
+
+def git(archive, includes, driver):
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        subprocess.run(["tar", "-xf", archive], cwd=work, check=True)
+        root, = work.iterdir()
+        env = dict(os.environ, PROJECT_CC=driver,
+                   PROJECT_C_INCLUDE=os.pathsep.join(flag[2:] for flag in includes))
+        options = ["COMPUTE_HEADER_DEPENDENCIES=no", "NO_GETTEXT=YesPlease",
+                   "NO_TCLTK=YesPlease", "CFLAGS=-O0", "CC=python3 /repo/scripts/git_cc.py"]
+        tests = ["t0000-basic.sh", "t0001-init.sh", "t1500-rev-parse.sh",
+                 "t2200-add-update.sh", "t3501-revert-cherry-pick.sh",
+                 "t5300-pack-object.sh", "t7600-merge.sh"]
+        result = dict(make_options=options, stages=[],
+                      tests=[dict(script=t, status="blocked on build") for t in tests])
+        for target in ("git.o", "all"):
+            run = subprocess.run(["make", "-j4", *options, target], cwd=root, env=env,
+                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=2400)
+            stage = dict(target=target, status="passed")
+            result["stages"].append(stage)
+            if run.returncode:
+                stage.update(failure("build", run, work))
+                return result
+        for row in result["tests"]:
+            ran = subprocess.run(["sh", row["script"]], cwd=root/"t", env=env,
+                                 input=b"", capture_output=True, timeout=900)
+            output = ran.stdout.decode(errors="replace")
+            verdicts = re.findall(r"^(not ok|ok) (\d+) - (.*)$", output, re.M)
+            plan = re.findall(r"^1\.\.(\d+)\s*$", output, re.M)
+            row.update(status="passed" if ran.returncode == 0 and plan
+                       and len(verdicts) == int(plan[-1]) else "failed",
+                       cases=[dict(case=int(n), outcome=status, description=desc)
+                              for status,n,desc in verdicts])
+            if row["status"] != "passed":
+                row["diagnostic"] = (output + ran.stderr.decode(errors="replace"))[-1200:]
+        return result

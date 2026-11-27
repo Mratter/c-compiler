@@ -1,0 +1,55 @@
+{
+  "source": {
+    "file": "git-2.46.0.tar.xz",
+    "url": "https://www.kernel.org/pub/software/scm/git/git-2.46.0.tar.xz",
+    "sha256": "7f123462a28b7ca3ebe2607485f7168554c2b10dfc155c7ec46300666ac27f95"
+  },
+  "compiler_sha256": "0ae23fde808322763f6101641b87764e840ac67a6b721ddd13b4a73ba0ca672b",
+  "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
+  "build": {
+    "make_options": [
+      "COMPUTE_HEADER_DEPENDENCIES=no",
+      "NO_GETTEXT=YesPlease",
+      "NO_TCLTK=YesPlease",
+      "CFLAGS=-O0",
+      "CC=python3 /repo/scripts/git_cc.py"
+    ],
+    "stages": [
+      {
+        "target": "git.o",
+        "status": "build failed",
+        "reason": "GIT_VERSION = 2.46.0\n    * new build flags\n    * new prefix flags\nempty floating significand (after [* spec ) { struct string_list list = { .], before [strdup_strings = 1 } ; int i ;])\nfailed to build git.c\nmake: *** [Makefile:2754: git.o] Error 1"
+      }
+    ],
+    "tests": [
+      {
+        "script": "t0000-basic.sh",
+        "status": "blocked on build"
+      },
+      {
+        "script": "t0001-init.sh",
+        "status": "blocked on build"
+      },
+      {
+        "script": "t1500-rev-parse.sh",
+        "status": "blocked on build"
+      },
+      {
+        "script": "t2200-add-update.sh",
+        "status": "blocked on build"
+      },
+      {
+        "script": "t3501-revert-cherry-pick.sh",
+        "status": "blocked on build"
+      },
+      {
+        "script": "t5300-pack-object.sh",
+        "status": "blocked on build"
+      },
+      {
+        "script": "t7600-merge.sh",
+        "status": "blocked on build"
+      }
+    ]
+  }
+}
