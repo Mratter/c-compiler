@@ -230,7 +230,11 @@ impl Module {
     }
 }
 
-pub fn emit(units: &[Unit]) -> Result<Vec<u8>, String> {
+pub fn emit(
+    units: &[Unit],
+    optimize: bool,
+    disabled: crate::ssa::Disabled,
+) -> Result<Vec<u8>, String> {
     let mut m = Module {
         scope: 0,
         internal: units
@@ -324,7 +328,10 @@ pub fn emit(units: &[Unit]) -> Result<Vec<u8>, String> {
             }
         }
         for f in &unit.functions {
-            bodies.push(function::emit(f, &mut m).map_err(|e| format!("{}: {e}", f.name))?);
+            bodies.push(
+                function::emit(f, &mut m, optimize, disabled)
+                    .map_err(|e| format!("{}: {e}", f.name))?,
+            );
         }
     }
     if m.funcs.len() >= layout::LIBC_TABLE_BASE

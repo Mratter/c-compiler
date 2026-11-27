@@ -23,7 +23,7 @@ def unpack(pin):
     return root
 
 
-def measure(compiler, includes, suite, root, cases):
+def measure(compiler, includes, suite, root, cases, level):
     def run(path):
         sources,flags,skip=[path],[],None
         if suite=="gcc-execute":
@@ -33,7 +33,7 @@ def measure(compiler, includes, suite, root, cases):
         name="translation"
         with tempfile.TemporaryDirectory(dir=ROOT/"target") as tmp:
             try:
-                compile_run=subprocess.run([compiler,"--target=wasm32",*flags,*includes,*sources],
+                compile_run=subprocess.run([compiler,"--target=wasm32",level,*flags,*includes,*sources],
                                            cwd=tmp,stdin=subprocess.DEVNULL,capture_output=True,timeout=30)
                 if compile_run.returncode:
                     msg=compile_run.stderr.decode(errors="replace").replace(str(root),"<suite>")
@@ -54,7 +54,7 @@ def measure(compiler, includes, suite, root, cases):
     with ThreadPoolExecutor(max_workers=4) as pool:
         rows=list(pool.map(run,sorted(cases)))
     counts=Counter(x["status"] for x in rows)
-    print(f"{suite:16} wasm32 {counts['passed']} / {len(rows)}",flush=True)
+    print(f"{suite:16} wasm32 {level} {counts['passed']} / {len(rows)}",flush=True)
     return dict(name=suite,passed=counts["passed"],total=len(rows),counts=dict(sorted(counts.items())),cases=rows)
 
 
@@ -64,14 +64,15 @@ def main(compiler,sysroot):
     cp,gp=[p for p in pins if "suite_path" in p]
     c,g=unpack(cp),unpack(gp)
     gcases=[p for p in g.rglob("*") if p.suffix in (".c",".S") and "lib" not in p.relative_to(g).parts and not p.name.endswith("-lib.c")]
-    regression=measure(compiler,includes,"regressions",ROOT/"tests",(ROOT/"tests").glob("*.c"))
-    suites=[measure(compiler,includes,"c-testsuite",c,c.glob("*.c")),measure(compiler,includes,"gcc-execute",g,gcases)]
-    report=dict(backend="wasm32",optimization="off",compiler_sha256=hashlib.sha256(compiler.read_bytes()).hexdigest(),
-                runtime_sha256=hashlib.sha256((ROOT/"web/dist/libc.wasm").read_bytes()).hexdigest(),
-                engine=subprocess.check_output(["node","--version"],text=True).strip(),
-                sources=[cp,gp,next(p for p in pins if p.get("tool")=="wasm")],regressions=regression,suites=suites)
-    output=ROOT/"results/wasm32.json"
-    tmp=output.with_suffix(".tmp");tmp.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8");tmp.replace(output)
+    for level in ("-O0", "-O2"):
+        regression=measure(compiler,includes,"regressions",ROOT/"tests",(ROOT/"tests").glob("*.c"),level)
+        suites=[measure(compiler,includes,"c-testsuite",c,c.glob("*.c"),level),measure(compiler,includes,"gcc-execute",g,gcases,level)]
+        report=dict(backend="wasm32",optimization=level,compiler_sha256=hashlib.sha256(compiler.read_bytes()).hexdigest(),
+                    runtime_sha256=hashlib.sha256((ROOT/"web/dist/libc.wasm").read_bytes()).hexdigest(),
+                    engine=subprocess.check_output(["node","--version"],text=True).strip(),
+                    sources=[cp,gp,next(p for p in pins if p.get("tool")=="wasm")],regressions=regression,suites=suites)
+        output=ROOT/("results/wasm32-O2.json" if level=="-O2" else "results/wasm32.json")
+        tmp=output.with_suffix(".tmp");tmp.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8");tmp.replace(output)
 
 
 if __name__=="__main__":

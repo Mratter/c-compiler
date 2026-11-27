@@ -48,7 +48,7 @@ pub extern "C" fn compile_c() -> u32 {
             &[PathBuf::from("/compiler"), PathBuf::from("/wasi")],
             &[],
         )?;
-        compile(&tokens, false, false)
+        compile(&tokens, false, false, crate::ssa::Disabled::None)
     });
     let (code, data) = match result {
         Ok(bytes) => (0, bytes),

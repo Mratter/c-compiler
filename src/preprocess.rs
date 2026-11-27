@@ -35,6 +35,26 @@ pub fn process(
     }
     for (name, body) in [
         ("__STDC_VERSION__", "199901L"),
+        ("__INT8_TYPE__", "signed char"),
+        ("__UINT8_TYPE__", "unsigned char"),
+        ("__INT16_TYPE__", "short int"),
+        ("__UINT16_TYPE__", "short unsigned int"),
+        ("__INT32_TYPE__", "int"),
+        ("__UINT32_TYPE__", "unsigned int"),
+        (
+            "__INT64_TYPE__",
+            if wasm { "long long int" } else { "long int" },
+        ),
+        (
+            "__UINT64_TYPE__",
+            if wasm {
+                "long long unsigned int"
+            } else {
+                "long unsigned int"
+            },
+        ),
+        ("__INTPTR_TYPE__", "long int"),
+        ("__UINTPTR_TYPE__", "long unsigned int"),
         ("__SIZE_TYPE__", "long unsigned int"),
         ("__PTRDIFF_TYPE__", "long int"),
         ("__WCHAR_TYPE__", "int"),

@@ -39,12 +39,17 @@ fn parse_unit(owned: &[String], permissive: bool) -> Result<parser::Unit, String
     parser::parse(&tokens, permissive)
 }
 
-fn compile(owned: &[String], permissive: bool, optimize: bool) -> Result<Vec<u8>, String> {
+fn compile(
+    owned: &[String],
+    permissive: bool,
+    optimize: bool,
+    disabled: ssa::Disabled,
+) -> Result<Vec<u8>, String> {
     let unit = parse_unit(owned, permissive)?;
     if target::Target::current() == target::Target::Wasm {
-        wasm::emit(&[unit])
+        wasm::emit(&[unit], optimize, disabled)
     } else {
-        x86::emit(&unit, optimize).map(String::into_bytes)
+        x86::emit(&unit, optimize, disabled).map(String::into_bytes)
     }
 }
 
@@ -54,11 +59,23 @@ fn run() -> Result<(), String> {
     let mut paths = Vec::new();
     let mut target = target::Target::X86;
     let mut optimize = false;
+    let mut disabled = ssa::Disabled::None;
     let mut permissive = false;
     let mut preprocess_only = false;
+    let mut dump_ssa = false;
+    let mut dump_ast = false;
     let mut defines = Vec::new();
     while let Some(arg) = args.next() {
-        if arg == "--target=wasm32" {
+        if let Some(pass) = arg.to_str().and_then(|s| s.strip_prefix("--disable-ssa=")) {
+            disabled = match pass {
+                "constants" => ssa::Disabled::Constants,
+                "copies" => ssa::Disabled::Copies,
+                "numbering" => ssa::Disabled::Numbering,
+                "dead" => ssa::Disabled::Dead,
+                "registers" => ssa::Disabled::Registers,
+                _ => return Err(format!("unknown SSA pass '{pass}'")),
+            };
+        } else if arg == "--target=wasm32" {
             target = target::Target::Wasm;
         } else if arg == "-O0" || arg == "-O2" {
             optimize = arg == "-O2";
@@ -80,6 +97,10 @@ fn run() -> Result<(), String> {
             // Integer code generation already wraps on overflow.
         } else if arg == "-fpermissive" {
             permissive = true;
+        } else if arg == "--dump-ast" {
+            dump_ast = true;
+        } else if arg == "--dump-ssa" {
+            dump_ssa = true;
         } else if arg == "-E" {
             preprocess_only = true;
         } else if arg == "-D" {
@@ -102,7 +123,10 @@ fn run() -> Result<(), String> {
             paths.push(PathBuf::from(arg));
         }
     }
-    if paths.is_empty() || paths.len() > 1 && (target != target::Target::Wasm || preprocess_only) {
+    if paths.is_empty()
+        || paths.len() > 1
+            && (target != target::Target::Wasm || preprocess_only || dump_ssa || dump_ast)
+    {
         return Err("expected a C source file (multiple files require --target=wasm32)".into());
     }
     if optimize {
@@ -118,14 +142,27 @@ fn run() -> Result<(), String> {
             if preprocess_only {
                 return Ok(format!("{}\n", tokens.join(" ")).into_bytes());
             }
+            if dump_ast {
+                let unit = parse_unit(&tokens, permissive)?;
+                return Ok(unit
+                    .functions
+                    .iter()
+                    .map(|f| format!("{} {:#?}\n", f.name, f.body))
+                    .collect::<String>()
+                    .into_bytes());
+            }
+            if dump_ssa {
+                let unit = parse_unit(&tokens, permissive)?;
+                return Ok(ssa::describe(&unit.functions, disabled).into_bytes());
+            }
             if paths.len() == 1 {
-                return compile(&tokens, permissive, optimize);
+                return compile(&tokens, permissive, optimize, disabled);
             }
             units.push(
                 parse_unit(&tokens, permissive).map_err(|e| format!("{}: {e}", path.display()))?,
             );
         }
-        wasm::emit(&units)
+        wasm::emit(&units, optimize, disabled)
     })?;
     io::stdout()
         .lock()
@@ -167,7 +204,7 @@ mod tests {
         ] {
             assert!(
                 preprocess::process(source, std::path::Path::new("test.c"), &[], &[])
-                    .and_then(|tokens| compile(&tokens, false, false))
+                    .and_then(|tokens| compile(&tokens, false, false, crate::ssa::Disabled::None))
                     .is_err(),
                 "{source}"
             );

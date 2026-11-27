@@ -56,7 +56,7 @@ pub struct Analysis {
 }
 
 impl Ssa<'_> {
-    pub fn analyze(&self) -> Analysis {
+    pub fn analyze(&self, disabled: Disabled) -> Analysis {
         let n = self.blocks.len();
         let mut facts = vec![Fact::Unknown; self.defs.len()];
         let mut edges = vec![BTreeSet::new(); n];
@@ -97,6 +97,18 @@ impl Ssa<'_> {
                         .fold(Fact::Unknown, |f, (_, x)| f.join(facts[*x])),
                     Def::Inst(i) => evaluate(i, &facts),
                 };
+                let f = if matches!(disabled, Disabled::Constants)
+                    && !matches!(
+                        &self.defs[v],
+                        Def::Inst(Instruction {
+                            op: Op::Constant(_),
+                            ..
+                        })
+                    ) {
+                    Fact::Varying
+                } else {
+                    f
+                };
                 let f = f.join(facts[v]);
                 if f != facts[v] {
                     facts[v] = f;
@@ -133,7 +145,7 @@ impl Ssa<'_> {
         // Remove copies and trivial phis. Their input may become a copy only
         // after a predecessor is simplified, including through loop backedges.
         let mut alias: Vec<_> = (0..self.defs.len()).collect();
-        loop {
+        while !matches!(disabled, Disabled::Copies) {
             let mut changed = false;
             for (b, block) in self
                 .blocks
@@ -171,7 +183,9 @@ impl Ssa<'_> {
                             _ => None,
                         },
                     };
-                    if let Some(to) = to {
+                    if let Some(to) = to
+                        && to != v
+                    {
                         alias[v] = to;
                         changed = true;
                     }
@@ -186,6 +200,9 @@ impl Ssa<'_> {
                 break;
             }
         }
+        if !matches!(disabled, Disabled::Numbering) {
+            self.number_values(&edges, &facts, &mut alias);
+        }
         let mut live = BTreeSet::new();
         let mut pending = vec![];
         for (b, block) in self
@@ -194,6 +211,9 @@ impl Ssa<'_> {
             .enumerate()
             .filter(|(b, _)| reachable[*b])
         {
+            if matches!(disabled, Disabled::Dead) {
+                pending.extend(block.code.iter().chain(&block.phis).map(|v| alias[*v]));
+            }
             let exit = block.exit.as_ref().unwrap();
             if (edges[b].len() > 1 || matches!(exit, Exit::Return(_)))
                 && let Some(x) = exit.operand()

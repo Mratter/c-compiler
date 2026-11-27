@@ -1,5 +1,6 @@
 mod allocation;
 mod analysis;
+mod numbering;
 use crate::{
     ast::{Expr, Local, Type},
     flow::{Action, End, Graph},
@@ -10,11 +11,24 @@ use crate::{
 pub use analysis::{Analysis, Fact};
 use std::collections::{BTreeMap, BTreeSet};
 
+#[derive(Clone, Copy, Default)]
+pub enum Disabled {
+    #[default]
+    None,
+    Constants,
+    Copies,
+    Numbering,
+    Dead,
+    Registers,
+}
+
+#[derive(Debug)]
 pub enum Def<'a> {
     Inst(Instruction<'a>),
     Phi(Vec<(usize, Value)>),
 }
 
+#[derive(Debug)]
 pub enum Exit {
     Go(usize),
     If(Value, usize, usize),
@@ -213,4 +227,53 @@ impl<'a> Ssa<'a> {
         };
         Some(self.inst(b, op, ty))
     }
+}
+
+pub fn describe(functions: &[Function], disabled: Disabled) -> String {
+    use std::fmt::Write;
+    let mut out = String::new();
+    for f in functions {
+        let Some(ir) = Ssa::build(f) else {
+            writeln!(out, "{}: uses direct lowering", f.name).unwrap();
+            continue;
+        };
+        let a = ir.analyze(disabled);
+        let locations = a.allocation(
+            &ir,
+            if matches!(disabled, Disabled::Registers) {
+                0
+            } else {
+                6
+            },
+        );
+        writeln!(out, "{} (entry b{})", f.name, ir.entry).unwrap();
+        for (b, block) in ir.blocks.iter().enumerate().rev() {
+            writeln!(
+                out,
+                "  b{b} {}",
+                if a.reachable[b] { "" } else { "unreachable" }
+            )
+            .unwrap();
+            for &v in block.phis.iter().chain(&block.code) {
+                let note = if a.alias[v] != v {
+                    format!("= v{}", a.alias[v])
+                } else if !a.live.contains(&v) {
+                    "dead".into()
+                } else if let Fact::Constant(n) = a.facts[v] {
+                    format!("constant {n}")
+                } else {
+                    format!("{:?}", locations[v].unwrap())
+                };
+                writeln!(out, "    v{v} {:?}    {note}", ir.defs[v]).unwrap();
+            }
+            writeln!(
+                out,
+                "    {:?} -> {:?}",
+                block.exit.as_ref().unwrap(),
+                a.edges[b]
+            )
+            .unwrap();
+        }
+    }
+    out
 }

@@ -10,13 +10,14 @@ use std::fmt::Write;
 
 const ARGUMENTS: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
-pub fn emit(unit: &Unit, optimize: bool) -> Result<String, String> {
+pub fn emit(unit: &Unit, optimize: bool, disabled: crate::ssa::Disabled) -> Result<String, String> {
     let mut out = Emitter {
         asm: ".intel_syntax noprefix\n.text\n".into(),
         labels: 0,
         pushed: 0,
         unsupported: None,
         optimize,
+        disabled,
         spill_slots: Vec::new(),
         external_alloca: !unit.functions.iter().any(|f| f.name == "alloca"),
         sret: 0,
@@ -171,6 +172,7 @@ pub fn emit(unit: &Unit, optimize: bool) -> Result<String, String> {
 struct Emitter {
     unsupported: Option<String>,
     optimize: bool,
+    disabled: crate::ssa::Disabled,
     spill_slots: Vec<usize>,
     external_alloca: bool,
     sret: usize,

@@ -1,6 +1,7 @@
 use super::*;
 mod jumps;
 mod quad;
+mod ssa;
 use crate::{
     ast::{Expr, Local},
     flow::{Action, End, Graph},
@@ -22,7 +23,12 @@ struct Body<'a> {
     jump_sites: usize,
 }
 
-pub(super) fn emit(f: &Function, module: &mut Module) -> Result<Vec<u8>, String> {
+pub(super) fn emit(
+    f: &Function,
+    module: &mut Module,
+    optimize: bool,
+    disabled: crate::ssa::Disabled,
+) -> Result<Vec<u8>, String> {
     let abi = &module.types[module.funcs[module.ids[&module.symbol(&f.name)]].ty];
     let params = abi.params.len();
     let mut b = Body {
@@ -37,6 +43,10 @@ pub(super) fn emit(f: &Function, module: &mut Module) -> Result<Vec<u8>, String>
         jump_state: None,
         jump_sites: 0,
     };
+    if optimize && let Some(ir) = crate::ssa::Ssa::build(f) {
+        b.ssa_body(&ir, disabled)?;
+        return Ok(b.encoded(vec![]));
+    }
     let graph = Graph::build(&f.body);
     b.dispatch(&graph, 0, graph.blocks.len())?;
     let dispatch = std::mem::take(&mut b.code);
@@ -77,17 +87,20 @@ pub(super) fn emit(f: &Function, module: &mut Module) -> Result<Vec<u8>, String>
             b.store_scalar(&v.ty)?;
         }
     }
-    let mut result = Vec::new();
-    unsigned(b.locals.len(), &mut result);
-    for ty in b.locals {
-        result.extend([1, ty]);
-    }
-    result.extend(b.code);
-    result.extend(body);
-    Ok(result)
+    Ok(b.encoded(body))
 }
 
 impl Body<'_> {
+    fn encoded(self, body: Vec<u8>) -> Vec<u8> {
+        let mut result = Vec::new();
+        unsigned(self.locals.len(), &mut result);
+        for ty in self.locals {
+            result.extend([1, ty]);
+        }
+        result.extend(self.code);
+        result.extend(body);
+        result
+    }
     fn index(&mut self, op: u8, i: usize) {
         self.code.push(op);
         unsigned(i, &mut self.code);
@@ -534,31 +547,35 @@ impl Body<'_> {
             let u = matches!(ty, Type::Pointer(_))
                 || matches!(ty,Type::Integer(i) if i.unsigned)
                 || matches!(r.ty().decay(), Type::Pointer(_));
-            let opcode = match op {
-                "+" => 0x7c,
-                "-" => 0x7d,
-                "*" => 0x7e,
-                "/" => 0x7f + u as u8,
-                "%" => 0x81 + u as u8,
-                "&" => 0x83,
-                "|" => 0x84,
-                "^" => 0x85,
-                "<<" => 0x86,
-                ">>" => 0x87 + u as u8,
-                "==" => 0x51,
-                "!=" => 0x52,
-                "<" => 0x53 + u as u8,
-                ">" => 0x55 + u as u8,
-                "<=" => 0x57 + u as u8,
-                ">=" => 0x59 + u as u8,
-                _ => return Err("invalid integer operator".into()),
-            };
-            self.code.push(opcode);
-            if opcode < 0x60 {
-                self.code.push(0xad);
-            } else if let Type::Integer(i) = to.bare() {
-                self.normalize(*i);
-            }
+            self.integer_op(op, u, to)?;
+        }
+        Ok(())
+    }
+    fn integer_op(&mut self, op: &str, u: bool, to: &Type) -> Result<(), String> {
+        let opcode = match op {
+            "+" => 0x7c,
+            "-" => 0x7d,
+            "*" => 0x7e,
+            "/" => 0x7f + u as u8,
+            "%" => 0x81 + u as u8,
+            "&" => 0x83,
+            "|" => 0x84,
+            "^" => 0x85,
+            "<<" => 0x86,
+            ">>" => 0x87 + u as u8,
+            "==" => 0x51,
+            "!=" => 0x52,
+            "<" => 0x53 + u as u8,
+            ">" => 0x55 + u as u8,
+            "<=" => 0x57 + u as u8,
+            ">=" => 0x59 + u as u8,
+            _ => return Err("invalid integer operator".into()),
+        };
+        self.code.push(opcode);
+        if opcode < 0x60 {
+            self.code.push(0xad);
+        } else if let Type::Integer(i) = to.bare() {
+            self.normalize(*i);
         }
         Ok(())
     }

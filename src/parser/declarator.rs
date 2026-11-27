@@ -97,10 +97,32 @@ impl Parser<'_> {
                 };
                 ops.push(Derived::Array(bound, q, outer_param));
             } else if self.take("(") {
-                let prototype = self.peek() != ")";
+                let identifiers = self.peek() != ")"
+                    && self.peek() != "register"
+                    && !self.starts_type()
+                    && crate::macros::identifier(self.peek());
+                let prototype = self.peek() != ")" && !identifiers;
                 let mut params = Vec::new();
                 let mut variadic = false;
-                if prototype {
+                if identifiers {
+                    loop {
+                        let name = self.identifier()?;
+                        if params
+                            .iter()
+                            .any(|p: &Declaration| p.name.as_ref() == Some(&name))
+                        {
+                            return Err(format!("duplicate parameter '{name}'"));
+                        }
+                        params.push(Declaration {
+                            name: Some(name),
+                            ty: Type::Integer(Integer::INT),
+                            params: vec![],
+                        });
+                        if !self.take(",") {
+                            break;
+                        }
+                    }
+                } else if prototype {
                     loop {
                         if !params.is_empty() && self.take("...") {
                             variadic = true;

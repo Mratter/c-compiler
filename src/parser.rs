@@ -662,14 +662,50 @@ impl<'a> Parser<'a> {
         if external && internal {
             return Err("conflicting storage classes".into());
         }
-        let base = self.base_type()?;
+        let base = if !self.starts_type()
+            && crate::macros::identifier(self.peek())
+            && self.tokens.get(1) == Some(&"(")
+        {
+            Type::Integer(Integer::INT)
+        } else {
+            self.base_type()?
+        };
         if matches!(base, Type::Record(_) | Type::Enumeration(..)) && self.take(";") {
             return Ok(None);
         }
         loop {
-            let d = self.declarator(base.clone(), false)?;
+            let mut d = self.declarator(base.clone(), false)?;
             let name = d.name.unwrap();
-            if let Type::Function(sig) = d.ty {
+            if let Type::Function(mut sig) = d.ty {
+                let old_style = !sig.prototype && !d.params.is_empty();
+                if old_style {
+                    let mut declared = HashSet::new();
+                    while self.starts_type() || self.peek() == "register" {
+                        self.take("register");
+                        let base = self.base_type()?;
+                        loop {
+                            let param = self.declarator(base.clone(), false)?;
+                            let n = param.name.unwrap();
+                            let target = d
+                                .params
+                                .iter_mut()
+                                .find(|p| p.name.as_ref() == Some(&n))
+                                .ok_or_else(|| format!("unknown old-style parameter '{n}'"))?;
+                            if !declared.insert(n.clone()) {
+                                return Err(format!("duplicate parameter declaration '{n}'"));
+                            }
+                            target.ty = param.ty.decay();
+                            if !self.take(",") {
+                                break;
+                            }
+                        }
+                        self.expect(";")?;
+                    }
+                    if self.peek() != "{" {
+                        return Err("identifier list requires a definition".into());
+                    }
+                    sig.params = d.params.iter().map(|p| p.ty.default_argument()).collect();
+                }
                 if self.scopes[0].contains_key(&name) || self.globals.contains_key(&name) {
                     return Err(format!("conflicting declaration of '{name}'"));
                 }
@@ -681,7 +717,10 @@ impl<'a> Parser<'a> {
                 if internal {
                     self.internal.insert(name.clone());
                 }
-                if sig.prototype || !self.signatures.contains_key(&name) {
+                if sig.prototype
+                    || !self.signatures.contains_key(&name)
+                    || old_style && !self.signatures[&name].prototype
+                {
                     self.signatures.insert(name.clone(), sig.clone());
                 }
                 if self.take("{") {
@@ -702,12 +741,34 @@ impl<'a> Parser<'a> {
                     self.frame_size = if sig.variadic { 176 } else { 0 };
                     self.result = (*sig.result).clone();
                     let mut params = Vec::new();
-                    for p in d.params {
-                        params.push(self.declare(p.name.ok_or("missing parameter name")?, p.ty)?);
+                    let mut prologue = Vec::new();
+                    for (index, p) in d.params.into_iter().enumerate() {
+                        let n = p.name.ok_or("missing parameter name")?;
+                        let formal = &sig.params[index];
+                        if old_style && p.ty != *formal {
+                            let incoming = self.temporary(formal.clone())?;
+                            let local = self.declare(n, p.ty.clone())?;
+                            prologue.push(Stmt::Initialize(
+                                local,
+                                vec![InitialValue {
+                                    bits: None,
+                                    offset: 0,
+                                    ty: p.ty.clone(),
+                                    expr: Expr::Local(incoming.clone()).cast(p.ty),
+                                }],
+                            ));
+                            params.push(incoming);
+                        } else {
+                            params.push(self.declare(n, p.ty)?);
+                        }
                     }
                     self.labels.clear();
                     self.function_name = name.clone();
-                    let body = self.block()?;
+                    let mut body = self.block()?;
+                    if !prologue.is_empty() {
+                        prologue.push(body);
+                        body = Stmt::Block(prologue);
+                    }
                     if let Some((name, _)) = self.labels.iter().find(|(_, (_, defined))| !*defined)
                     {
                         return Err(format!("undefined label '{name}'"));
@@ -1192,6 +1253,14 @@ impl<'a> Parser<'a> {
             } else if prec == 1 {
                 if !lhs.is_lvalue() {
                     return Err("compound assignment requires an lvalue".into());
+                }
+                if let Expr::Local(var) = &lhs {
+                    let operand = self.temporary(rhs.ty().decay())?;
+                    let save_rhs = Expr::Local(operand.clone()).assign(rhs)?;
+                    let value = Expr::Local(var.clone())
+                        .binary(op.trim_end_matches('='), Expr::Local(operand))?;
+                    lhs = Expr::Comma(Box::new(save_rhs), Box::new(lhs.assign(value)?));
+                    continue;
                 }
                 let bits = lhs.bits();
                 let address = Expr::Address(Box::new(lhs));
@@ -1682,6 +1751,19 @@ fn builtin_function(name: &str) -> Option<Expr> {
         "memcmp" => (int, vec![cptr(void.clone()), cptr(void), size]),
         "strlen" => (size, vec![cptr(ch)]),
         "strcmp" => (int, vec![cptr(ch.clone()), cptr(ch)]),
+        "strcpy" | "strcat" => (ptr(ch.clone()), vec![ptr(ch.clone()), cptr(ch)]),
+        "strncpy" | "strncat" => (ptr(ch.clone()), vec![ptr(ch.clone()), cptr(ch), size]),
+        "strncmp" => (int, vec![cptr(ch.clone()), cptr(ch), size]),
+        "strchr" | "strrchr" => (ptr(ch.clone()), vec![cptr(ch), int]),
+        "malloc" => (ptr(void), vec![size]),
+        "calloc" => (ptr(void), vec![size.clone(), size]),
+        "realloc" => (ptr(void.clone()), vec![ptr(void), size]),
+        "free" => (void.clone(), vec![ptr(void)]),
+        "puts" => (int, vec![cptr(ch)]),
+        "putchar" => (int.clone(), vec![int]),
+        "printf" => (int, vec![cptr(ch)]),
+        "sprintf" => (int, vec![ptr(ch.clone()), cptr(ch)]),
+        "snprintf" => (int, vec![ptr(ch.clone()), size, cptr(ch)]),
         "fabs" | "floor" | "ceil" | "sqrt" => {
             (Type::Float(Float::Double), vec![Type::Float(Float::Double)])
         }
@@ -1693,7 +1775,7 @@ fn builtin_function(name: &str) -> Option<Expr> {
             result: Box::new(result),
             params,
             prototype: true,
-            variadic: false,
+            variadic: matches!(name, "printf" | "sprintf" | "snprintf"),
         },
     ))
 }

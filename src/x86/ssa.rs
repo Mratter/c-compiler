@@ -49,9 +49,16 @@ impl Assignment<'_> {
 }
 impl Emitter {
     pub(super) fn ssa(&mut self, ir: &Ssa<'_>) {
-        let analysis = ir.analyze();
+        let analysis = ir.analyze(self.disabled);
         let a = Assignment {
-            slots: analysis.allocation(ir, 6),
+            slots: analysis.allocation(
+                ir,
+                if matches!(self.disabled, crate::ssa::Disabled::Registers) {
+                    0
+                } else {
+                    6
+                },
+            ),
             analysis: &analysis,
         };
         let labels: Vec<_> = ir.blocks.iter().map(|_| self.label()).collect();
