@@ -47,9 +47,12 @@ pub fn tokenize(source: &str) -> Result<Vec<&str>, String> {
                 end += 1;
             }
             if bytes.get(end) != Some(&bytes[start]) {
-                return Err("unterminated quoted literal".into());
+                // A lone quote can occur in the text of a skipped #error.
+                // Literal evaluation diagnoses it if it reaches a C expression.
+                start + 1
+            } else {
+                end + 1
             }
-            end + 1
         } else if bytes[0].is_ascii_alphabetic() || bytes[0] == b'_' {
             bytes
                 .iter()

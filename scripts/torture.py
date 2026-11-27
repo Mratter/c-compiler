@@ -3,13 +3,14 @@ import re
 import shlex
 
 
-def setup(path):
+def setup(path,target="x86-64"):
     flags=[]
     inputs=[path]
     if path.suffix!=".c" or path.with_suffix(".x").exists():
         return None, None, "assembly input or target-specific harness"
     if path.parent.name=="ieee":
         flags.append("-fno-inline")
+        if target=="wasm32":flags.append("-DSIGNAL_SUPPRESS")
     if path.parent.name=="builtins":
         inputs.extend([path.with_name(path.stem+"-lib.c"),path.parent/"lib/main.c"])
         flags.extend(["-fno-tree-dse","-fno-tree-loop-distribute-patterns","-fno-tracer",
@@ -30,6 +31,8 @@ def setup(path):
             body=source[start+1:pos-1].strip()
             name,_,args=body.partition(" ")
             args=args.strip()
+            if name=="dg-require-effective-target" and args in ("lp64","mmap") and target=="wasm32":
+                return None,None,body
             if name=="dg-require-effective-target" and args in {
                     "int32plus","int32","lp64","double64plus","fileio","c99_runtime","alloca",
                     "mmap","stdint_types","indirect_calls"}:

@@ -1,0 +1,34 @@
+{
+  "compiler_sha256": "68faef06ee970d6139a8149016210cc1a122edf9a21bc4ca33870ec76814a77a",
+  "cases": [
+    {
+      "mode": "c",
+      "source": "#include <stdio.h>\n#define SCALE 3\nint fib(int n){return n<2?n:fib(n-1)+fib(n-2);}\nint main(void){printf(\"answer %d\\n\",SCALE*fib(9));return 0;}",
+      "expected": "answer 102\n",
+      "output": "answer 102\n",
+      "state": "Finished",
+      "status": "passed"
+    },
+    {
+      "mode": "c",
+      "source": "int main(void){return absent;}",
+      "expected": "undeclared object 'absent'",
+      "output": "undeclared object 'absent' (after [int main ( void ) { return absent], before [; }])",
+      "state": "Failed",
+      "status": "passed"
+    }
+  ],
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "requests": [
+    "GET ",
+    "GET style.css",
+    "GET app.mjs",
+    "GET worker.mjs",
+    "GET runtime.mjs",
+    "GET wasi.mjs",
+    "GET dist/compiler.wasm",
+    "GET dist/headers.json",
+    "GET dist/libc.wasm"
+  ],
+  "local_gets_only": true
+}

@@ -4,7 +4,6 @@ use crate::{
 };
 use std::{
     collections::{HashMap, HashSet},
-    fs,
     path::{Path, PathBuf},
 };
 
@@ -24,13 +23,13 @@ pub fn process(
         budget: 2_000_000,
         next_id: 0,
     };
-    for name in [
-        "__x86_64__",
-        "__linux__",
-        "__LP64__",
-        "__STDC__",
-        "__STDC_HOSTED__",
-    ] {
+    let wasm = crate::target::Target::current() == crate::target::Target::Wasm;
+    let platform = if wasm {
+        ["__wasm__", "__wasm32__", "__wasi__"]
+    } else {
+        ["__x86_64__", "__linux__", "__LP64__"]
+    };
+    for name in platform.into_iter().chain(["__STDC__", "__STDC_HOSTED__"]) {
         macros::define(&mut pp.names, name, &["1"], pp.next_id)?;
         pp.next_id += 1;
     }
@@ -47,7 +46,7 @@ pub fn process(
         ("__FLT_EPSILON__", "0x1p-23F"),
         ("__DBL_EPSILON__", "0x1p-52"),
         ("__DBL_MANT_DIG__", "53"),
-        ("__LDBL_MANT_DIG__", "64"),
+        ("__LDBL_MANT_DIG__", if wasm { "113" } else { "64" }),
         ("__DBL_MAX_EXP__", "1024"),
         ("__DBL_MAX_10_EXP__", "308"),
         ("__FLT_RADIX__", "2"),
@@ -59,10 +58,17 @@ pub fn process(
         ("__SCHAR_MAX__", "127"),
         ("__SHRT_MAX__", "32767"),
         ("__INT_MAX__", "2147483647"),
-        ("__LONG_MAX__", "9223372036854775807L"),
+        (
+            "__LONG_MAX__",
+            if wasm {
+                "2147483647L"
+            } else {
+                "9223372036854775807L"
+            },
+        ),
         ("__LONG_LONG_MAX__", "9223372036854775807LL"),
-        ("__SIZEOF_POINTER__", "8"),
-        ("__SIZEOF_LONG__", "8"),
+        ("__SIZEOF_POINTER__", if wasm { "4" } else { "8" }),
+        ("__SIZEOF_LONG__", if wasm { "4" } else { "8" }),
         ("__SIZEOF_INT__", "4"),
         ("__SIZEOF_SHORT__", "2"),
         ("__SIZEOF_LONG_LONG__", "8"),
@@ -73,6 +79,10 @@ pub fn process(
             &body.split_whitespace().collect::<Vec<_>>(),
             pp.next_id,
         )?;
+        pp.next_id += 1;
+    }
+    if wasm {
+        macros::define(&mut pp.names, "__ILP32__", &["1"], pp.next_id)?;
         pp.next_id += 1;
     }
     for option in defines {
@@ -246,8 +256,9 @@ impl Preprocessor<'_> {
                     }
                 }
                 ["pragma", "once"] => {
-                    self.once
-                        .insert(fs::canonicalize(path).map_err(|e| e.to_string())?);
+                    self.once.insert(
+                        crate::source_files::canonicalize(path).map_err(|e| e.to_string())?,
+                    );
                 }
                 ["pragma", "GCC", "diagnostic" | "system_header", ..] => (),
                 ["error", words @ ..] => return Err(format!("#error {}", words.join(" "))),
@@ -304,16 +315,17 @@ impl Preprocessor<'_> {
                     let (header, resume) = local
                         .into_iter()
                         .chain(search)
-                        .find(|(p, _)| p.is_file())
+                        .find(|(p, _)| crate::source_files::exists(p))
                         .ok_or_else(|| format!("header '{name}' not found"))?;
                     if !self.once.is_empty()
-                        && self
-                            .once
-                            .contains(&fs::canonicalize(&header).map_err(|e| e.to_string())?)
+                        && self.once.contains(
+                            &crate::source_files::canonicalize(&header)
+                                .map_err(|e| e.to_string())?,
+                        )
                     {
                         continue;
                     }
-                    let contents = fs::read_to_string(&header)
+                    let contents = crate::source_files::read_to_string(&header)
                         .map_err(|e| format!("reading '{name}': {e}"))?;
                     self.file(&contents, &header, depth + 1, resume, output)
                         .map_err(|e| format!("{name}: {e}"))?;

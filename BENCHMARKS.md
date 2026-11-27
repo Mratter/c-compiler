@@ -10,12 +10,12 @@ minigzip compresses a repeated binary and text payload.
 
 | Compiler | Flags | Median (ms) | .text (bytes) | Time / GCC -O2 |
 | --- | --- | ---: | ---: | ---: |
-| gcc | -O0 | 40.94 | 84273 | 2.46 |
-| gcc | -O2 | 16.65 | 57735 | 1.00 |
-| clang-14 | -O0 | 40.58 | 91932 | 2.44 |
-| clang-14 | -O2 | 13.65 | 67004 | 0.82 |
-| project | -O0 | 82.13 | 246222 | 4.93 |
-| project | -O2 | 80.79 | 248218 | 4.85 |
+| gcc | -O0 | 40.84 | 84273 | 2.47 |
+| gcc | -O2 | 16.56 | 57735 | 1.00 |
+| clang-14 | -O0 | 39.92 | 91932 | 2.41 |
+| clang-14 | -O2 | 13.42 | 67004 | 0.81 |
+| project | -O0 | 83.51 | 260707 | 5.04 |
+| project | -O2 | 82.11 | 263715 | 4.96 |
 
 ## lua
 
@@ -23,12 +23,12 @@ The interpreter fills and sorts integer tables, then computes a checksum.
 
 | Compiler | Flags | Median (ms) | .text (bytes) | Time / GCC -O2 |
 | --- | --- | ---: | ---: | ---: |
-| gcc | -O0 | 190.42 | 249578 | 1.81 |
-| gcc | -O2 | 105.06 | 179649 | 1.00 |
-| clang-14 | -O0 | 175.67 | 266010 | 1.67 |
-| clang-14 | -O2 | 94.76 | 194360 | 0.90 |
-| project | -O0 | 770.17 | 625203 | 7.33 |
-| project | -O2 | 741.33 | 565663 | 7.06 |
+| gcc | -O0 | 189.05 | 249578 | 1.78 |
+| gcc | -O2 | 106.36 | 179649 | 1.00 |
+| clang-14 | -O0 | 176.38 | 266010 | 1.66 |
+| clang-14 | -O2 | 95.47 | 194360 | 0.90 |
+| project | -O0 | 772.96 | 630522 | 7.27 |
+| project | -O2 | 731.50 | 571176 | 6.88 |
 
 ## sqlite
 
@@ -36,9 +36,9 @@ The database workload inserts rows, runs the six query groups, and reopens the d
 
 | Compiler | Flags | Median (ms) | .text (bytes) | Time / GCC -O2 |
 | --- | --- | ---: | ---: | ---: |
-| gcc | -O0 | 60.05 | 926141 | 1.14 |
-| gcc | -O2 | 52.80 | 825113 | 1.00 |
-| clang-14 | -O0 | 60.78 | 958695 | 1.15 |
-| clang-14 | -O2 | 53.40 | 947744 | 1.01 |
-| project | -O0 | 79.39 | 2268541 | 1.50 |
-| project | -O2 | 81.16 | 2282985 | 1.54 |
+| gcc | -O0 | 59.83 | 926141 | 1.13 |
+| gcc | -O2 | 53.16 | 825113 | 1.00 |
+| clang-14 | -O0 | 58.81 | 958695 | 1.11 |
+| clang-14 | -O2 | 52.98 | 947744 | 1.00 |
+| project | -O0 | 78.95 | 2303525 | 1.49 |
+| project | -O2 | 79.26 | 2320334 | 1.49 |

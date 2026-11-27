@@ -4,7 +4,7 @@
     "url": "https://zlib.net/fossils/zlib-1.3.1.tar.gz",
     "sha256": "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
   },
-  "compiler_sha256": "f6f5b0622b74cc4fde6c0e17cc9188e804920a34179d1c2b24d1e6b9c0535c18",
+  "compiler_sha256": "59da79432802040945f83881c989ce40a631f7089e43dbf291b55291732fe5b3",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "builds": [
     {

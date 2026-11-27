@@ -59,7 +59,7 @@ impl Natural {
 }
 
 // Return the biased exponent and the significand including the explicit leading bit.
-pub fn rounded(text: &str, precision: u32, bias: i32) -> Result<(u16, u64), String> {
+pub fn rounded(text: &str, precision: u32, bias: i32) -> Result<(u16, u128), String> {
     let hex = text.starts_with("0x") || text.starts_with("0X");
     let (radix, marker) = if hex {
         (16, ['p', 'P'])
@@ -92,7 +92,7 @@ pub fn rounded(text: &str, precision: u32, bias: i32) -> Result<(u16, u64), Stri
         return Ok((0, 0));
     }
     let scale = exponent.saturating_sub(frac.len() as i32 * if hex { 4 } else { 1 });
-    let inf = ((2 * bias + 1) as u16, 1u64 << (precision - 1));
+    let inf = ((2 * bias + 1) as u16, 1u128 << (precision - 1));
     if scale > 20000 {
         return Ok(inf);
     }
@@ -162,5 +162,5 @@ pub fn rounded(text: &str, precision: u32, bias: i32) -> Result<(u16, u64), Stri
     } else {
         (e + bias) as u16
     };
-    Ok((encoded, q as u64))
+    Ok((encoded, q))
 }

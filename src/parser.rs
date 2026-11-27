@@ -54,6 +54,7 @@ pub struct Object {
     pub value: Option<Vec<Data>>,
 }
 pub struct Unit {
+    pub signatures: HashMap<String, Signature>,
     _records: Definitions,
     pub globals: BTreeMap<String, Object>,
     pub functions: Vec<Function>,
@@ -136,7 +137,11 @@ pub fn parse(tokens: &[&str], permissive: bool) -> Result<Unit, String> {
         ("overflow_arg_area".into(), ptr.clone(), None, 0),
         ("reg_save_area".into(), ptr, None, 0),
     ])?;
-    let va_type = Type::Array(Box::new(Type::Record(va_tag)), Some(1));
+    let va_type = if crate::target::Target::current() == crate::target::Target::Wasm {
+        Type::Pointer(Box::new(Type::Void))
+    } else {
+        Type::Array(Box::new(Type::Record(va_tag)), Some(1))
+    };
     let builtins = HashMap::from([("__builtin_va_list".into(), Binding::Alias(va_type.clone()))]);
     let mut p = Parser {
         permissive,
@@ -190,6 +195,7 @@ pub fn parse(tokens: &[&str], permissive: bool) -> Result<Unit, String> {
         }
     }
     Ok(Unit {
+        signatures: p.signatures,
         globals: p.globals,
         _records: p.records,
         functions,
@@ -323,6 +329,9 @@ impl<'a> Parser<'a> {
         self.is_type_word(self.peek())
     }
     fn is_type_word(&self, word: &str) -> bool {
+        if matches!(word, "__attribute__" | "__attribute") {
+            return true;
+        }
         matches!(
             word,
             "void" | "struct" | "union" | "enum" | "float" | "double"
@@ -501,6 +510,10 @@ impl<'a> Parser<'a> {
         if body {
             let mut fields = Vec::new();
             while !self.take("}") {
+                if self.take("_Static_assert") {
+                    self.static_assert()?;
+                    continue;
+                }
                 let pack = self
                     .packing
                     .range(..=self.token_count - self.tokens.len())
@@ -597,7 +610,34 @@ impl<'a> Parser<'a> {
         self.expect(";")
     }
 
+    fn static_assert(&mut self) -> Result<(), String> {
+        self.expect("(")?;
+        let n = crate::constant::integer(&self.expression(1)?)?;
+        let msg = if self.take(",") {
+            if !crate::literal::is_string(self.peek()) {
+                return Err("expected static assertion message".into());
+            }
+            let Expr::StringLiteral(bytes, _) = self.primary()? else {
+                unreachable!()
+            };
+            String::from_utf8_lossy(&bytes[..bytes.len() - 1]).into_owned()
+        } else {
+            String::new()
+        };
+        self.expect(")")?;
+        self.expect(";")?;
+        if n == 0 {
+            Err(format!("static assertion failed: {msg}"))
+        } else {
+            Ok(())
+        }
+    }
+
     fn external_declaration(&mut self) -> Result<Option<Function>, String> {
+        if self.take("_Static_assert") {
+            self.static_assert()?;
+            return Ok(None);
+        }
         self.attributes()?;
         if self.take(";") {
             return Ok(None);
@@ -606,9 +646,15 @@ impl<'a> Parser<'a> {
             self.typedef()?;
             return Ok(None);
         }
+        if crate::target::Target::current() == crate::target::Target::Wasm {
+            self.take("_Thread_local");
+        }
         let inline_before = self.take("inline");
         let external = self.take("extern");
         let internal = self.take("static");
+        if crate::target::Target::current() == crate::target::Target::Wasm {
+            self.take("_Thread_local");
+        }
         let inline = self.take("inline") || inline_before;
         if inline && !internal {
             return Err("external inline definitions unsupported".into());
@@ -804,7 +850,9 @@ impl<'a> Parser<'a> {
     fn block(&mut self) -> Result<Stmt, String> {
         let mut items = Vec::new();
         while !self.take("}") {
-            if self.take("typedef") {
+            if self.take("_Static_assert") {
+                self.static_assert()?;
+            } else if self.take("typedef") {
                 self.typedef()?;
             } else if self.starts_type()
                 || matches!(self.peek(), "static" | "extern" | "register" | "auto")
@@ -1175,6 +1223,20 @@ impl<'a> Parser<'a> {
 
     fn prefix(&mut self) -> Result<Expr, String> {
         let token = self.peek();
+        if self.take("_Alignof") || self.take("__alignof__") {
+            self.expect("(")?;
+            let ty = if self.starts_type() {
+                let base = self.base_type()?;
+                self.declarator(base, true)?.ty
+            } else {
+                self.expression(0)?.ty()
+            };
+            self.expect(")")?;
+            if ty.align() == 0 {
+                return Err("alignment of incomplete type".into());
+            }
+            return Ok(Expr::Int(ty.align() as u64, Integer::SIZE));
+        }
         let sizeof = self.take("sizeof");
         let saved = self.tokens;
         if self.take("(") && self.starts_type() {
@@ -1287,7 +1349,10 @@ impl<'a> Parser<'a> {
                 if args.len() < sig.params.len() {
                     return Err("too few function arguments".into());
                 }
-                let dest = if matches!(sig.result.bare(), Type::Record(_)) {
+                let dest = if matches!(sig.result.bare(), Type::Record(_))
+                    || crate::target::Target::current() == crate::target::Target::Wasm
+                        && matches!(sig.result.bare(), Type::Float(Float::Extended))
+                {
                     Some(self.temporary((*sig.result).clone())?)
                 } else {
                     None

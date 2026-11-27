@@ -89,5 +89,12 @@
     "sha256": "6221ca25ad5abcfbe1965801029d85a88b4775320384b4b716de8fab7a4d2f7a",
     "size": 7216172,
     "tool": "differential"
+  },
+  {
+    "file": "wasi-libc_0.0~git20220510.9886d3d-2_all.deb",
+    "url": "https://deb.debian.org/debian/pool/main/w/wasi-libc/wasi-libc_0.0~git20220510.9886d3d-2_all.deb",
+    "sha256": "513e25eeca77f7e31adf928b684714dd656cc6bc70c2970abfe3b4117e3b736f",
+    "size": 833952,
+    "tool": "wasm"
   }
 ]

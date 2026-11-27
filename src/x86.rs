@@ -632,6 +632,7 @@ impl Emitter {
                 self.mark(ready);
                 self.load(ty);
             }
+            Expr::Quad(..) => unreachable!("binary128 literal in x86 unit"),
             Expr::Extended(exp, mant) => {
                 let l = self.label();
                 self.line(".pushsection .rodata\n  .balign 16");

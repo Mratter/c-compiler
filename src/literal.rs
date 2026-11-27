@@ -26,6 +26,9 @@ fn encoding(s: &str) -> Integer {
 
 fn units(token: &str, element: Integer, out: &mut Vec<u32>) -> Result<(), String> {
     let offset = quote_offset(token).ok_or("expected a quoted literal")?;
+    if token.len() < offset + 2 || token.as_bytes().last() != token.as_bytes().get(offset) {
+        return Err("unterminated quoted literal".into());
+    }
     let mut input = token[offset + 1..token.len() - 1].chars().peekable();
     while let Some(mut c) = input.next() {
         if c == '\\' {

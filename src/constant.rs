@@ -77,14 +77,19 @@ pub enum Symbol {
 }
 #[derive(Clone)]
 pub struct StaticValue {
-    pub high: u16,
+    pub high: u64,
     pub bits: u64,
     pub symbol: Option<Symbol>,
 }
 
 pub fn initializer(expr: &Expr) -> Result<StaticValue, String> {
     if matches!(expr.ty().bare(), Type::Float(crate::float::Float::Extended)) {
-        let (high, bits) = extended(expr)?;
+        let (high, bits) = if crate::target::Target::current() == crate::target::Target::Wasm {
+            quad(expr)?
+        } else {
+            let (exp, mant) = extended(expr)?;
+            (exp as u64, mant)
+        };
         return Ok(StaticValue {
             high,
             bits,
@@ -155,6 +160,24 @@ fn address(expr: &Expr) -> Result<StaticValue, String> {
             Ok(a)
         }
         _ => Err("expected static address".into()),
+    }
+}
+
+fn quad(expr: &Expr) -> Result<(u64, u64), String> {
+    match expr {
+        Expr::Quad(hi, lo) => Ok((*hi, *lo)),
+        Expr::Unary(op, a) if op == "+" || op == "-" => {
+            let (hi, lo) = quad(a)?;
+            Ok((if op == "-" { hi ^ (1 << 63) } else { hi }, lo))
+        }
+        Expr::Cast(a, _) if matches!(a.ty().bare(), Type::Float(crate::float::Float::Extended)) => {
+            quad(a)
+        }
+        _ => {
+            let (e, m) = extended(expr)?;
+            let frac = ((m & 0x7fffffffffffffff) as u128) << 49;
+            Ok((((e as u64) << 48) | (frac >> 64) as u64, frac as u64))
+        }
     }
 }
 

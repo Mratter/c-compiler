@@ -107,7 +107,7 @@ impl Type {
             Self::Record(r) => r.with_layout(|l| l.size).unwrap_or(0),
             Self::Integer(i) => i.size(),
             Self::Float(f) => f.size(),
-            Self::Pointer(_) => 8,
+            Self::Pointer(_) => crate::target::Target::current().word(),
             Self::Array(element, len) => element.size() * len.unwrap_or(0),
         }
     }
@@ -214,6 +214,7 @@ pub enum Expr {
     Int(u64, Integer),
     Float(u64, Float),
     Extended(u16, u64),
+    Quad(u64, u64),
     Alloca(Box<Expr>),
     VaStart(Box<Expr>, Vec<Type>),
     VaEnd(Box<Expr>),
@@ -276,7 +277,7 @@ impl Expr {
             Self::Conditional(_, _, _, ty) => ty.clone(),
             Self::Distance(..) => Type::Integer(Integer::new(crate::integer::Rank::Long, false)),
             Self::Int(_, i) => Type::Integer(*i),
-            Self::Extended(..) => Type::Float(Float::Extended),
+            Self::Extended(..) | Self::Quad(..) => Type::Float(Float::Extended),
             Self::Float(_, f) => Type::Float(*f),
             Self::Cast(_, ty) => ty.clone(),
             Self::Unary(op, arg) if op != "!" => arg.ty(),

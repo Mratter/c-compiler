@@ -24,6 +24,13 @@ try {
         --mount "type=bind,source=$root/results,target=/results" `
         $image python3 -u -B /repo/scripts/suites.py
     if ($LASTEXITCODE) { throw 'Linux suite runner failed' }
+    & $cargo build --locked
+    if ($LASTEXITCODE) { throw 'Windows compiler build failed' }
+    $rustc = Join-Path (Split-Path $cargo) 'rustc.exe'
+    $sysroot = & $rustc --print sysroot
+    if ($LASTEXITCODE) { throw 'Rust sysroot lookup failed' }
+    & python -B "$PSScriptRoot/wasm_suites.py" (Join-Path $meta.target_directory "debug/$($meta.packages[0].name).exe") $sysroot
+    if ($LASTEXITCODE) { throw 'WebAssembly suite runner failed' }
     & python "$PSScriptRoot/benchmark_report.py"
     if ($LASTEXITCODE) { throw 'Benchmark report generation failed' }
 } finally {

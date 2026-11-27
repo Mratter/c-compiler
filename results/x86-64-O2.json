@@ -6,7 +6,7 @@
     "/usr/include/x86_64-linux-gnu",
     "/usr/include"
   ],
-  "compiler_sha256": "f6f5b0622b74cc4fde6c0e17cc9188e804920a34179d1c2b24d1e6b9c0535c18",
+  "compiler_sha256": "59da79432802040945f83881c989ce40a631f7089e43dbf291b55291732fe5b3",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "sources": [
     {
@@ -111,11 +111,11 @@
   "suites": [
     {
       "name": "c-testsuite",
-      "passed": 211,
+      "passed": 215,
       "total": 220,
       "counts": {
-        "passed": 211,
-        "translation rejected": 9
+        "passed": 215,
+        "translation rejected": 5
       },
       "cases": [
         {
@@ -496,8 +496,7 @@
         },
         {
           "case": "00095.c",
-          "status": "translation rejected",
-          "reason": "incompatible return type (after [void * foo ( ) { return & main ;], before [} int main ( ) { if (])"
+          "status": "passed"
         },
         {
           "case": "00096.c",
@@ -798,8 +797,7 @@
         },
         {
           "case": "00170.c",
-          "status": "translation rejected",
-          "reason": "unknown enum tag 'efoo' (after [= 73 , g , h } ; enum efoo], before [; struct Sforward_use { int ( * fmember])"
+          "status": "passed"
         },
         {
           "case": "00171.c",
@@ -957,13 +955,12 @@
         },
         {
           "case": "00209.c",
-          "status": "translation rejected",
-          "reason": "unknown enum tag 'E' (after [enum E], before [* e ; const enum E * e1])"
+          "status": "passed"
         },
         {
           "case": "00210.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [uint8_t b [ 2 ] ; } __attribute__ ( (], before [packed ) ) Unaligned16a ; typedef union __attribute__])"
+          "reason": "undeclared object '__attribute__' (after [= & actual_function ; int a = ( ( __attribute__], before [( ( __noinline__ ) ) int ( *])"
         },
         {
           "case": "00211.c",
@@ -975,8 +972,7 @@
         },
         {
           "case": "00213.c",
-          "status": "translation rejected",
-          "reason": "incompatible conditional alternatives (after [printf ( \"error\\n\" ) ; goto some_label ; } )], before [) ; timeout -- ; } while (])"
+          "status": "passed"
         },
         {
           "case": "00214.c",
@@ -1011,14 +1007,14 @@
     },
     {
       "name": "gcc-execute",
-      "passed": 986,
+      "passed": 1072,
       "total": 1779,
       "counts": {
-        "execution failed": 5,
-        "link failed": 1,
-        "passed": 986,
-        "translation rejected": 331,
-        "unsupported harness": 456
+        "execution failed": 13,
+        "link failed": 8,
+        "passed": 1072,
+        "translation rejected": 434,
+        "unsupported harness": 252
       },
       "cases": [
         {
@@ -1095,8 +1091,8 @@
         },
         {
           "case": "20000412-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "undeclared object 'f' (after ['0' ; xxx . y = 0xf ; return f], before [( xxx , xxx ) ; } int])"
         },
         {
           "case": "20000412-4.c",
@@ -1209,7 +1205,7 @@
         {
           "case": "20000717-3.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "20000717-4.c",
@@ -1274,7 +1270,7 @@
         {
           "case": "20000822-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target trampolines"
         },
         {
           "case": "20000910-1.c",
@@ -1340,7 +1336,7 @@
         {
           "case": "20001101.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target untyped_assembly"
         },
         {
           "case": "20001108-1.c",
@@ -1357,7 +1353,7 @@
         {
           "case": "20001121-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "20001124-1.c",
@@ -1409,12 +1405,13 @@
         },
         {
           "case": "20010119-1.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "external inline definitions unsupported (after [void baz ( unsigned x ) { } extern inline], before [void foo ( int a , int b])"
         },
         {
           "case": "20010122-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"requires frame pointers\" { *-*-* } \"-fomit-frame-pointer\" \"\""
         },
         {
           "case": "20010123-1.c",
@@ -1423,7 +1420,7 @@
         {
           "case": "20010129-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-mtune=i686\" { target { { i?86-*-* x86_64-*-* } && ia32 } }"
         },
         {
           "case": "20010206-1.c",
@@ -1431,8 +1428,8 @@
         },
         {
           "case": "20010209-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected integer constant expression (after [int foo ( void ) { int x [ b], before [] ; int bar ( int t [])"
         },
         {
           "case": "20010221-1.c",
@@ -1472,8 +1469,7 @@
         },
         {
           "case": "20010518-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [char b4 ; char b5 ; } __attribute__ ( (], before [packed ) ) b_struct ; typedef struct {])"
+          "status": "passed"
         },
         {
           "case": "20010520-1.c",
@@ -1490,8 +1486,8 @@
         },
         {
           "case": "20010605-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "undeclared object '__complex__' (after [baz ( ) ; int main ( ) { __complex__], before [double x ; __complex__ float y ; __complex__])"
         },
         {
           "case": "20010711-1.c",
@@ -1535,7 +1531,7 @@
         {
           "case": "20011008-3.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "20011019-1.c",
@@ -1563,7 +1559,8 @@
         },
         {
           "case": "20011115-1.c",
-          "status": "passed"
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `foo':\n(.text+0xe): undefined reference to `undefined_reference'\ncollect2: error: ld returned 1 exit status"
         },
         {
           "case": "20011121-1.c",
@@ -1600,7 +1597,7 @@
         {
           "case": "20020107-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "20020108-1.c",
@@ -1669,8 +1666,8 @@
         },
         {
           "case": "20020314-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "undeclared object 'alloca' (after [; y = c * d ; p = alloca], before [( 16 ) ; f ( p ,])"
         },
         {
           "case": "20020320-1.c",
@@ -1699,7 +1696,7 @@
         {
           "case": "20020404-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-skip-if \"pointers can be truncated\" { m32c-*-* }"
         },
         {
           "case": "20020406-1.c",
@@ -1713,8 +1710,8 @@
         },
         {
           "case": "20020412-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected integer constant expression (after [, ... ) { struct { char x [ size], before [] ; } d ; va_list ap ;])"
         },
         {
           "case": "20020413-1.c",
@@ -1756,7 +1753,7 @@
         {
           "case": "20020529-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"PTX assembler bug\" { nvptx-*-* } { \"-O0\" } { \"\" }"
         },
         {
           "case": "20020611-1.c",
@@ -1780,7 +1777,8 @@
         },
         {
           "case": "20020720-1.c",
-          "status": "passed"
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `foo':\n(.text+0x8e): undefined reference to `link_error'\ncollect2: error: ld returned 1 exit status"
         },
         {
           "case": "20020805-1.c",
@@ -1792,8 +1790,8 @@
         },
         {
           "case": "20020819-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'foo' (after [], before [foo ( ) { return 0 ; }])"
         },
         {
           "case": "20020904-1.c",
@@ -1830,8 +1828,7 @@
         },
         {
           "case": "20021024-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20021111-1.c",
@@ -1839,8 +1836,7 @@
         },
         {
           "case": "20021113-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20021118-1.c",
@@ -1873,8 +1869,8 @@
         },
         {
           "case": "20021127-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "20021204-1.c",
@@ -1908,7 +1904,7 @@
         {
           "case": "20030125-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-weak \"\""
         },
         {
           "case": "20030128-1.c",
@@ -1921,12 +1917,12 @@
         {
           "case": "20030209-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-stack-size"
+          "reason": "dg-require-stack-size \"8*100*100\""
         },
         {
           "case": "20030216-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"requires higher optimization\" { *-*-* } \"-O1\" \"\""
         },
         {
           "case": "20030218-1.c",
@@ -1939,12 +1935,11 @@
         {
           "case": "20030222-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"asm requires register allocation\" { nvptx-*-* }"
         },
         {
           "case": "20030224-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [typedef struct { short v16 ; } __attribute__ ( (], before [packed ) ) jint16_t ; struct node {])"
+          "status": "passed"
         },
         {
           "case": "20030307-1.c",
@@ -1961,7 +1956,7 @@
         {
           "case": "20030323-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target return_address"
         },
         {
           "case": "20030330-1.c",
@@ -2025,7 +2020,7 @@
         {
           "case": "20030811-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target return_address"
         },
         {
           "case": "20030821-1.c",
@@ -2092,7 +2087,7 @@
         {
           "case": "20031012-1.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "20031020-1.c",
@@ -2112,8 +2107,8 @@
         },
         {
           "case": "20031211-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "undeclared object 'foo' (after [a a ; a . bitfield = 131 ; foo], before [( a . bitfield ) ; exit (])"
         },
         {
           "case": "20031214-1.c",
@@ -2137,13 +2132,13 @@
         },
         {
           "case": "20040223-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "undeclared object 'abort' (after [y ) { if ( y != 1234 ) abort], before [( ) ; } int main ( )])"
         },
         {
           "case": "20040302-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "20040307-1.c",
@@ -2151,8 +2146,8 @@
         },
         {
           "case": "20040308-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected integer constant expression (after [n ) { struct S { int i [ n], before [] ; unsigned int b : 1 ;])"
         },
         {
           "case": "20040309-1.c",
@@ -2180,8 +2175,7 @@
         },
         {
           "case": "20040409-1w.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "passed"
         },
         {
           "case": "20040409-2.c",
@@ -2189,8 +2183,7 @@
         },
         {
           "case": "20040409-2w.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "passed"
         },
         {
           "case": "20040409-3.c",
@@ -2198,8 +2191,7 @@
         },
         {
           "case": "20040409-3w.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "passed"
         },
         {
           "case": "20040411-1.c",
@@ -2219,17 +2211,15 @@
         {
           "case": "20040625-1.c",
           "status": "translation rejected",
-          "reason": "expected ';', found 's' (after [int ) ; struct __attribute__ ( ( packed ) )], before [s { struct s * next ; }])"
+          "reason": "expected type, found '(' (after [* next ; } ; struct s * __attribute__ (], before [( noinline ) ) maybe_next ( struct s])"
         },
         {
           "case": "20040629-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20040703-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20040704-1.c",
@@ -2237,13 +2227,11 @@
         },
         {
           "case": "20040705-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20040705-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20040706-1.c",
@@ -2255,28 +2243,28 @@
         },
         {
           "case": "20040709-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_classify_type' (after [p ++ = myrnd ( ) ; if ( __builtin_classify_type], before [( sA . l ) == 8 )])"
         },
         {
           "case": "20040709-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_classify_type' (after [p ++ = myrnd ( ) ; if ( __builtin_classify_type], before [( sA . l ) == 8 )])"
         },
         {
           "case": "20040709-3.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-additional-options \"-fno-common\""
         },
         {
           "case": "20040805-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-stack-size"
+          "reason": "dg-require-stack-size \"0x12000\""
         },
         {
           "case": "20040811-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected integer constant expression (after [: ; int x [ n % 1000 + 1], before [] ; x [ 0 ] = 1])"
         },
         {
           "case": "20040820-1.c",
@@ -2300,8 +2288,8 @@
         },
         {
           "case": "20041019-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'test_store_ccp' (after [], before [test_store_ccp ( int i ) { int *])"
         },
         {
           "case": "20041112-1.c",
@@ -2313,7 +2301,8 @@
         },
         {
           "case": "20041114-1.c",
-          "status": "passed"
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `foo':\n(.text+0xc9): undefined reference to `link_failure'\ncollect2: error: ld returned 1 exit status"
         },
         {
           "case": "20041124-1.c",
@@ -2335,8 +2324,7 @@
         },
         {
           "case": "20041212-1.c",
-          "status": "translation rejected",
-          "reason": "incompatible return type (after [void * f ( void ) { return f ;], before [} int main ( void ) { if])"
+          "status": "passed"
         },
         {
           "case": "20041213-2.c",
@@ -2345,7 +2333,7 @@
         {
           "case": "20041214-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target indirect_jumps"
         },
         {
           "case": "20041218-1.c",
@@ -2419,18 +2407,18 @@
         },
         {
           "case": "20050316-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "unsupported declaration attribute 'vector_size' (after [( void ) ; typedef int V2SI __attribute__ ( (], before [vector_size ( 8 ) ) ) ; typedef])"
         },
         {
           "case": "20050316-2.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-mno-mmx -Wno-psabi\" { target { x86_64-*-* i?86-*-* } }"
         },
         {
           "case": "20050316-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-options"
+          "status": "translation rejected",
+          "reason": "unsupported declaration attribute 'vector_size' (after [( void ) ; typedef int V2SI __attribute__ ( (], before [vector_size ( 8 ) ) ) ; typedef])"
         },
         {
           "case": "20050410-1.c",
@@ -2447,7 +2435,7 @@
         {
           "case": "20050604-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-mno-mmx\" { target { x86_64-*-* i?86-*-* } }"
         },
         {
           "case": "20050607-1.c",
@@ -2477,7 +2465,7 @@
         {
           "case": "20051012-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target untyped_assembly"
         },
         {
           "case": "20051021-1.c",
@@ -2497,8 +2485,7 @@
         },
         {
           "case": "20051113-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [Count ; long long Count2 ; } __attribute__ ( (], before [packed ) ) Struct1 ; typedef struct {])"
+          "status": "passed"
         },
         {
           "case": "20051215-1.c",
@@ -2557,8 +2544,7 @@
         },
         {
           "case": "20061101-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20061101-2.c",
@@ -2567,7 +2553,7 @@
         {
           "case": "20061220-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"asm statements do not work as expected\" { rl78-*-* }"
         },
         {
           "case": "20070201-1.c",
@@ -2608,13 +2594,12 @@
         },
         {
           "case": "20070824-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20070919-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected integer constant expression (after [y ) { struct S { char w [ y], before [] ; } * p = x ,])"
         },
         {
           "case": "20071011-1.c",
@@ -2653,7 +2638,7 @@
         {
           "case": "20071210-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "20071211-1.c",
@@ -2675,12 +2660,12 @@
         {
           "case": "20071220-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "20071220-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "20080117-1.c",
@@ -2750,8 +2735,7 @@
         },
         {
           "case": "20081117-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20081218-1.c",
@@ -2814,8 +2798,7 @@
         },
         {
           "case": "20100430-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [cc11 ; unsigned char cc12 ; } __attribute__ ( (], before [packed ) ) pst1 ; struct packed_struct2 {])"
+          "status": "passed"
         },
         {
           "case": "20100708-1.c",
@@ -2832,7 +2815,7 @@
         {
           "case": "20101011-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fnon-call-exceptions\""
         },
         {
           "case": "20101013-1.c",
@@ -2863,8 +2846,7 @@
         },
         {
           "case": "20120105-1.c",
-          "status": "translation rejected",
-          "reason": "expected ';', found 'S' (after [struct __attribute__ ( ( packed ) )], before [S { int a , b , c])"
+          "status": "passed"
         },
         {
           "case": "20120111-1.c",
@@ -2876,13 +2858,13 @@
         },
         {
           "case": "20120427-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'sreal_compare' (after [{ unsigned sig ; int exp ; } sreal ;], before [sreal_compare ( sreal * a , sreal *])"
         },
         {
           "case": "20120427-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'sreal_compare' (after [{ unsigned sig ; int exp ; } sreal ;], before [sreal_compare ( sreal * a , sreal *])"
         },
         {
           "case": "20120615-1.c",
@@ -2898,8 +2880,7 @@
         },
         {
           "case": "20120919-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20121108-1.c",
@@ -2957,8 +2938,7 @@
         },
         {
           "case": "20170401-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [packed_ushort { unsigned short ucs ; } __attribute__ ( (], before [packed ) ) ; struct source { int])"
+          "status": "passed"
         },
         {
           "case": "20170401-2.c",
@@ -2994,8 +2974,7 @@
         },
         {
           "case": "20181120-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20190228-1.c",
@@ -3003,13 +2982,12 @@
         },
         {
           "case": "20190820-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "unsupported declaration attribute '__aligned__' (after [3 * sizeof ( num ) ] __attribute__ ( (], before [__aligned__ ( 2 ) ) ) ; char])"
         },
         {
           "case": "20190901-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "20191023-1.c",
@@ -3018,7 +2996,7 @@
         {
           "case": "20210505-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target indirect_jumps"
         },
         {
           "case": "20221006-1.c",
@@ -3068,47 +3046,47 @@
         {
           "case": "920302-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "920409-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920410-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-stack-size"
+          "reason": "dg-require-stack-size \"40000 * 4 + 256\""
         },
         {
           "case": "920411-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920415-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "920428-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920428-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "920429-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920501-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target untyped_assembly"
         },
         {
           "case": "920501-2.c",
@@ -3118,17 +3096,17 @@
         {
           "case": "920501-3.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "920501-4.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "920501-5.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "920501-6.c",
@@ -3138,17 +3116,17 @@
         {
           "case": "920501-7.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "920501-8.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-Wl,-u,_printf_float\" { target newlib_nano_io }"
         },
         {
           "case": "920501-9.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920506-1.c",
@@ -3157,12 +3135,12 @@
         {
           "case": "920520-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920603-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920604-1.c",
@@ -3171,13 +3149,13 @@
         },
         {
           "case": "920612-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'j' (after [extern void exit ( int ) ; int f (], before [j ) int j ; { return ++])"
         },
         {
           "case": "920612-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target trampolines"
         },
         {
           "case": "920618-1.c",
@@ -3194,8 +3172,7 @@
         },
         {
           "case": "920711-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options"
+          "status": "passed"
         },
         {
           "case": "920721-1.c",
@@ -3204,17 +3181,17 @@
         {
           "case": "920721-2.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
         },
         {
           "case": "920721-3.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920721-4.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "920726-1.c",
@@ -3223,17 +3200,17 @@
         {
           "case": "920728-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920730-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920731-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920810-1.c",
@@ -3242,7 +3219,7 @@
         {
           "case": "920812-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920829-1.c",
@@ -3255,13 +3232,13 @@
         },
         {
           "case": "920908-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'f' (after [: 8 ; unsigned c : 24 ; } ;], before [f ( struct T t ) { struct])"
         },
         {
           "case": "920909-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "920922-1.c",
@@ -3271,7 +3248,7 @@
         {
           "case": "920929-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
         },
         {
           "case": "921006-1.c",
@@ -3284,7 +3261,7 @@
         {
           "case": "921013-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "921016-1.c",
@@ -3293,7 +3270,7 @@
         {
           "case": "921017-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
         },
         {
           "case": "921019-1.c",
@@ -3313,8 +3290,8 @@
         },
         {
           "case": "921110-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "undeclared object 'exit' (after [abort } ; int main ( void ) { exit], before [( 0 ) ; }])"
         },
         {
           "case": "921112-1.c",
@@ -3324,7 +3301,7 @@
         {
           "case": "921113-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-stack-size"
+          "reason": "dg-require-stack-size \"128 * 128 * 4 + 1024\""
         },
         {
           "case": "921117-1.c",
@@ -3334,7 +3311,7 @@
         {
           "case": "921123-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "921123-2.c",
@@ -3343,12 +3320,12 @@
         {
           "case": "921124-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "921202-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target untyped_assembly"
         },
         {
           "case": "921202-2.c",
@@ -3361,7 +3338,7 @@
         {
           "case": "921207-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "921208-1.c",
@@ -3370,32 +3347,32 @@
         {
           "case": "921208-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target untyped_assembly"
         },
         {
           "case": "921215-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target trampolines"
         },
         {
           "case": "921218-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "921218-2.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930106-1.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "930111-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'main' (after [], before [main ( ) { if ( wwrite (])"
         },
         {
           "case": "930123-1.c",
@@ -3407,18 +3384,17 @@
         },
         {
           "case": "930208-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'f' (after [b1 , b0 ; } c ; } T ;], before [f ( T u ) { ++ u])"
         },
         {
           "case": "930406-1.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "930408-1.c",
-          "status": "translation rejected",
-          "reason": "unknown enum tag 'foo' (after [; void exit ( int ) ; typedef enum foo], before [E ; enum foo { e0 , e1])"
+          "status": "passed"
         },
         {
           "case": "930429-1.c",
@@ -3427,42 +3403,42 @@
         {
           "case": "930429-2.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930513-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-Wl,-u,_printf_float\" { target newlib_nano_io }"
         },
         {
           "case": "930513-2.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930518-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930526-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "930527-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930529-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options { \"-fwrapv\" }"
         },
         {
           "case": "930603-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930603-2.c",
@@ -3471,7 +3447,7 @@
         {
           "case": "930603-3.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930608-1.c",
@@ -3488,12 +3464,12 @@
         {
           "case": "930621-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930622-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930622-2.c",
@@ -3506,27 +3482,27 @@
         {
           "case": "930630-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930702-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'fp' (after [], before [fp ( double a , int b )])"
         },
         {
           "case": "930713-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930718-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930719-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930725-1.c",
@@ -3534,28 +3510,28 @@
         },
         {
           "case": "930818-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'f' (after [static double one = 1.0 ;], before [f ( ) { int colinear ; colinear])"
         },
         {
           "case": "930916-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930921-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930929-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930930-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "930930-2.c",
@@ -3564,7 +3540,7 @@
         {
           "case": "931002-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target trampolines"
         },
         {
           "case": "931004-1.c",
@@ -3637,37 +3613,37 @@
         {
           "case": "931009-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "931012-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "931017-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'main' (after [int v ;], before [main ( ) { f ( ) ;])"
         },
         {
           "case": "931018-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'main' (after [[ 0x1000 ] ; extern const unsigned long v ;], before [main ( ) { f ( v )])"
         },
         {
           "case": "931031-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "931102-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "931102-2.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "931110-1.c",
@@ -3679,23 +3655,23 @@
         },
         {
           "case": "931208-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'f' (after [], before [f ( ) { unsigned long x ,])"
         },
         {
           "case": "931228-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "940115-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "940122-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "941014-1.c",
@@ -3726,33 +3702,33 @@
         },
         {
           "case": "941101-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'f' (after [], before [f ( ) { int var = 7])"
         },
         {
           "case": "941110-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'f' (after [], before [f ( const int x ) { int])"
         },
         {
           "case": "941202-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
         },
         {
           "case": "950221-1.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "950322-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'f' (after [], before [f ( unsigned char * a ) {])"
         },
         {
           "case": "950426-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'main' (after [; } s1 , * p1 ; int i ;], before [main ( ) { s1 . m1 =])"
         },
         {
           "case": "950426-2.c",
@@ -3768,13 +3744,13 @@
         },
         {
           "case": "950512-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'x' (after [unsigned f1 (], before [x ) { return ( ( unsigned )])"
         },
         {
           "case": "950605-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "950607-1.c",
@@ -3790,8 +3766,8 @@
         },
         {
           "case": "950621-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'f' (after [int b ; struct s * dummy ; } ;], before [f ( struct s * sp ) {])"
         },
         {
           "case": "950628-1.c",
@@ -3799,8 +3775,7 @@
         },
         {
           "case": "950704-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "passed"
         },
         {
           "case": "950706-1.c",
@@ -3862,8 +3837,8 @@
         },
         {
           "case": "960218-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'g' (after [int gl ;], before [g ( x ) { gl = x])"
         },
         {
           "case": "960219-1.c",
@@ -3912,8 +3887,8 @@
         },
         {
           "case": "960402-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'f' (after [], before [f ( signed long long int x )])"
         },
         {
           "case": "960405-1.c",
@@ -3947,7 +3922,7 @@
         {
           "case": "960521-1.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "960608-1.c",
@@ -3965,7 +3940,7 @@
         {
           "case": "960830-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "960909-1.c",
@@ -3992,7 +3967,7 @@
         {
           "case": "961112-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "961122-1.c",
@@ -4017,7 +3992,7 @@
         {
           "case": "961223-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "970214-1.c",
@@ -4074,7 +4049,7 @@
         {
           "case": "980526-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "980526-2.c",
@@ -4100,12 +4075,12 @@
         {
           "case": "980605-1.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "980608-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "980612-1.c",
@@ -4131,7 +4106,7 @@
         {
           "case": "980709-1.c",
           "status": "unsupported harness",
-          "reason": "dg-xfail-if"
+          "reason": "dg-xfail-if \"Can not call system libm.a with -msoft-float\" { powerpc-*-aix* rs6000-*-aix* } { \"-msoft-float\" } { \"\" }"
         },
         {
           "case": "980716-1.c",
@@ -4152,7 +4127,7 @@
         {
           "case": "981130-1.c",
           "status": "unsupported harness",
-          "reason": "dg-xfail-if"
+          "reason": "dg-xfail-if \"alias analysis conflicts with instruction scheduling\" { m32r-*-* } { \"-O2\" \"-O1\" \"-O0\" \"-Os\"} { \"\" }"
         },
         {
           "case": "981206-1.c",
@@ -4161,7 +4136,7 @@
         {
           "case": "990106-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "990106-2.c",
@@ -4178,7 +4153,7 @@
         {
           "case": "990127-2.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-mpc64\"  { target { i?86-*-* x86_64-*-* } }"
         },
         {
           "case": "990128-1.c",
@@ -4192,7 +4167,7 @@
         {
           "case": "990208-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "990211-1.c",
@@ -4218,7 +4193,7 @@
         {
           "case": "990413-2.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"\" { ! { i?86-*-* x86_64-*-* } }"
         },
         {
           "case": "990513-1.c",
@@ -4263,7 +4238,7 @@
         {
           "case": "990826-0.c",
           "status": "unsupported harness",
-          "reason": "dg-xfail-if"
+          "reason": "dg-xfail-if \"Can not call system libm.a with -msoft-float\" { powerpc-*-aix* rs6000-*-aix* } { \"-msoft-float\" } { \"\" }"
         },
         {
           "case": "990827-1.c",
@@ -4355,17 +4330,17 @@
         {
           "case": "alias-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-alias"
+          "reason": "dg-require-alias \"\""
         },
         {
           "case": "alias-3.c",
           "status": "unsupported harness",
-          "reason": "dg-require-alias"
+          "reason": "dg-require-alias \"\""
         },
         {
           "case": "alias-4.c",
           "status": "unsupported harness",
-          "reason": "dg-require-alias"
+          "reason": "dg-require-alias \"\""
         },
         {
           "case": "alias-access-path-1.c",
@@ -4387,17 +4362,17 @@
         {
           "case": "align-3.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"small alignment\" { pdp11-*-* }"
         },
         {
           "case": "align-nest.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
         },
         {
           "case": "alloca-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
         },
         {
           "case": "anon-1.c",
@@ -4426,7 +4401,7 @@
         {
           "case": "bcp-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "bf-layout-1.c",
@@ -4448,7 +4423,7 @@
         {
           "case": "bf64-1.c",
           "status": "unsupported harness",
-          "reason": "dg-xfail-if"
+          "reason": "dg-xfail-if \"ABI specifies bitfields cannot exceed 32 bits\" { mcore-*-* }"
         },
         {
           "case": "bitfld-1.c",
@@ -4464,13 +4439,11 @@
         },
         {
           "case": "bitfld-3.c",
-          "status": "execution failed",
-          "reason": "exit -6"
+          "status": "passed"
         },
         {
           "case": "bitfld-4.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "bitfld-5.c",
@@ -4479,13 +4452,11 @@
         },
         {
           "case": "bitfld-6.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "bitfld-7.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "bitfld-8.c",
@@ -4510,18 +4481,18 @@
         },
         {
           "case": "bswap-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected type, found '__UINT32_TYPE__' (after [typedef], before [__UINT32_TYPE__ unsigned ; struct bitfield { unsigned char])"
         },
         {
           "case": "bswap-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_bswap32' (after [( unsigned int a ) { return ( ( __builtin_bswap32], before [( a ) ) >> 24 ) &])"
         },
         {
           "case": "built-in-setjmp.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target indirect_jumps"
         },
         {
           "case": "builtin-bitops-1.c",
@@ -4571,282 +4542,281 @@
         {
           "case": "builtins/20010124-1.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/abs-1.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/abs-2.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "expected type, found '__INTMAX_TYPE__' (after [typedef], before [__INTMAX_TYPE__ intmax_t ; extern int abs ( int])"
         },
         {
           "case": "builtins/abs-3.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "expected type, found '__INTMAX_TYPE__' (after [typedef], before [__INTMAX_TYPE__ intmax_t ; extern void abort ( void])"
         },
         {
           "case": "builtins/complex-1.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "expected an identifier, found '_Complex' (after [extern float], before [_Complex conjf ( float _Complex ) ; extern])"
         },
         {
           "case": "builtins/fprintf.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/fputs.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/memchr.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_memchr' (after [+ 11 ) abort ( ) ; if ( __builtin_memchr], before [( foo1 , 'r' , 11 ) !=])"
         },
         {
           "case": "builtins/memcmp.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `main_test':\n(.text+0x261): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x2b0): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x2ff): undefined reference to `link_error'\ncollect2: error: ld returned 1 exit status"
         },
         {
           "case": "builtins/memcpy-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/memmove-2.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/memmove-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/memmove.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_bcopy' (after [!= s1 + 2 ) abort ( ) ; __builtin_bcopy], before [( \"ABCDE\" , p + 4 , 1])"
         },
         {
           "case": "builtins/memops-asm.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/mempcpy-2.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_mempcpy' (after [19 ) ) abort ( ) ; if ( __builtin_mempcpy], before [( buf3 , \"ABCDEF\" , 6 ) !=])"
         },
         {
           "case": "builtins/mempcpy-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/mempcpy.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_mempcpy' (after [8 ) ) abort ( ) ; if ( __builtin_mempcpy], before [( p , \"ABCDE\" , 6 ) !=])"
         },
         {
           "case": "builtins/memset-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/memset.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "passed"
         },
         {
           "case": "builtins/pr22237.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "arithmetic on void pointer (after [dst < src ) { if ( dst + n], before [> src ) abort ( ) ; }])"
         },
         {
           "case": "builtins/pr23484-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/pr93262-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/printf.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_printf' (after [) ; printf ( \"%s\" , \"hello world\\n\" ) ; __builtin_printf], before [( \"%s\\n\" , \"hello\" ) ; __builtin_putchar (])"
         },
         {
           "case": "builtins/snprintf-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/sprintf-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/sprintf.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/stpcpy-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/stpncpy-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/strcat-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/strcat.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strcat' (after [; } while ( 0 ) ; if ( __builtin_strcat], before [( dst , \"\" ) != dst ||])"
         },
         {
           "case": "builtins/strchr.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strchr' (after [!= 0 ) abort ( ) ; if ( __builtin_strchr], before [( foo , 'o' ) != foo +])"
         },
         {
           "case": "builtins/strcmp.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strcpy-2.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "expected type, found '(' (after [* p ; int i ; char * __attribute__ (], before [( noinline ) ) test ( void )])"
         },
         {
           "case": "builtins/strcpy-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/strcpy.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strcpy' (after [9 ) ) abort ( ) ; if ( __builtin_strcpy], before [( p , \"abcde\" ) != p ||])"
         },
         {
           "case": "builtins/strcspn.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strcspn' (after [+ 1 ) abort ( ) ; if ( __builtin_strcspn], before [( s1 , \"z\" ) != 11 )])"
         },
         {
           "case": "builtins/strlen-2.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strlen-3.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strlen.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strncat-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/strncat.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strncat' (after [; } while ( 0 ) ; if ( __builtin_strncat], before [( dst , \"\" , 100 ) !=])"
         },
         {
           "case": "builtins/strncmp-2.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strncmp.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strncmp' (after [+ 5 ) abort ( ) ; if ( __builtin_strncmp], before [( \"hello\" , \"a\" , 100 ) <=])"
         },
         {
           "case": "builtins/strncpy-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/strncpy.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strncpy' (after [, sizeof ( dst ) ) ; if ( __builtin_strncpy], before [( dst , src , 4 ) !=])"
         },
         {
           "case": "builtins/strnlen.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/strpbrk.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strpbrk' (after [+ 7 ) abort ( ) ; if ( __builtin_strpbrk], before [( foo + 6 , \"o\" ) !=])"
         },
         {
           "case": "builtins/strpcpy-2.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_stpcpy' (after [17 ) ) abort ( ) ; if ( __builtin_stpcpy], before [( ( char * ) buf3 , \"ABCDEFG\"])"
         },
         {
           "case": "builtins/strpcpy.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_stpcpy' (after [8 ) ) abort ( ) ; if ( __builtin_stpcpy], before [( p , \"abcde\" ) != p +])"
         },
         {
           "case": "builtins/strrchr.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strrchr' (after [!= 0 ) abort ( ) ; if ( __builtin_strrchr], before [( foo , 'o' ) != foo +])"
         },
         {
           "case": "builtins/strspn.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strspn' (after [+ 1 ) abort ( ) ; if ( __builtin_strspn], before [( s1 , \"hello\" ) != 5 )])"
         },
         {
           "case": "builtins/strstr-asm.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/strstr.c",
-          "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strstr' (after [+ 6 ) abort ( ) ; if ( __builtin_strstr], before [( foo + 1 , \"world\" ) !=])"
         },
         {
           "case": "builtins/vsnprintf-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "builtins/vsprintf-chk.c",
           "status": "unsupported harness",
-          "reason": "builtins sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "call-trap-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target untyped_assembly"
         },
         {
           "case": "cbrt.c",
@@ -4856,32 +4826,32 @@
         {
           "case": "cmpdi-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "cmpsf-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'feq' (after [], before [feq ( float x , float y )])"
         },
         {
           "case": "cmpsi-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'f1' (after [], before [f1 ( unsigned int x , unsigned int])"
         },
         {
           "case": "cmpsi-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected type, found 'feq' (after [], before [feq ( int x , int y )])"
         },
         {
           "case": "comp-goto-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "comp-goto-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "compare-1.c",
@@ -4893,7 +4863,8 @@
         },
         {
           "case": "compare-3.c",
-          "status": "passed"
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `test1':\n(.text+0xbc): undefined reference to `link_error0'\n/usr/bin/ld: unit0.o: in function `test2':\n(.text+0x180): undefined reference to `link_error0'\n/usr/bin/ld: unit0.o: in function `test3':\n(.text+0x244): undefined reference to `link_error0'\n/usr/bin/ld: uni"
         },
         {
           "case": "complex-1.c",
@@ -4921,8 +4892,8 @@
         },
         {
           "case": "complex-6.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "translation rejected",
+          "reason": "expected type, found '__complex__' (after [( FILE * , int ) ; int e ;], before [__complex__ float ctest_float ( __complex__ float x )])"
         },
         {
           "case": "complex-7.c",
@@ -4950,7 +4921,7 @@
         {
           "case": "dbra-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "divcmp-1.c",
@@ -4986,8 +4957,8 @@
         },
         {
           "case": "divmod-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 'div1' (after [], before [div1 ( signed char x ) { return])"
         },
         {
           "case": "doloop-1.c",
@@ -5000,7 +4971,7 @@
         {
           "case": "eeprof-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target return_address"
         },
         {
           "case": "enum-1.c",
@@ -5038,23 +5009,22 @@
         },
         {
           "case": "fprintf-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "passed"
         },
         {
           "case": "fprintf-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-prune-output \"warning: warning: \\[^\\n\\r\\]* possibly used unsafely\""
         },
         {
           "case": "fprintf-chk-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "frame-address.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target return_address"
         },
         {
           "case": "func-ptr-1.c",
@@ -5062,348 +5032,325 @@
         },
         {
           "case": "gofast.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "passed"
         },
         {
           "case": "ieee/20000320-1.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/20001122-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/20010114-2.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/20010226-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__LDBL_EPSILON__' (after [mant_long ; int main ( ) { if ( __LDBL_EPSILON__], before [> 0x1p-31L ) return 0 ; m1 =])"
         },
         {
           "case": "ieee/20011123-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/20030331-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/20041213-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/920518-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/920810-1.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/930529-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/980619-1.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/acc1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/acc2.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/builtin-nan-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_nan' (after [void * , size_t ) ; double n1 = __builtin_nan], before [( \"0x1\" ) ; double n2 = __builtin_nan])"
         },
         {
           "case": "ieee/cdivchkd.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "expected an identifier, found '_Complex' (after [int ilogb ( double ) ; int match ( double], before [_Complex , double _Complex ) ; int match])"
         },
         {
           "case": "ieee/cdivchkf.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "expected an identifier, found '_Complex' (after [int ilogb ( double ) ; int match ( float], before [_Complex , float _Complex ) ; int match])"
         },
         {
           "case": "ieee/cdivchkld.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/compare-fp-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isunordered' (after [, int ok ) { if ( ( ( __builtin_isunordered], before [( ( x ) , ( y )])"
         },
         {
           "case": "ieee/compare-fp-2.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/compare-fp-3.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/compare-fp-4.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/copysign1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_copysignf' (after [( float x , float y ) { return __builtin_copysignf], before [( x , y ) ; } struct])"
         },
         {
           "case": "ieee/copysign2.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_inff' (after [, - 2.0 , 2.0 , - 0.0 , __builtin_inff], before [( ) } ; static const float Zf])"
         },
         {
           "case": "ieee/fp-cmp-1.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/fp-cmp-2.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/fp-cmp-3.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/fp-cmp-4.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isunordered' (after [double y , int true ) { if ( __builtin_isunordered], before [( x , y ) ) { if])"
         },
         {
           "case": "ieee/fp-cmp-4e.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/fp-cmp-4f.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isunordered' (after [float y , int true ) { if ( __builtin_isunordered], before [( x , y ) ) { if])"
         },
         {
           "case": "ieee/fp-cmp-4l.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isunordered' (after [double y , int true ) { if ( __builtin_isunordered], before [( x , y ) ) { if])"
         },
         {
           "case": "ieee/fp-cmp-5.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isunordered' (after [( double x , double y ) { return __builtin_isunordered], before [( x , y ) ; } static])"
         },
         {
           "case": "ieee/fp-cmp-6.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/fp-cmp-7.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/fp-cmp-8.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isunordered' (after [, double a , double b ) { return __builtin_isunordered], before [( x , y ) ? a :])"
         },
         {
           "case": "ieee/fp-cmp-8e.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/fp-cmp-8f.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isunordered' (after [, float a , float b ) { return __builtin_isunordered], before [( x , y ) ? a :])"
         },
         {
           "case": "ieee/fp-cmp-8l.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isunordered' (after [double a , long double b ) { return __builtin_isunordered], before [( x , y ) ? a :])"
         },
         {
           "case": "ieee/fp-cmp-9.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/fp-cmp-cond-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_nan' (after [int main ( void ) { float a = __builtin_nan], before [( \"\" ) ; if ( f (])"
         },
         {
           "case": "ieee/hugeval.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/inf-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_inff' (after [; int main ( ) { float fi = __builtin_inff], before [( ) ; double di = __builtin_inf (])"
         },
         {
           "case": "ieee/inf-2.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_inf' (after [, double i ) { if ( f == __builtin_inf], before [( ) ) abort ( ) ; if])"
         },
         {
           "case": "ieee/inf-3.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_huge_val' (after [, double i ) { if ( f == __builtin_huge_val], before [( ) ) abort ( ) ; if])"
         },
         {
           "case": "ieee/inf-4.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isfinite' (after [c = a - b ; if ( ! __builtin_isfinite], before [( c ) ) { if ( __builtin_isnan])"
         },
         {
           "case": "ieee/minuszero.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/mul-subnormal-single-1.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/mzero2.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/mzero3.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/mzero4.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/mzero5.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/mzero6.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_copysign' (after [; } int main ( ) { if ( __builtin_copysign], before [( 1.0 , func ( 0.0 / -])"
         },
         {
           "case": "ieee/pr108540-1.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isinf' (after [( x ) { case 42 : if ( __builtin_isinf], before [( d ) ) { if ( d])"
         },
         {
           "case": "ieee/pr108540-2.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/pr109008.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/pr109386.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_fabsf' (after [x , float y ) { float u = __builtin_fabsf], before [( x ) ; float v = __builtin_fabsf])"
         },
         {
           "case": "ieee/pr28634.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/pr29302-1.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/pr30704.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/pr36332.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_infl' (after [( long double ld ) { return ld == __builtin_infl], before [( ) ; } int main ( )])"
         },
         {
           "case": "ieee/pr38016.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/pr50310.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isgreater' (after [s3 [ 0 * 4 + i ] = __builtin_isgreater], before [( s1 [ i ] , s2 [])"
         },
         {
           "case": "ieee/pr67218.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/pr72824-2.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "unsupported declaration attribute 'vector_size' (after [typedef float V __attribute__ ( (], before [vector_size ( 4 * sizeof ( float )])"
         },
         {
           "case": "ieee/pr72824.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_copysignf' (after [( x , - 0.f ) ; if ( __builtin_copysignf], before [( 1.0 , x [ 3 ] )])"
         },
         {
           "case": "ieee/pr84235.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ieee/rbug.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/unsafe-fp-assoc-1.c",
           "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "reason": "assembly input or target-specific harness"
         },
         {
           "case": "ieee/unsafe-fp-assoc.c",
-          "status": "unsupported harness",
-          "reason": "ieee sub-suite"
+          "status": "passed"
         },
         {
           "case": "ifcvt-onecmpl-abs-1.c",
@@ -5412,17 +5359,17 @@
         {
           "case": "index-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"strict reloc overflow checking\" { msp430-*-* } { \"*\" } { \"-mcpu=msp430\" \"-mlarge\"}"
         },
         {
           "case": "inst-check.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "int-compare.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "ipa-sra-1.c",
@@ -5430,8 +5377,7 @@
         },
         {
           "case": "ipa-sra-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "longlong.c",
@@ -5468,7 +5414,7 @@
         {
           "case": "loop-2.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "loop-2b.c",
@@ -5477,12 +5423,12 @@
         {
           "case": "loop-2c.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline -Wno-pointer-to-int-cast\""
         },
         {
           "case": "loop-2d.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "loop-2e.c",
@@ -5491,27 +5437,27 @@
         {
           "case": "loop-2f.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-skip-if \"the executable is at the same position the test tries to remap\" { m68k-*-linux* }"
         },
         {
           "case": "loop-2g.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-skip-if \"the executable is at the same position the test tries to remap\" { m68k-*-linux* }"
         },
         {
           "case": "loop-3.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "loop-3b.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "loop-3c.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "loop-4.c",
@@ -5556,7 +5502,7 @@
         {
           "case": "lto-tbaa-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-fno-early-inlining -fno-ipa-cp\""
         },
         {
           "case": "mayalias-1.c",
@@ -5566,17 +5512,17 @@
         {
           "case": "mayalias-2.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '{' (after [typedef struct __attribute__ ( ( __may_alias__ ) )], before [{ short x ; } test ; int])"
+          "reason": "unsupported declaration attribute '__may_alias__' (after [typedef struct __attribute__ ( (], before [__may_alias__ ) ) { short x ; }])"
         },
         {
           "case": "mayalias-3.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '{' (after [typedef struct __attribute__ ( ( __may_alias__ ) )], before [{ short x ; } test ; test])"
+          "reason": "unsupported declaration attribute '__may_alias__' (after [typedef struct __attribute__ ( (], before [__may_alias__ ) ) { short x ; }])"
         },
         {
           "case": "medce-1.c",
           "status": "link failed",
-          "reason": "/usr/bin/ld: program.o: in function `foo':\n(.text+0x8a): undefined reference to `link_error'\ncollect2: error: ld returned 1 exit status"
+          "reason": "/usr/bin/ld: unit0.o: in function `foo':\n(.text+0x8a): undefined reference to `link_error'\ncollect2: error: ld returned 1 exit status"
         },
         {
           "case": "memchr-1.c",
@@ -5586,7 +5532,7 @@
         {
           "case": "memcpy-1.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "memcpy-2.c",
@@ -5619,17 +5565,16 @@
         {
           "case": "mod-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "mode-dependent-address.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "mul-sext.c",
-          "status": "unsupported harness",
-          "reason": "dg-do"
+          "status": "translation rejected",
+          "reason": "expected type, found '__INT64_TYPE__' (after [typedef], before [__INT64_TYPE__ int64_t ; typedef __INT32_TYPE__ int32_t ; __attribute__])"
         },
         {
           "case": "multdi-1.c",
@@ -5638,12 +5583,12 @@
         {
           "case": "multi-ix.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "nest-align-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-mno-eabi\" { target powerpc-*-eabi* }"
         },
         {
           "case": "nest-stdar-1.c",
@@ -5653,32 +5598,32 @@
         {
           "case": "nestfunc-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target trampolines"
         },
         {
           "case": "nestfunc-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target trampolines"
         },
         {
           "case": "nestfunc-3.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target trampolines"
         },
         {
           "case": "nestfunc-4.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "nestfunc-5.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target trampolines"
         },
         {
           "case": "nestfunc-6.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target trampolines"
         },
         {
           "case": "nestfunc-7.c",
@@ -5688,7 +5633,7 @@
         {
           "case": "p18298.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "packed-1.c",
@@ -5703,7 +5648,7 @@
         {
           "case": "packed-aligned.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [struct c { double a ; } __attribute ( (], before [packed ) ) __attribute ( ( aligned )])"
+          "reason": "unsupported declaration attribute 'aligned' (after [} __attribute ( ( packed ) ) __attribute ( (], before [aligned ) ) ; extern void abort (])"
         },
         {
           "case": "pending-4.c",
@@ -5720,8 +5665,8 @@
         },
         {
           "case": "pr101188.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected type, found '__UINT8_TYPE__' (after [typedef], before [__UINT8_TYPE__ uint8_t ; typedef __UINT16_TYPE__ uint16_t ; typedef])"
         },
         {
           "case": "pr101335.c",
@@ -5756,8 +5701,7 @@
         },
         {
           "case": "pr103417.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr10352-1.c",
@@ -5783,7 +5727,7 @@
         {
           "case": "pr105613.c",
           "status": "unsupported harness",
-          "reason": "dg-do"
+          "reason": "dg-do run { target int128 }"
         },
         {
           "case": "pr105777.c",
@@ -5832,8 +5776,7 @@
         },
         {
           "case": "pr108498-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr108789.c",
@@ -5855,13 +5798,13 @@
         },
         {
           "case": "pr109938.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "header '../../gcc.dg/tree-ssa/pr109938.c' not found"
         },
         {
           "case": "pr109986.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "header '../../gcc.dg/tree-ssa/pr109986.c' not found"
         },
         {
           "case": "pr110115.c",
@@ -5954,12 +5897,11 @@
         {
           "case": "pr111863-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \" -fno-tree-ccp -fno-tree-dominator-opts -fno-tree-vrp\""
         },
         {
           "case": "pr112581-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr112758.c",
@@ -5980,12 +5922,12 @@
         {
           "case": "pr114396.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-fwrapv -fno-vect-cost-model\""
         },
         {
           "case": "pr114552.c",
           "status": "translation rejected",
-          "reason": "expected ';', found 'S' (after [struct __attribute__ ( ( packed ) )], before [S { short b ; int c ;])"
+          "reason": "undeclared object 'asm' (after [noinline ) ) void foo ( void ) { asm], before [volatile ( \"\" : : : \"memory\" )])"
         },
         {
           "case": "pr114965.c",
@@ -6034,7 +5976,7 @@
         {
           "case": "pr17377.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target return_address"
         },
         {
           "case": "pr19005.c",
@@ -6059,8 +6001,7 @@
         },
         {
           "case": "pr19689.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr20100-1.c",
@@ -6085,7 +6026,7 @@
         {
           "case": "pr20621-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-stack-size"
+          "reason": "dg-require-stack-size \"0x10000\""
         },
         {
           "case": "pr21173.c",
@@ -6102,8 +6043,8 @@
         },
         {
           "case": "pr22061-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected integer constant expression (after [void bar ( char a [ 2 ] [ N], before [] ) { a [ 1 ] [])"
         },
         {
           "case": "pr22061-2.c",
@@ -6118,7 +6059,7 @@
         {
           "case": "pr22061-4.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
         },
         {
           "case": "pr22098-1.c",
@@ -6154,8 +6095,7 @@
         },
         {
           "case": "pr22493-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options"
+          "status": "passed"
         },
         {
           "case": "pr22630.c",
@@ -6163,13 +6103,12 @@
         },
         {
           "case": "pr23047.c",
-          "status": "unsupported harness",
-          "reason": "dg-options"
+          "status": "passed"
         },
         {
           "case": "pr23135.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-add-options stack_size"
         },
         {
           "case": "pr23324.c",
@@ -6179,7 +6118,7 @@
         {
           "case": "pr23467.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"small alignment\" { pdp11-*-* }"
         },
         {
           "case": "pr23604.c",
@@ -6192,7 +6131,7 @@
         {
           "case": "pr24135.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target trampolines"
         },
         {
           "case": "pr24141.c",
@@ -6266,12 +6205,11 @@
         {
           "case": "pr28982b.c",
           "status": "unsupported harness",
-          "reason": "dg-require-stack-size"
+          "reason": "dg-require-stack-size \"0x80100\""
         },
         {
           "case": "pr29006.c",
-          "status": "translation rejected",
-          "reason": "expected ';', found 's' (after [struct __attribute__ ( ( __packed__ ) )], before [s { char c ; unsigned long long])"
+          "status": "passed"
         },
         {
           "case": "pr29156.c",
@@ -6287,8 +6225,7 @@
         },
         {
           "case": "pr29797-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr29797-2.c",
@@ -6330,8 +6267,8 @@
         },
         {
           "case": "pr31448.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected type, found 'static' (after [st * next = 0 ; int nIndx ; const], before [static int constreg [ ] = { 0])"
         },
         {
           "case": "pr31605.c",
@@ -6339,8 +6276,7 @@
         },
         {
           "case": "pr32244-1.c",
-          "status": "execution failed",
-          "reason": "exit -6"
+          "status": "passed"
         },
         {
           "case": "pr32500.c",
@@ -6423,8 +6359,7 @@
         },
         {
           "case": "pr34456.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "passed"
         },
         {
           "case": "pr34768-1.c",
@@ -6436,8 +6371,7 @@
         },
         {
           "case": "pr34971.c",
-          "status": "execution failed",
-          "reason": "exit -6"
+          "status": "passed"
         },
         {
           "case": "pr34982.c",
@@ -6458,7 +6392,7 @@
         {
           "case": "pr35456.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"signed zero not supported\" { \"vax-*-*\" }"
         },
         {
           "case": "pr35472.c",
@@ -6487,7 +6421,7 @@
         {
           "case": "pr36321.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
         },
         {
           "case": "pr36339.c",
@@ -6516,8 +6450,7 @@
         },
         {
           "case": "pr37573.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr37780.c",
@@ -6550,8 +6483,8 @@
         },
         {
           "case": "pr38151.c",
-          "status": "unsupported harness",
-          "reason": "dg-options"
+          "status": "translation rejected",
+          "reason": "expected type, found '_Complex' (after [void ) ; struct S2848 { unsigned int a ;], before [_Complex int b ; struct { } __attribute__])"
         },
         {
           "case": "pr38212.c",
@@ -6590,7 +6523,7 @@
         {
           "case": "pr39228.c",
           "status": "unsupported harness",
-          "reason": "dg-add-options"
+          "reason": "dg-add-options ieee"
         },
         {
           "case": "pr39233.c",
@@ -6607,7 +6540,7 @@
         {
           "case": "pr39501.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-ffast-math\""
         },
         {
           "case": "pr40022.c",
@@ -6621,7 +6554,7 @@
         {
           "case": "pr40386.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fno-ira-share-spill-slots -Wno-shift-overflow\""
         },
         {
           "case": "pr40404.c",
@@ -6751,13 +6684,13 @@
         },
         {
           "case": "pr43220.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected integer constant expression (after [; { int x [ n % 1000 + 1], before [] ; x [ 0 ] = 1])"
         },
         {
           "case": "pr43236.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-ftree-loop-distribution\""
         },
         {
           "case": "pr43269.c",
@@ -6843,13 +6776,11 @@
         },
         {
           "case": "pr45070.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [packed_ushort { unsigned short ucs ; } __attribute__ ( (], before [packed ) ) ; struct source { int])"
+          "status": "passed"
         },
         {
           "case": "pr45262.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr45695.c",
@@ -6863,7 +6794,7 @@
         {
           "case": "pr46309.c",
           "status": "translation rejected",
-          "reason": "incompatible conditional alternatives (after [!= 1 ) ) ? abort ( ) : 0], before [; } int main ( ) { unsigned])"
+          "reason": "undeclared object 'asm' (after [( ) { unsigned int x , y ; asm], before [volatile ( \"\" : : : \"memory\" )])"
         },
         {
           "case": "pr46316.c",
@@ -6888,7 +6819,7 @@
         {
           "case": "pr47237.c",
           "status": "unsupported harness",
-          "reason": "dg-xfail-run-if"
+          "reason": "dg-xfail-run-if \"can cause stack underflow\" { nios2-*-* amdgcn-*-* }"
         },
         {
           "case": "pr47299.c",
@@ -7016,7 +6947,7 @@
         {
           "case": "pr51447.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "pr51466.c",
@@ -7024,13 +6955,13 @@
         },
         {
           "case": "pr51581-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "undeclared object 'asm' (after [; i < 4096 ; i ++ ) { asm], before [( \"\" ) ; a [ i ]])"
         },
         {
           "case": "pr51581-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "undeclared object 'asm' (after [; i < 4096 ; i ++ ) { asm], before [( \"\" ) ; a [ i ]])"
         },
         {
           "case": "pr51877.c",
@@ -7061,13 +6992,11 @@
         },
         {
           "case": "pr52979-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr52979-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr53084.c",
@@ -7084,12 +7013,12 @@
         {
           "case": "pr53645-2.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-std=gnu89\""
         },
         {
           "case": "pr53645.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-std=gnu89\""
         },
         {
           "case": "pr53688.c",
@@ -7117,8 +7046,8 @@
         },
         {
           "case": "pr55875.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "translation rejected",
+          "reason": "expected type, found 't' (after [[ 251 ] ; __attribute__ ( ( noinline ) )], before [t ( int i ) { if (])"
         },
         {
           "case": "pr56051.c",
@@ -7135,8 +7064,7 @@
         },
         {
           "case": "pr56799.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr56837.c",
@@ -7159,12 +7087,12 @@
         {
           "case": "pr56982.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target indirect_jumps"
         },
         {
           "case": "pr57124.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-options \"-fno-strict-overflow\""
         },
         {
           "case": "pr57130.c",
@@ -7189,22 +7117,22 @@
         {
           "case": "pr57344-1.c",
           "status": "translation rejected",
-          "reason": "expected ';', found 'S' (after [struct __attribute__ ( ( packed ) )], before [S { int a : 11 ; int])"
+          "reason": "undeclared object 'asm' (after [x != - 3161 ) __builtin_abort ( ) ; asm], before [volatile ( \"\" : : : \"memory\" )])"
         },
         {
           "case": "pr57344-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "undeclared object 'asm' (after [x != - 3161 ) __builtin_abort ( ) ; asm], before [volatile ( \"\" : : : \"memory\" )])"
         },
         {
           "case": "pr57344-3.c",
           "status": "translation rejected",
-          "reason": "expected ';', found 'S' (after [struct __attribute__ ( ( packed ) )], before [S { long long int a : 43])"
+          "reason": "undeclared object 'asm' (after [x != - 3161LL ) __builtin_abort ( ) ; asm], before [volatile ( \"\" : : : \"memory\" )])"
         },
         {
           "case": "pr57344-4.c",
           "status": "translation rejected",
-          "reason": "expected ';', found 'S' (after [struct __attribute__ ( ( packed ) )], before [S { long long int a : 59])"
+          "reason": "undeclared object 'asm' (after [x != - 1220975898975746LL ) __builtin_abort ( ) ; asm], before [volatile ( \"\" : : : \"memory\" )])"
         },
         {
           "case": "pr57568.c",
@@ -7279,8 +7207,7 @@
         },
         {
           "case": "pr58570.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr58574.c",
@@ -7308,8 +7235,7 @@
         },
         {
           "case": "pr58943.c",
-          "status": "execution failed",
-          "reason": "exit -6"
+          "status": "passed"
         },
         {
           "case": "pr58984.c",
@@ -7362,7 +7288,7 @@
         {
           "case": "pr60003.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target indirect_jumps"
         },
         {
           "case": "pr60017.c",
@@ -7384,8 +7310,7 @@
         },
         {
           "case": "pr60822.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr60960.c",
@@ -7458,7 +7383,7 @@
         {
           "case": "pr64242.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target indirect_jumps"
         },
         {
           "case": "pr64255.c",
@@ -7567,8 +7492,7 @@
         },
         {
           "case": "pr66556.c",
-          "status": "unsupported harness",
-          "reason": "dg-do"
+          "status": "passed"
         },
         {
           "case": "pr66757.c",
@@ -7592,8 +7516,7 @@
         },
         {
           "case": "pr67781.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr67929_1.c",
@@ -7636,22 +7559,22 @@
         {
           "case": "pr68381.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-O -fexpensive-optimizations -fno-tree-bit-ccp\""
         },
         {
           "case": "pr68390.c",
           "status": "unsupported harness",
-          "reason": "dg-do"
+          "reason": "dg-options \"-O2\""
         },
         {
           "case": "pr68506.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fno-builtin-abort\""
         },
         {
           "case": "pr68532.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-O2 -ftree-vectorize -fno-vect-cost-model\""
         },
         {
           "case": "pr68624.c",
@@ -7659,8 +7582,7 @@
         },
         {
           "case": "pr68648.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr68841.c",
@@ -7731,7 +7653,7 @@
         {
           "case": "pr70460.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target indirect_jumps"
         },
         {
           "case": "pr70566.c",
@@ -7743,8 +7665,7 @@
         },
         {
           "case": "pr70602.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr70903.c",
@@ -7763,7 +7684,7 @@
         {
           "case": "pr71494.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target label_values"
         },
         {
           "case": "pr71550.c",
@@ -7783,7 +7704,7 @@
         {
           "case": "pr71626-2.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-fpic\" { target fpic }"
         },
         {
           "case": "pr71631.c",
@@ -7796,7 +7717,7 @@
         {
           "case": "pr7284-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-options \"-std=c89\""
         },
         {
           "case": "pr77718.c",
@@ -7814,8 +7735,7 @@
         },
         {
           "case": "pr78170.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr78378.c",
@@ -7850,7 +7770,7 @@
         {
           "case": "pr78622.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"Requires %hhd format\" { hppa*-*-hpux* }"
         },
         {
           "case": "pr78675.c",
@@ -7889,8 +7809,8 @@
         },
         {
           "case": "pr79327.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_sprintf' (after [; char buf [ 64 ] ; if ( __builtin_sprintf], before [( buf , \"%#hho\" , a ) !=])"
         },
         {
           "case": "pr79354.c",
@@ -7900,7 +7820,7 @@
         {
           "case": "pr79388.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-fno-tree-coalesce-vars\""
         },
         {
           "case": "pr79450.c",
@@ -7931,7 +7851,7 @@
         {
           "case": "pr80692.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target dfp"
         },
         {
           "case": "pr81281.c",
@@ -7970,8 +7890,8 @@
         },
         {
           "case": "pr82210.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "unsupported declaration attribute 'aligned' (after [{ int i ; struct S { __attribute__ ( (], before [aligned ( 16 ) ) ) struct T])"
         },
         {
           "case": "pr82387.c",
@@ -8029,7 +7949,7 @@
         {
           "case": "pr84521.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target indirect_jumps"
         },
         {
           "case": "pr84524.c",
@@ -8039,7 +7959,7 @@
         {
           "case": "pr84748.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target int128"
         },
         {
           "case": "pr85095.c",
@@ -8058,8 +7978,8 @@
         },
         {
           "case": "pr85331.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "unsupported declaration attribute 'vector_size' (after [typedef double V __attribute__ ( (], before [vector_size ( 2 * sizeof ( double )])"
         },
         {
           "case": "pr85529-1.c",
@@ -8096,18 +8016,18 @@
         },
         {
           "case": "pr86528.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_strcpy' (after [__builtin_memcpy ( buf , data , len ) ; __builtin_strcpy], before [( buf + len , & appended [])"
         },
         {
           "case": "pr86659-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '\"big-endian\"' (after [typedef struct __attribute ( ( scalar_storage_order (], before [\"big-endian\" ) ) ) { unsigned long long])"
+          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [typedef struct __attribute ( (], before [scalar_storage_order ( \"big-endian\" ) ) ) { unsigned])"
         },
         {
           "case": "pr86659-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found '\"little-endian\"' (after [typedef struct __attribute ( ( scalar_storage_order (], before [\"little-endian\" ) ) ) { unsigned long long])"
+          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [typedef struct __attribute ( (], before [scalar_storage_order ( \"little-endian\" ) ) ) { unsigned])"
         },
         {
           "case": "pr86714.c",
@@ -8150,8 +8070,7 @@
         },
         {
           "case": "pr89195.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr89369.c",
@@ -8206,12 +8125,11 @@
         {
           "case": "pr91597.c",
           "status": "translation rejected",
-          "reason": "expected type, found '4' (after [, C } ; struct __attribute__ ( ( aligned (], before [4 ) ) ) S { enum E])"
+          "reason": "unsupported declaration attribute 'aligned' (after [, B , C } ; struct __attribute__ ( (], before [aligned ( 4 ) ) ) S {])"
         },
         {
           "case": "pr91632.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "passed"
         },
         {
           "case": "pr91635.c",
@@ -8230,12 +8148,12 @@
         {
           "case": "pr92904.c",
           "status": "translation rejected",
-          "reason": "expected type, found '16' (after [b ; } ; struct __attribute__ ( ( aligned (], before [16 ) ) ) T { long long])"
+          "reason": "unsupported declaration attribute 'aligned' (after [a , b ; } ; struct __attribute__ ( (], before [aligned ( 16 ) ) ) T {])"
         },
         {
           "case": "pr93213.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target int128"
         },
         {
           "case": "pr93249.c",
@@ -8336,7 +8254,7 @@
         {
           "case": "pr97073.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-mno-stv\" { target i?86-*-* x86_64-*-* }"
         },
         {
           "case": "pr97325.c",
@@ -8354,23 +8272,22 @@
         },
         {
           "case": "pr97404.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "status": "passed"
         },
         {
           "case": "pr97421-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-fmodulo-sched\""
         },
         {
           "case": "pr97421-2.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-fmodulo-sched -fno-dce -fno-strict-aliasing\""
         },
         {
           "case": "pr97421-3.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-fmodulo-sched\""
         },
         {
           "case": "pr97695.c",
@@ -8378,8 +8295,7 @@
         },
         {
           "case": "pr97764.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr97836.c",
@@ -8401,8 +8317,7 @@
         },
         {
           "case": "pr98366.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "pr98474.c",
@@ -8438,18 +8353,17 @@
         },
         {
           "case": "printf-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "passed"
         },
         {
           "case": "printf-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target unwrapped"
         },
         {
           "case": "printf-chk-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "pta-field-1.c",
@@ -8465,7 +8379,8 @@
         },
         {
           "case": "pure-1.c",
-          "status": "passed"
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `main':\n(.text+0x2d2): undefined reference to `link_error0'\n/usr/bin/ld: (.text+0x34d): undefined reference to `link_error1'\n/usr/bin/ld: (.text+0x3c8): undefined reference to `link_error2'\n/usr/bin/ld: (.text+0x443): undefined reference to `link_error3'\n/usr/bin/ld"
         },
         {
           "case": "pushpop_macro.c",
@@ -8478,7 +8393,7 @@
         {
           "case": "restrict-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "return-addr.c",
@@ -8507,16 +8422,16 @@
         {
           "case": "shiftdi-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target longlong64"
         },
         {
           "case": "shiftdi.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "shiftopt-1.c",
-          "status": "passed"
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `utest':\n(.text+0x57): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x81): undefined reference to `link_error'\n/usr/bin/ld: (.text+0xc4): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x107): undefined reference to `link_error'\n/usr/bin/ld: (.te"
         },
         {
           "case": "signed1bitfield-1.c",
@@ -8534,8 +8449,8 @@
         },
         {
           "case": "simd-4.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected '}', found '0xffffffff' (after [s64 = __ev_convert_s64 ( ( v2si ) { 1 ,], before [0xffffffff } ) ; if ( s64 !=])"
         },
         {
           "case": "simd-5.c",
@@ -8571,8 +8486,8 @@
         },
         {
           "case": "stkalign.c",
-          "status": "unsupported harness",
-          "reason": "dg-options"
+          "status": "translation rejected",
+          "reason": "undeclared object '__alignof__' (after [; } s ; unsigned x ; ( ( __alignof__], before [( s ) == 64 ) ? (])"
         },
         {
           "case": "strcmp-1.c",
@@ -8600,7 +8515,7 @@
         {
           "case": "strct-pack-3.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "strct-pack-4.c",
@@ -8665,7 +8580,7 @@
         {
           "case": "strncmp-1.c",
           "status": "unsupported harness",
-          "reason": "dg-xfail-if"
+          "reason": "dg-xfail-if \"kernel strncmp does not perform unsigned comparisons\" { vxworks_kernel }"
         },
         {
           "case": "struct-aliasing-1.c",
@@ -8709,12 +8624,12 @@
         {
           "case": "tstdi-1.c",
           "status": "unsupported harness",
-          "reason": "dg-additional-options"
+          "reason": "dg-additional-options \"-std=gnu89\""
         },
         {
           "case": "unroll-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "usad-run.c",
@@ -8723,12 +8638,11 @@
         {
           "case": "user-printf.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "reason": "dg-require-effective-target unwrapped"
         },
         {
           "case": "usmul.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "va-arg-1.c",
@@ -8819,12 +8733,12 @@
         {
           "case": "va-arg-7.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "va-arg-8.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-fgnu89-inline\""
         },
         {
           "case": "va-arg-9.c",
@@ -8841,28 +8755,26 @@
         },
         {
           "case": "vfprintf-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "passed"
         },
         {
           "case": "vfprintf-chk-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "vla-dealloc-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "translation rejected",
+          "reason": "expected integer constant expression (after [; } int x [ n % 1000 + 1], before [] ; x [ 0 ] = 1])"
         },
         {
           "case": "vprintf-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "passed"
         },
         {
           "case": "vprintf-chk-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "vrp-1.c",
@@ -8882,13 +8794,11 @@
         },
         {
           "case": "vrp-5.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "vrp-6.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target"
+          "status": "passed"
         },
         {
           "case": "vrp-7.c",
@@ -8897,7 +8807,7 @@
         {
           "case": "wchar_t-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options"
+          "reason": "dg-options \"-finput-charset=utf-8\""
         },
         {
           "case": "widechar-1.c",
@@ -8928,7 +8838,7 @@
         {
           "case": "zerolen-2.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if"
+          "reason": "dg-skip-if \"assumes absence of larger-than-word padding\" { epiphany-*-* }"
         }
       ]
     }

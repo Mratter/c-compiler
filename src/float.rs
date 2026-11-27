@@ -31,7 +31,15 @@ pub fn literal(word: &str) -> Result<crate::ast::Expr, String> {
     } else {
         (word, Float::Double, 53, 1023)
     };
+    if ty == Float::Extended && crate::target::Target::current() == crate::target::Target::Wasm {
+        let (exp, mant) = crate::real_literal::rounded(digits, 113, bias)?;
+        return Ok(Expr::Quad(
+            ((exp as u64) << 48) | ((mant >> 64) as u64 & 0xffffffffffff),
+            mant as u64,
+        ));
+    }
     let (exp, mant) = crate::real_literal::rounded(digits, p, bias)?;
+    let mant = mant as u64;
     if ty == Float::Extended {
         return Ok(Expr::Extended(exp, mant));
     }

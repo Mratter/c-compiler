@@ -6,9 +6,12 @@ use std::{
 };
 
 mod ast;
+#[cfg(target_arch = "wasm32")]
+mod browser;
 mod condition;
 mod constant;
 mod float;
+mod flow;
 mod integer;
 mod ir;
 mod lexer;
@@ -18,9 +21,12 @@ mod parser;
 mod preprocess;
 mod real_literal;
 mod record;
+mod source_files;
+mod target;
+mod wasm;
 mod x86;
 
-fn compile(owned: &[String], permissive: bool, optimize: bool) -> Result<String, String> {
+fn parse_unit(owned: &[String], permissive: bool) -> Result<parser::Unit, String> {
     let tokens = owned
         .iter()
         .map(|s| match s.as_str() {
@@ -29,20 +35,31 @@ fn compile(owned: &[String], permissive: bool, optimize: bool) -> Result<String,
             w => w,
         })
         .collect::<Vec<_>>();
-    let unit = parser::parse(&tokens, permissive)?;
-    x86::emit(&unit, optimize)
+    parser::parse(&tokens, permissive)
+}
+
+fn compile(owned: &[String], permissive: bool, optimize: bool) -> Result<Vec<u8>, String> {
+    let unit = parse_unit(owned, permissive)?;
+    if target::Target::current() == target::Target::Wasm {
+        wasm::emit(&[unit])
+    } else {
+        x86::emit(&unit, optimize).map(String::into_bytes)
+    }
 }
 
 fn run() -> Result<(), String> {
     let mut args = env::args_os().skip(1);
     let mut includes = Vec::new();
-    let mut path = None;
+    let mut paths = Vec::new();
+    let mut target = target::Target::X86;
     let mut optimize = false;
     let mut permissive = false;
     let mut preprocess_only = false;
     let mut defines = Vec::new();
     while let Some(arg) = args.next() {
-        if arg == "-O0" || arg == "-O2" {
+        if arg == "--target=wasm32" {
+            target = target::Target::Wasm;
+        } else if arg == "-O0" || arg == "-O2" {
             optimize = arg == "-O2";
         } else if arg.to_str().is_some_and(|flag| {
             matches!(
@@ -80,24 +97,38 @@ fn run() -> Result<(), String> {
             includes.push(PathBuf::from(dir));
         } else if arg.to_string_lossy().starts_with('-') {
             return Err(format!("unknown option: {}", arg.to_string_lossy()));
-        } else if path.replace(PathBuf::from(arg)).is_some() {
-            return Err("expected one C source file".into());
+        } else {
+            paths.push(PathBuf::from(arg));
         }
     }
-    let path = path.ok_or("usage: compiler [-I directory] FILE.c > FILE.s")?;
-    let source = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    if paths.is_empty() || paths.len() > 1 && (target != target::Target::Wasm || preprocess_only) {
+        return Err("expected a C source file (multiple files require --target=wasm32)".into());
+    }
     if optimize {
         defines.insert(0, "__OPTIMIZE__=1".into());
     }
-    let tokens = preprocess::process(&source, &path, &includes, &defines)?;
-    let assembly = if preprocess_only {
-        format!("{}\n", tokens.join(" "))
-    } else {
-        compile(&tokens, permissive, optimize)?
-    };
+    let bytes = target.with(|| {
+        let mut units = Vec::new();
+        for path in &paths {
+            let source =
+                fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+            let tokens = preprocess::process(&source, path, &includes, &defines)
+                .map_err(|e| format!("{}: {e}", path.display()))?;
+            if preprocess_only {
+                return Ok(format!("{}\n", tokens.join(" ")).into_bytes());
+            }
+            if paths.len() == 1 {
+                return compile(&tokens, permissive, optimize);
+            }
+            units.push(
+                parse_unit(&tokens, permissive).map_err(|e| format!("{}: {e}", path.display()))?,
+            );
+        }
+        wasm::emit(&units)
+    })?;
     io::stdout()
         .lock()
-        .write_all(assembly.as_bytes())
+        .write_all(&bytes)
         .map_err(|e| e.to_string())
 }
 

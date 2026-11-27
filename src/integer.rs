@@ -39,7 +39,8 @@ impl Integer {
             Rank::Bool | Rank::Char => 1,
             Rank::Short => 2,
             Rank::Int => 4,
-            Rank::Long | Rank::LongLong => 8,
+            Rank::Long => crate::target::Target::current().word(),
+            Rank::LongLong => 8,
         }
     }
     pub fn promoted(self) -> Self {
