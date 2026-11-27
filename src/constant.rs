@@ -75,11 +75,20 @@ pub enum Symbol {
     String(Vec<u8>),
 }
 pub struct StaticValue {
+    pub high: u16,
     pub bits: u64,
     pub symbol: Option<Symbol>,
 }
 
 pub fn initializer(expr: &Expr) -> Result<StaticValue, String> {
+    if matches!(expr.ty().bare(), Type::Float(crate::float::Float::Extended)) {
+        let (high, bits) = extended(expr)?;
+        return Ok(StaticValue {
+            high,
+            bits,
+            symbol: None,
+        });
+    }
     let mut symbol = None;
     let bits = match expr {
         Expr::Cast(arg, Type::Pointer(_)) => return initializer(arg),
@@ -112,12 +121,17 @@ pub fn initializer(expr: &Expr) -> Result<StaticValue, String> {
         _ if matches!(expr.ty().bare(), Type::Float(_)) => float_bits(expr)?,
         _ => integer(expr)?,
     };
-    Ok(StaticValue { bits, symbol })
+    Ok(StaticValue {
+        high: 0,
+        bits,
+        symbol,
+    })
 }
 
 fn address(expr: &Expr) -> Result<StaticValue, String> {
     match expr {
         Expr::Global(n, _) | Expr::Function(n, _) => Ok(StaticValue {
+            high: 0,
             bits: 0,
             symbol: Some(Symbol::Object(n.clone())),
         }),
@@ -132,10 +146,71 @@ fn address(expr: &Expr) -> Result<StaticValue, String> {
     }
 }
 
+fn extended(expr: &Expr) -> Result<(u16, u64), String> {
+    use crate::float::Float;
+    match expr {
+        Expr::Extended(e, m) => Ok((*e, *m)),
+        Expr::Unary(op, a) if op == "+" || op == "-" => {
+            let (e, m) = extended(a)?;
+            Ok((if op == "-" { e ^ 0x8000 } else { e }, m))
+        }
+        Expr::Cast(a, _) => match a.ty().bare() {
+            Type::Integer(i) => {
+                let n = integer(a)?;
+                let negative = !i.unsigned && (n as i64) < 0;
+                let mag = if negative { n.wrapping_neg() } else { n };
+                if mag == 0 {
+                    return Ok((0, 0));
+                }
+                let shift = mag.leading_zeros();
+                Ok((
+                    (16383 + 63 - shift as u16) | if negative { 0x8000 } else { 0 },
+                    mag << shift,
+                ))
+            }
+            Type::Float(Float::Extended) => extended(a),
+            Type::Float(f) => {
+                let bits = float_bits(a)?;
+                let (frac, bias) = if *f == Float::Single {
+                    (23, 127)
+                } else {
+                    (52, 1023)
+                };
+                let sign = if bits & (1u64 << (frac + if frac == 23 { 8 } else { 11 })) != 0 {
+                    0x8000
+                } else {
+                    0
+                };
+                let exp = ((bits >> frac) & (bias * 2 + 1) as u64) as i32;
+                let mut mant = bits & ((1u64 << frac) - 1);
+                if exp == bias * 2 + 1 {
+                    return Ok((sign | 0x7fff, (1u64 << 63) | (mant << (63 - frac))));
+                }
+                if exp == 0 && mant == 0 {
+                    return Ok((sign, 0));
+                }
+                if exp != 0 {
+                    mant |= 1u64 << frac;
+                }
+                let shift = mant.leading_zeros();
+                Ok((
+                    sign | (exp.max(1) - bias - frac + 63 - shift as i32 + 16383) as u16,
+                    mant << shift,
+                ))
+            }
+            _ => Err("expected arithmetic constant".into()),
+        },
+        _ => Err("unsupported long double constant expression".into()),
+    }
+}
+
 fn float_bits(expr: &Expr) -> Result<u64, String> {
     use crate::float::Float;
     let num = |arg: &Expr| -> Result<f64, String> {
         if let Type::Float(f) = arg.ty().bare() {
+            if *f == Float::Extended {
+                return Err("unsupported long double constant conversion".into());
+            }
             let bits = float_bits(arg)?;
             Ok(if *f == Float::Single {
                 f32::from_bits(bits as u32) as f64

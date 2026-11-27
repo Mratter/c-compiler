@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 mod declarator;
 use crate::ast::{Expr, Local, Qualifiers, Signature, Type};
 use crate::integer::{self, Integer};
-use crate::record::{Definitions, Record};
+use crate::record::{Bits, Definitions, Record};
 
 #[derive(Debug)]
 pub enum Stmt {
@@ -35,6 +35,7 @@ pub enum Stmt {
 
 #[derive(Debug)]
 pub struct InitialValue {
+    pub bits: Option<Bits>,
     pub offset: usize,
     pub ty: Type,
     pub expr: Expr,
@@ -105,10 +106,10 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
     let uint = Type::Integer(Integer::new(integer::Rank::Int, true));
     let ptr = Type::Pointer(Box::new(Type::Void));
     va_tag.define(vec![
-        ("gp_offset".into(), uint.clone()),
-        ("fp_offset".into(), uint),
-        ("overflow_arg_area".into(), ptr.clone()),
-        ("reg_save_area".into(), ptr),
+        ("gp_offset".into(), uint.clone(), None),
+        ("fp_offset".into(), uint, None),
+        ("overflow_arg_area".into(), ptr.clone(), None),
+        ("reg_save_area".into(), ptr, None),
     ])?;
     let va_type = Type::Array(Box::new(Type::Record(va_tag)), 1);
     let builtins = HashMap::from([("__builtin_va_list".into(), Binding::Alias(va_type.clone()))]);
@@ -133,7 +134,15 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
     };
     let mut functions = Vec::new();
     while !p.tokens.is_empty() {
-        if let Some(function) = p.external_declaration()? {
+        let declaration = p.external_declaration().map_err(|error| {
+            let at = tokens.len() - p.tokens.len();
+            format!(
+                "{error} (after [{}], before [{}])",
+                tokens[at.saturating_sub(10)..at].join(" "),
+                p.tokens[..p.tokens.len().min(8)].join(" ")
+            )
+        })?;
+        if let Some(function) = declaration {
             functions.push(function);
         }
         p.scopes.truncate(1);
@@ -368,10 +377,26 @@ impl<'a> Parser<'a> {
         if body {
             let mut fields = Vec::new();
             while !self.take("}") {
+                let anonymous =
+                    matches!(self.peek(), "struct" | "union") && self.tokens.get(1) == Some(&"{");
                 let base = self.base_type()?;
+                if anonymous && self.take(";") {
+                    fields.push((String::new(), base, None));
+                    continue;
+                }
                 loop {
-                    let d = self.declarator(base.clone(), false)?;
-                    fields.push((d.name.unwrap(), d.ty));
+                    let (name, ty) = if self.peek() == ":" {
+                        (String::new(), base.clone())
+                    } else {
+                        let d = self.declarator(base.clone(), false)?;
+                        (d.name.unwrap(), d.ty)
+                    };
+                    let width = if self.take(":") {
+                        Some(crate::constant::integer(&self.expression(2)?)? as usize)
+                    } else {
+                        None
+                    };
+                    fields.push((name, ty, width));
                     if !self.take(",") {
                         break;
                     }
@@ -442,8 +467,13 @@ impl<'a> Parser<'a> {
             self.typedef()?;
             return Ok(None);
         }
+        let inline_before = self.take("inline");
         let external = self.take("extern");
         let internal = self.take("static");
+        let inline = self.take("inline") || inline_before;
+        if inline && !internal {
+            return Err("external inline definitions unsupported".into());
+        }
         if external && internal {
             return Err("conflicting storage classes".into());
         }
@@ -458,10 +488,10 @@ impl<'a> Parser<'a> {
                 if self.scopes[0].contains_key(&name) || self.globals.contains_key(&name) {
                     return Err(format!("conflicting declaration of '{name}'"));
                 }
-                if let Some(old) = self.signatures.get(&name) {
-                    if !old.compatible(&sig) || (internal && !self.internal.contains(&name)) {
-                        return Err(format!("conflicting declarations of '{name}'"));
-                    }
+                if let Some(old) = self.signatures.get(&name)
+                    && (!old.compatible(&sig) || (internal && !self.internal.contains(&name)))
+                {
+                    return Err(format!("conflicting declarations of '{name}'"));
                 }
                 if internal {
                     self.internal.insert(name.clone());
@@ -473,8 +503,8 @@ impl<'a> Parser<'a> {
                     if !self.defined.insert(name.clone()) {
                         return Err(format!("duplicate function '{name}'"));
                     }
-                    if !sig.result.scalar() && *sig.result != Type::Void
-                        || sig.params.iter().any(|t| !t.scalar())
+                    if !sig.result.passable() && *sig.result != Type::Void
+                        || sig.params.iter().any(|t| !t.passable())
                     {
                         return Err("record parameter or result by value unsupported".into());
                     }
@@ -558,13 +588,32 @@ impl<'a> Parser<'a> {
         if self.take("=") {
             let entries = self.initializer(ty)?;
             let mut data = Vec::new();
+            let mut bytes = BTreeMap::new();
             for entry in entries {
-                data.push(Data {
-                    offset: entry.offset,
-                    width: entry.ty.size(),
-                    value: crate::constant::initializer(&entry.expr)?,
-                });
+                let value = crate::constant::initializer(&entry.expr)?;
+                if let Some(b) = entry.bits {
+                    let packed = (value.bits & b.mask()) << b.shift;
+                    for i in b.shift / 8..(b.shift + b.width).div_ceil(8) {
+                        *bytes.entry(entry.offset + i).or_insert(0u64) |= (packed >> (8 * i)) & 255;
+                    }
+                } else {
+                    data.push(Data {
+                        offset: entry.offset,
+                        width: entry.ty.size(),
+                        value,
+                    });
+                }
             }
+            data.extend(bytes.into_iter().map(|(offset, bits)| Data {
+                offset,
+                width: 1,
+                value: crate::constant::StaticValue {
+                    high: 0,
+                    bits,
+                    symbol: None,
+                },
+            }));
+            data.sort_by_key(|d| d.offset);
             let obj = self.globals.get_mut(&name).unwrap();
             if obj.value.is_some() {
                 return Err(format!("duplicate definition of '{name}'"));
@@ -683,6 +732,7 @@ impl<'a> Parser<'a> {
                 }
                 for (i, b) in bytes.into_iter().enumerate() {
                     entries.push(InitialValue {
+                        bits: None,
                         offset: offset + i,
                         ty: (**elem).clone(),
                         expr: Expr::Int(b as u64, Integer::INT),
@@ -728,6 +778,9 @@ impl<'a> Parser<'a> {
             loop {
                 let mut f = members.next().ok_or("too many record initializers")?;
                 self.init_at(&mut f.ty, offset + f.offset, entries)?;
+                if f.bits.is_some() {
+                    entries.last_mut().unwrap().bits = f.bits;
+                }
                 if self.peek() != "," || self.tokens.get(1) == Some(&"}") {
                     break;
                 }
@@ -739,6 +792,7 @@ impl<'a> Parser<'a> {
                 return Err("incompatible initializer".into());
             }
             entries.push(InitialValue {
+                bits: None,
                 offset,
                 ty: ty.clone(),
                 expr: expr.cast(ty.clone().unqualified()),
@@ -1002,12 +1056,20 @@ impl<'a> Parser<'a> {
                 if !lhs.is_lvalue() {
                     return Err("compound assignment requires an lvalue".into());
                 }
+                let bits = lhs.bits();
                 let address = Expr::Address(Box::new(lhs));
                 let temp = self.temporary(address.ty())?;
                 let save = Expr::Local(temp.clone()).assign(address)?;
-                let read = Expr::Local(temp.clone()).dereference()?;
+                let field = |e| {
+                    if let Some(b) = bits {
+                        Expr::BitField(Box::new(e), b)
+                    } else {
+                        e
+                    }
+                };
+                let read = field(Expr::Local(temp.clone()).dereference()?);
                 let value = read.binary(op.strip_suffix('=').unwrap(), rhs)?;
-                let write = Expr::Local(temp).dereference()?.assign(value)?;
+                let write = field(Expr::Local(temp).dereference()?).assign(value)?;
                 Expr::Comma(Box::new(save), Box::new(write))
             } else {
                 lhs.binary(op, rhs)?
@@ -1049,14 +1111,20 @@ impl<'a> Parser<'a> {
         }
         self.tokens = saved;
         if sizeof {
-            return Self::size_of(self.prefix()?.ty());
+            let arg = self.prefix()?;
+            if arg.bits().is_some() {
+                return Err("sizeof bit-field".into());
+            }
+            return Self::size_of(arg.ty());
         }
         if matches!(token, "+" | "-" | "!" | "~" | "&" | "*" | "++" | "--") {
             self.take(token);
             let arg = self.prefix()?;
             return match token {
                 "*" => arg.dereference(),
-                "&" if arg.is_lvalue() || matches!(arg.ty(), Type::Function(_)) => {
+                "&" if (arg.is_lvalue() && arg.bits().is_none())
+                    || matches!(arg.ty(), Type::Function(_)) =>
+                {
                     Ok(Expr::Address(Box::new(arg)))
                 }
                 "&" => Err("address-of needs an lvalue".into()),
@@ -1080,7 +1148,7 @@ impl<'a> Parser<'a> {
                 let Type::Function(sig) = *ty else {
                     return Err("called pointer is not a function pointer".into());
                 };
-                if !sig.result.scalar() && *sig.result != Type::Void {
+                if !sig.result.passable() && *sig.result != Type::Void {
                     return Err("record return ABI unsupported".into());
                 }
                 let mut args = Vec::new();
@@ -1097,8 +1165,8 @@ impl<'a> Parser<'a> {
                         } else {
                             return Err("too many function arguments".into());
                         };
-                        if !ty.scalar() {
-                            return Err("non-scalar argument ABI unsupported".into());
+                        if !ty.passable() {
+                            return Err("argument ABI unsupported".into());
                         }
                         args.push((arg.cast(ty.clone()), ty));
                         if !self.take(",") {
@@ -1110,7 +1178,12 @@ impl<'a> Parser<'a> {
                 if args.len() < sig.params.len() {
                     return Err("too few function arguments".into());
                 }
-                value = Expr::Call(Box::new(value), args, *sig.result);
+                let dest = if matches!(sig.result.bare(), Type::Record(_)) {
+                    Some(self.temporary((*sig.result).clone())?)
+                } else {
+                    None
+                };
+                value = Expr::Call(Box::new(value), args, *sig.result, dest);
             } else if self.take("[") {
                 let index = self.expression(0)?;
                 self.expect("]")?;
@@ -1127,11 +1200,14 @@ impl<'a> Parser<'a> {
                     return Err("member access requires a record".into());
                 };
                 let mut field = record
-                    .with_layout(|layout| layout.fields.iter().find(|f| f.name == name).cloned())
-                    .flatten()
+                    .field(&name)
                     .ok_or_else(|| format!("unknown member '{name}'"))?;
                 field.ty = field.ty.qualified(base.qualifiers());
+                let bits = field.bits;
                 value = Expr::Member(Box::new(value), field);
+                if let Some(b) = bits {
+                    value = Expr::BitField(Box::new(value), b);
+                }
             } else if matches!(self.peek(), "++" | "--") {
                 let op = self.peek();
                 self.take(op);
@@ -1181,13 +1257,55 @@ impl<'a> Parser<'a> {
                 || (hex && token.contains(['p', 'P']))
             {
                 self.take(token);
-                let (bits, f) = crate::float::literal(token)?;
-                return Ok(Expr::Float(bits, f));
+                return crate::float::literal(token);
             }
             self.take(token);
             return integer::constant(token).map(|(n, i)| Expr::Int(n, i));
         }
         let name = self.identifier()?;
+        if name == "__builtin_offsetof" {
+            self.expect("(")?;
+            let base = self.base_type()?;
+            let mut ty = self.declarator(base, true)?.ty;
+            self.expect(",")?;
+            let mut offset = 0usize;
+            loop {
+                let field = self.identifier()?;
+                let Type::Record(record) = ty.bare() else {
+                    return Err("offsetof requires a record".into());
+                };
+                let member = record
+                    .field(&field)
+                    .ok_or_else(|| format!("unknown member '{field}'"))?;
+                if member.bits.is_some() {
+                    return Err("offsetof bit-field".into());
+                }
+                offset = offset
+                    .checked_add(member.offset)
+                    .ok_or("offset too large")?;
+                ty = member.ty;
+                while self.take("[") {
+                    let Type::Array(elem, _) = ty else {
+                        return Err("offsetof index requires an array".into());
+                    };
+                    let index = crate::constant::integer(&self.expression(1)?)?;
+                    self.expect("]")?;
+                    offset = offset
+                        .checked_add(
+                            elem.size()
+                                .checked_mul(index as usize)
+                                .ok_or("offset too large")?,
+                        )
+                        .ok_or("offset too large")?;
+                    ty = *elem;
+                }
+                if !self.take(".") {
+                    break;
+                }
+            }
+            self.expect(")")?;
+            return Ok(Expr::Int(offset as u64, Integer::SIZE));
+        }
         if matches!(
             name.as_str(),
             "__builtin_va_start" | "__builtin_va_copy" | "__builtin_va_arg" | "__builtin_va_end"

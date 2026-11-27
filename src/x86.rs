@@ -1,3 +1,4 @@
+mod abi;
 mod floating;
 use crate::ast::{Expr, Type};
 use crate::float::Float;
@@ -7,41 +8,14 @@ use std::fmt::Write;
 
 const ARGUMENTS: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
-#[derive(Clone, Copy)]
-enum Arg {
-    Gp(&'static str),
-    Sse(usize),
-    Stack(usize),
-}
-#[derive(Default)]
-struct Arguments {
-    gp: usize,
-    sse: usize,
-    stack: usize,
-}
-impl Arguments {
-    fn next(&mut self, ty: &Type) -> Arg {
-        if matches!(ty.bare(), Type::Float(_)) {
-            if self.sse < 8 {
-                let i = self.sse;
-                self.sse += 1;
-                return Arg::Sse(i);
-            }
-        } else if let Some(reg) = ARGUMENTS.get(self.gp) {
-            self.gp += 1;
-            return Arg::Gp(reg);
-        }
-        let i = self.stack;
-        self.stack += 1;
-        Arg::Stack(i)
-    }
-}
 pub fn emit(unit: &Unit) -> Result<String, String> {
     let mut out = Emitter {
         asm: ".intel_syntax noprefix\n.text\n".into(),
         labels: 0,
         pushed: 0,
         unsupported: None,
+        sret: 0,
+        frame: 0,
         result: Type::Integer(Integer::INT),
     };
     for (name, obj) in &unit.globals {
@@ -51,7 +25,7 @@ pub fn emit(unit: &Unit) -> Result<String, String> {
         let section = if obj.value.as_ref().is_none_or(|items| {
             items
                 .iter()
-                .all(|d| d.value.symbol.is_none() && d.value.bits == 0)
+                .all(|d| d.value.symbol.is_none() && d.value.bits == 0 && d.value.high == 0)
         }) {
             ".bss"
         } else {
@@ -64,10 +38,20 @@ pub fn emit(unit: &Unit) -> Result<String, String> {
             .value
             .iter()
             .flatten()
-            .filter(|d| d.value.symbol.is_some() || d.value.bits != 0)
+            .filter(|d| d.value.symbol.is_some() || d.value.bits != 0 || d.value.high != 0)
         {
             if data.offset > cursor {
                 writeln!(out.asm, "  .zero {}", data.offset - cursor).unwrap();
+            }
+            if data.width == 16 {
+                writeln!(
+                    out.asm,
+                    "  .quad 0x{:x}\n  .short {}\n  .zero 6",
+                    data.value.bits, data.value.high
+                )
+                .unwrap();
+                cursor = data.offset + 16;
+                continue;
             }
             let directive = match data.width {
                 1 => ".byte",
@@ -115,10 +99,18 @@ pub fn emit(unit: &Unit) -> Result<String, String> {
         )
         .unwrap();
         out.line("push rbp\n  mov rbp, rsp");
-        let frame = f.frame_size.next_multiple_of(16);
-        if frame != 0 {
-            writeln!(out.asm, "  sub rsp, {frame}").unwrap();
-        }
+        out.sret = if abi::memory_result(&f.result) {
+            f.frame_size.next_multiple_of(8) + 8
+        } else {
+            0
+        };
+        out.frame = f.frame_size.max(out.sret);
+        let frame_id = out.label();
+        writeln!(
+            out.asm,
+            ".att_syntax prefix\n  subq $.Lframe{frame_id}, %rsp\n.intel_syntax noprefix"
+        )
+        .unwrap();
         if f.variadic {
             for (i, reg) in ARGUMENTS.iter().enumerate() {
                 writeln!(out.asm, "  mov QWORD PTR [rbp-{}], {reg}", 176 - i * 8).unwrap();
@@ -136,22 +128,20 @@ pub fn emit(unit: &Unit) -> Result<String, String> {
             }
             out.mark(done);
         }
-        let mut locations = Arguments::default();
-        for local in &f.params {
-            match locations.next(&local.ty) {
-                Arg::Gp(reg) => writeln!(out.asm, "  mov rax, {reg}").unwrap(),
-                Arg::Sse(i) => writeln!(out.asm, "  movq rax, xmm{i}").unwrap(),
-                Arg::Stack(i) => {
-                    writeln!(out.asm, "  mov rax, QWORD PTR [rbp+{}]", 16 + 8 * i).unwrap()
-                }
-            }
-            if matches!(local.ty,Type::Integer(i) if i.rank==Rank::Bool) {
-                out.line("movzx eax, al");
-            }
-            writeln!(out.asm, "  lea r11, [rbp-{}]", local.offset).unwrap();
-            out.store(&local.ty);
+        if out.sret != 0 {
+            writeln!(out.asm, "  mov [rbp-{}], rdi", out.sret).unwrap();
         }
+        out.parameters(&f.params);
         out.statement(&f.body);
+        if out.frame >= i32::MAX as usize - 16 {
+            return Err("stack frame too large".into());
+        }
+        writeln!(
+            out.asm,
+            ".set .Lframe{frame_id}, {}",
+            out.frame.next_multiple_of(16)
+        )
+        .unwrap();
         out.line("xor eax, eax\n  leave\n  ret");
         writeln!(
             out.asm,
@@ -170,6 +160,8 @@ pub fn emit(unit: &Unit) -> Result<String, String> {
 
 struct Emitter {
     unsupported: Option<String>,
+    sret: usize,
+    frame: usize,
     asm: String,
     labels: usize,
     pushed: usize,
@@ -244,7 +236,7 @@ impl Emitter {
                 for entry in entries {
                     self.expr(&entry.expr);
                     writeln!(self.asm, "  lea r11, [rbp-{}]", var.offset - entry.offset).unwrap();
-                    self.store(&entry.ty);
+                    self.store_field(&entry.ty, entry.bits);
                 }
             }
             Stmt::Return(expr) => {
@@ -252,7 +244,12 @@ impl Emitter {
                     self.expr(value);
                 }
                 self.convert(&self.result.clone());
-                if matches!(self.result.bare(), Type::Float(_)) {
+                if matches!(self.result.bare(), Type::Record(_)) {
+                    self.return_record();
+                }
+                if matches!(self.result.bare(), Type::Float(Float::Extended)) {
+                    self.line("fld TBYTE PTR [rax]");
+                } else if matches!(self.result.bare(), Type::Float(_)) {
                     self.line("movq xmm0, rax");
                 }
                 self.line("leave\n  ret");
@@ -345,6 +342,7 @@ impl Emitter {
                 self.line(".popsection");
                 writeln!(self.asm, "  lea rax, [rip+.L{label}]").unwrap();
             }
+            Expr::BitField(base, _) => self.address(base),
             Expr::Member(base, field) => {
                 self.expr(base);
                 writeln!(self.asm, "  add rax, {}", field.offset).unwrap();
@@ -364,7 +362,8 @@ impl Emitter {
             Type::Float(Float::Single) => "mov eax, DWORD PTR [rax]",
             Type::Float(Float::Double) => "mov rax, QWORD PTR [rax]",
             Type::Float(Float::Extended) => {
-                self.unsupported = Some("long double evaluation unsupported".into());
+                self.line("fld TBYTE PTR [rax]");
+                self.spill_extended();
                 return;
             }
             Type::Void => unreachable!("void object"),
@@ -402,6 +401,10 @@ impl Emitter {
     }
 
     fn store(&mut self, ty: &Type) {
+        if matches!(ty.bare(), Type::Float(Float::Extended)) {
+            self.line("fld TBYTE PTR [rax]\n  fstp TBYTE PTR [r11]");
+            return;
+        }
         if matches!(ty.bare(), Type::Record(_)) {
             self.line("mov rsi, rax\n  mov rdi, r11");
             writeln!(self.asm, "  mov ecx, {}", ty.size()).unwrap();
@@ -409,6 +412,9 @@ impl Emitter {
             return;
         }
         self.convert(ty);
+        self.store_raw(ty);
+    }
+    fn store_raw(&mut self, ty: &Type) {
         self.line(match ty.size() {
             1 => "mov BYTE PTR [r11], al",
             2 => "mov WORD PTR [r11], ax",
@@ -418,14 +424,47 @@ impl Emitter {
         });
     }
 
+    fn extract_bits(&mut self, ty: &Type, b: crate::record::Bits) {
+        let Type::Integer(i) = ty.bare() else {
+            unreachable!()
+        };
+        let right = if i.unsigned { "shr" } else { "sar" };
+        writeln!(
+            self.asm,
+            "  shl rax, {}\n  {right} rax, {}",
+            64 - b.shift - b.width,
+            64 - b.width
+        )
+        .unwrap();
+    }
+    fn store_field(&mut self, ty: &Type, bits: Option<crate::record::Bits>) {
+        if let Some(b) = bits {
+            self.convert(ty);
+            writeln!(
+                self.asm,
+                "  mov r10, 0x{:x}\n  and rax, r10\n  shl rax, {}\n  mov r8, rax\n  mov rax, r11",
+                b.mask(),
+                b.shift
+            )
+            .unwrap();
+            self.load(ty);
+            writeln!(
+                self.asm,
+                "  mov r10, 0x{:x}\n  and rax, r10\n  or rax, r8",
+                !(b.mask() << b.shift)
+            )
+            .unwrap();
+            self.store_raw(ty);
+            self.extract_bits(ty, b);
+        } else {
+            self.store(ty);
+        }
+    }
     fn expr(&mut self, expr: &Expr) {
         match expr {
             Expr::VaStart(ap, named) => {
                 self.expr(ap);
-                let mut locations = Arguments::default();
-                for ty in named {
-                    locations.next(ty);
-                }
+                let locations = abi::Arguments::named(&self.result, named.iter().cloned());
                 writeln!(
                     self.asm,
                     "  mov DWORD PTR [rax], {}\n  mov DWORD PTR [rax+4], {}",
@@ -451,6 +490,11 @@ impl Emitter {
             }
             Expr::VaArg(ap, ty) => {
                 self.expr(ap);
+                if matches!(ty.bare(), Type::Float(Float::Extended)) {
+                    self.line("mov rcx, [rax+8]\n  add rcx, 15\n  and rcx, -16\n  lea rdx, [rcx+16]\n  mov [rax+8], rdx\n  mov rax, rcx");
+                    self.load(ty);
+                    return;
+                }
                 let overflow = self.label();
                 let ready = self.label();
                 let (offset, limit, stride) = if matches!(ty.bare(), Type::Float(_)) {
@@ -475,8 +519,18 @@ impl Emitter {
                 self.mark(ready);
                 self.load(ty);
             }
+            Expr::Extended(exp, mant) => {
+                let l = self.label();
+                self.line(".pushsection .rodata\n  .balign 16");
+                self.mark(l);
+                writeln!(self.asm,"  .quad 0x{mant:x}\n  .short {exp}\n  .zero 6\n  .popsection\n  lea rax, [rip+.L{l}]").unwrap();
+            }
             Expr::Int(n, _) | Expr::Float(n, _) => {
                 writeln!(self.asm, "  mov rax, 0x{n:x}").unwrap()
+            }
+            Expr::BitField(base, b) => {
+                self.expr(base);
+                self.extract_bits(&base.ty(), *b);
             }
             Expr::Cast(arg, ty) => {
                 self.expr(arg);
@@ -524,7 +578,7 @@ impl Emitter {
                 self.push();
                 self.expr(rhs);
                 self.pop("r11");
-                self.store(&target.ty());
+                self.store_field(&target.ty(), target.bits());
             }
             Expr::Update {
                 target,
@@ -535,11 +589,22 @@ impl Emitter {
                 self.address(target);
                 self.line("mov r11, rax");
                 self.load(&ty);
+                if let Some(b) = target.bits() {
+                    self.extract_bits(&ty, b);
+                }
                 if *post {
                     self.line("mov rdx, rax");
                 }
                 let op = if *increment { "add" } else { "sub" };
-                if let Type::Float(f) = ty.bare() {
+                if matches!(ty.bare(), Type::Float(Float::Extended)) {
+                    self.line("fld TBYTE PTR [rax]\n  fld1");
+                    self.line(if *increment {
+                        "faddp st(1), st(0)"
+                    } else {
+                        "fsubp st(1), st(0)"
+                    });
+                    self.spill_extended();
+                } else if let Type::Float(f) = ty.bare() {
                     let one = if *f == Float::Single {
                         1.0f32.to_bits() as u64
                     } else {
@@ -552,7 +617,7 @@ impl Emitter {
                 } else {
                     writeln!(self.asm, "  {op} rax, 1").unwrap();
                 }
-                self.store(&ty);
+                self.store_field(&ty, target.bits());
                 if *post {
                     self.line("mov rax, rdx");
                 }
@@ -585,6 +650,10 @@ impl Emitter {
                 }
                 self.expr(arg);
                 match op.as_str() {
+                    "-" if matches!(arg.ty().bare(), Type::Float(Float::Extended)) => {
+                        self.line("fld TBYTE PTR [rax]\n  fchs");
+                        self.spill_extended();
+                    }
                     "-" if matches!(arg.ty().bare(), Type::Float(Float::Single)) => {
                         self.line("btc eax, 31")
                     }
@@ -659,65 +728,8 @@ impl Emitter {
                 }
                 self.convert(&expr.ty());
             }
-            Expr::Call(callee, args, result) => {
-                let start = self.pushed;
-                let direct = if let Expr::Function(name, _) = callee.as_ref() {
-                    Some(name)
-                } else {
-                    None
-                };
-                if direct.is_none() {
-                    self.expr(callee);
-                    self.push();
-                }
-                let mut abi = Arguments::default();
-                let locations: Vec<_> = args.iter().map(|(_, ty)| abi.next(ty)).collect();
-                let stack = abi.stack;
-                let pad = (self.pushed + stack) % 2;
-                if pad != 0 {
-                    self.line("sub rsp, 8");
-                    self.pushed += 1;
-                }
-                // Overflow arguments remain on the stack. Stage register arguments above them.
-                for want_stack in [true, false] {
-                    for ((arg, _), loc) in args.iter().zip(&locations).rev() {
-                        if matches!(loc, Arg::Stack(_)) == want_stack {
-                            self.expr(arg);
-                            self.push();
-                        }
-                    }
-                }
-                for loc in locations {
-                    match loc {
-                        Arg::Gp(reg) => self.pop(reg),
-                        Arg::Sse(i) => {
-                            self.pop("rax");
-                            writeln!(self.asm, "  movq xmm{i}, rax").unwrap();
-                        }
-                        Arg::Stack(_) => (),
-                    }
-                }
-                writeln!(self.asm, "  mov eax, {}", abi.sse).unwrap();
-                if let Some(name) = direct {
-                    writeln!(
-                        self.asm,
-                        ".att_syntax prefix\n  call {name}\n.intel_syntax noprefix"
-                    )
-                    .unwrap();
-                } else {
-                    writeln!(self.asm, "  call QWORD PTR [rsp+{}]", (stack + pad) * 8).unwrap();
-                }
-                if self.pushed != start {
-                    writeln!(self.asm, "  add rsp, {}", (self.pushed - start) * 8).unwrap();
-                    self.pushed = start;
-                }
-                if matches!(result.bare(), Type::Float(_)) {
-                    self.line("movq rax, xmm0");
-                }
-                if matches!(result,Type::Integer(i) if i.rank==Rank::Bool) {
-                    self.line("movzx eax, al");
-                }
-                self.convert(result);
+            Expr::Call(callee, args, result, dest) => {
+                self.call(callee, args, result, dest.as_ref())
             }
         }
     }

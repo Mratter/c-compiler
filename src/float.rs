@@ -22,17 +22,19 @@ impl Float {
     }
 }
 
-pub fn literal(word: &str) -> Result<(u64, Float), String> {
-    let error = || format!("unsupported floating constant '{word}'");
-    if let Some(s) = word.strip_suffix(['f', 'F']) {
-        Ok((
-            s.parse::<f32>().map_err(|_| error())?.to_bits() as u64,
-            Float::Single,
-        ))
+pub fn literal(word: &str) -> Result<crate::ast::Expr, String> {
+    use crate::ast::Expr;
+    let (digits, ty, p, bias) = if let Some(s) = word.strip_suffix(['f', 'F']) {
+        (s, Float::Single, 24, 127)
+    } else if let Some(s) = word.strip_suffix(['l', 'L']) {
+        (s, Float::Extended, 64, 16383)
     } else {
-        Ok((
-            word.parse::<f64>().map_err(|_| error())?.to_bits(),
-            Float::Double,
-        ))
+        (word, Float::Double, 53, 1023)
+    };
+    let (exp, mant) = crate::real_literal::rounded(digits, p, bias)?;
+    if ty == Float::Extended {
+        return Ok(Expr::Extended(exp, mant));
     }
+    let fraction = mant & ((1u64 << (p - 1)) - 1);
+    Ok(Expr::Float((u64::from(exp) << (p - 1)) | fraction, ty))
 }

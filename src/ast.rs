@@ -1,6 +1,6 @@
 use crate::float::Float;
 use crate::integer::Integer;
-use crate::record::{Field, Record};
+use crate::record::{Bits, Field, Record};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Signature {
     pub result: Box<Type>,
@@ -126,10 +126,7 @@ impl Type {
         }
     }
     pub fn arithmetic(&self) -> bool {
-        matches!(
-            self.bare(),
-            Self::Integer(_) | Self::Float(Float::Single | Float::Double)
-        )
+        matches!(self.bare(), Self::Integer(_) | Self::Float(_))
     }
     pub fn default_argument(&self) -> Self {
         match self.clone().decay() {
@@ -138,10 +135,39 @@ impl Type {
             ty => ty,
         }
     }
+    pub fn contains_extended(&self) -> bool {
+        match self.bare() {
+            Type::Float(Float::Extended) => true,
+            Type::Array(t, _) => t.contains_extended(),
+            Type::Record(r) => r
+                .with_layout(|l| l.fields.iter().any(|f| f.ty.contains_extended()))
+                .unwrap_or(false),
+            _ => false,
+        }
+    }
+    fn common_float(&self, other: &Self) -> Float {
+        match (self.bare(), other.bare()) {
+            (Self::Float(a), Self::Float(b)) => *a.max(b),
+            (Self::Float(f), _) | (_, Self::Float(f)) => *f,
+            _ => unreachable!(),
+        }
+    }
+    pub fn passable(&self) -> bool {
+        match self.bare() {
+            Self::Record(r) => r
+                .with_layout(|l| {
+                    (l.size > 16 || !self.contains_extended())
+                        && l.fields.iter().all(|f| f.ty.passable())
+                })
+                .unwrap_or(false),
+            Self::Array(elem, _) => elem.passable(),
+            t => t.scalar(),
+        }
+    }
     pub fn scalar(&self) -> bool {
         matches!(
             self.bare(),
-            Self::Integer(_) | Self::Float(Float::Single | Float::Double) | Self::Pointer(_)
+            Self::Integer(_) | Self::Float(_) | Self::Pointer(_)
         )
     }
     pub fn accepts(&self, rhs: &Expr) -> bool {
@@ -150,10 +176,10 @@ impl Type {
             Self::Qualified(t, _) | Self::Enumeration(_, t) => t.accepts(rhs),
             Self::Record(_) => source == *self && self.size() != 0,
             Self::Integer(i) if i.rank == crate::integer::Rank::Bool => source.scalar(),
-            Self::Integer(_) | Self::Float(Float::Single | Float::Double) => source.arithmetic(),
-            Self::Float(Float::Extended) => false,
+            Self::Integer(_) | Self::Float(_) => source.arithmetic(),
+
             Self::Pointer(a) => {
-                if crate::constant::integer(rhs) == Ok(0) {
+                if rhs.null_pointer_constant() {
                     return true;
                 }
                 let Self::Pointer(b) = source else {
@@ -183,6 +209,7 @@ pub struct Local {
 pub enum Expr {
     Int(u64, Integer),
     Float(u64, Float),
+    Extended(u16, u64),
     VaStart(Box<Expr>, Vec<Type>),
     VaEnd(Box<Expr>),
     VaCopy(Box<Expr>, Box<Expr>),
@@ -194,6 +221,7 @@ pub enum Expr {
     Deref(Box<Expr>, Type),
     Address(Box<Expr>),
     Member(Box<Expr>, Field),
+    BitField(Box<Expr>, Bits),
     Assign(Box<Expr>, Box<Expr>),
     Comma(Box<Expr>, Box<Expr>),
     Conditional(Box<Expr>, Box<Expr>, Box<Expr>, Type),
@@ -211,7 +239,7 @@ pub enum Expr {
         subtract: bool,
     },
     Function(String, Signature),
-    Call(Box<Expr>, Vec<(Expr, Type)>, Type),
+    Call(Box<Expr>, Vec<(Expr, Type)>, Type, Option<Local>),
 }
 
 impl Expr {
@@ -223,8 +251,9 @@ impl Expr {
             Self::StringLiteral(bytes) => {
                 Type::Array(Box::new(Type::Integer(Integer::CHAR)), bytes.len())
             }
-            Self::Global(_, ty) | Self::Deref(_, ty) | Self::Call(_, _, ty) => ty.clone(),
+            Self::Global(_, ty) | Self::Deref(_, ty) | Self::Call(_, _, ty, _) => ty.clone(),
             Self::Function(_, sig) => Type::Function(sig.clone()),
+            Self::BitField(inner, _) => inner.ty(),
             Self::Member(_, f) => f.ty.clone(),
             Self::Address(expr) => Type::Pointer(Box::new(expr.ty())),
             Self::Assign(target, _) | Self::Update { target, .. } => target.ty(),
@@ -233,6 +262,7 @@ impl Expr {
             Self::Conditional(_, _, _, ty) => ty.clone(),
             Self::Distance(..) => Type::Integer(Integer::new(crate::integer::Rank::Long, false)),
             Self::Int(_, i) => Type::Integer(*i),
+            Self::Extended(..) => Type::Float(Float::Extended),
             Self::Float(_, f) => Type::Float(*f),
             Self::Cast(_, ty) => ty.clone(),
             Self::Unary(op, arg) if op != "!" => arg.ty(),
@@ -254,15 +284,37 @@ impl Expr {
             Self::Cast(Box::new(self), ty)
         }
     }
+    fn null_pointer_constant(&self) -> bool {
+        let value = match self {
+            Self::Cast(arg, Type::Pointer(t)) if **t == Type::Void => arg,
+            expr => expr,
+        };
+        crate::constant::integer(value) == Ok(0)
+    }
+    pub fn bits(&self) -> Option<Bits> {
+        match self {
+            Self::BitField(_, bits) => Some(*bits),
+            Self::Assign(t, _) | Self::Update { target: t, .. } => t.bits(),
+            _ => None,
+        }
+    }
+    fn integer_promotion(&self, i: Integer) -> Integer {
+        if i.rank <= crate::integer::Rank::Int && self.bits().is_some_and(|b| b.width < 32) {
+            Integer::INT
+        } else {
+            i.promoted()
+        }
+    }
     pub fn promote(self) -> Self {
         if let Type::Integer(i) = self.ty().decay() {
-            self.cast(Type::Integer(i.promoted()))
+            let promoted = self.integer_promotion(i);
+            self.cast(Type::Integer(promoted))
         } else {
             self
         }
     }
     pub fn is_lvalue(&self) -> bool {
-        if let Self::Member(base, _) = self {
+        if let Self::Member(base, _) | Self::BitField(base, _) = self {
             return base.is_lvalue();
         }
         matches!(
@@ -284,15 +336,13 @@ impl Expr {
         let a = yes.ty().decay();
         let b = no.ty().decay();
         let ty = match (&a, &b) {
-            (Type::Integer(x), Type::Integer(y)) => Type::Integer(x.common(*y)),
-            _ if a == b => a,
-            _ if a.arithmetic() && b.arithmetic() => {
-                if a == Type::Float(Float::Double) || b == Type::Float(Float::Double) {
-                    Type::Float(Float::Double)
-                } else {
-                    Type::Float(Float::Single)
-                }
+            (Type::Integer(x), Type::Integer(y)) => {
+                Type::Integer(yes.integer_promotion(*x).common(no.integer_promotion(*y)))
             }
+            _ if a == b => a,
+            _ if a.arithmetic() && b.arithmetic() => Type::Float(a.common_float(&b)),
+            (Type::Pointer(_), _) if no.null_pointer_constant() => a,
+            (_, Type::Pointer(_)) if yes.null_pointer_constant() => b,
             (Type::Pointer(x), Type::Pointer(y)) => {
                 let base = if x.bare() == y.bare() {
                     x.bare().clone()
@@ -362,12 +412,7 @@ impl Expr {
             {
                 return Err("invalid floating operator".into());
             }
-            let common =
-                if left == Type::Float(Float::Double) || right == Type::Float(Float::Double) {
-                    Float::Double
-                } else {
-                    Float::Single
-                };
+            let common = left.common_float(&right);
             return Ok(Self::Binary(
                 op.into(),
                 Box::new(self.cast(Type::Float(common))),
@@ -399,7 +444,7 @@ impl Expr {
                 "&&" | "||" => true,
                 "==" | "!=" => left == right || left.accepts(&rhs) || right.accepts(&self),
                 "<" | ">" | "<=" | ">=" => {
-                    matches!((&left,&right),(Type::Pointer(a),Type::Pointer(b)) if a.bare()==b.bare() && !matches!(a.bare(),Type::Function(_)|Type::Void))
+                    matches!((&left,&right),(Type::Pointer(a),Type::Pointer(b)) if a.bare()==b.bare() && !matches!(a.bare(),Type::Function(_)))
                 }
                 _ => false,
             };
@@ -412,7 +457,8 @@ impl Expr {
         let (lhs, rhs) = match (&left, &right, op) {
             (Type::Integer(_), Type::Integer(_), "<<" | ">>") => (self.promote(), rhs.promote()),
             (Type::Integer(a), Type::Integer(b), _) => {
-                let ty = Type::Integer(a.common(*b));
+                let ty =
+                    Type::Integer(self.integer_promotion(*a).common(rhs.integer_promotion(*b)));
                 (self.cast(ty.clone()), rhs.cast(ty))
             }
             _ => (self, rhs),

@@ -4,9 +4,20 @@ use std::{
     rc::{Rc, Weak},
 };
 
+#[derive(Debug, Clone, Copy)]
+pub struct Bits {
+    pub shift: usize,
+    pub width: usize,
+}
+impl Bits {
+    pub fn mask(self) -> u64 {
+        u64::MAX >> (64 - self.width)
+    }
+}
 #[derive(Debug, Clone)]
 pub struct Field {
     pub name: String,
+    pub bits: Option<Bits>,
     pub offset: usize,
     pub ty: Type,
 }
@@ -47,31 +58,85 @@ impl Record {
             .get()
             .map(read)
     }
-    pub fn define(&self, members: Vec<(String, Type)>) -> Result<(), String> {
+    pub fn field(&self, name: &str) -> Option<Field> {
+        self.with_layout(|l| {
+            l.fields.iter().find_map(|f| {
+                if f.name == name {
+                    return Some(f.clone());
+                }
+                if f.name.is_empty()
+                    && let Type::Record(inner) = f.ty.bare()
+                {
+                    let mut member = inner.field(name)?;
+                    member.offset += f.offset;
+                    member.ty = member.ty.qualified(f.ty.qualifiers());
+                    return Some(member);
+                }
+                None
+            })
+        })
+        .flatten()
+    }
+    pub fn define(&self, members: Vec<(String, Type, Option<usize>)>) -> Result<(), String> {
         let mut fields = Vec::new();
-        let mut size = 0usize;
+        let mut used_bits = 0usize;
         let mut align = 1;
-        for (name, ty) in members {
-            if ty.size() == 0 {
+        let count = members.len();
+        for (index, (name, ty, width)) in members.into_iter().enumerate() {
+            let flexible =
+                matches!(ty, Type::Array(_, 0)) && !self.union && index > 0 && index + 1 == count;
+            if ty.size() == 0 && !flexible {
                 return Err(format!("incomplete member '{name}'"));
             }
-            if fields.iter().any(|f: &Field| f.name == name) {
+            if !name.is_empty() && fields.iter().any(|f: &Field| f.name == name) {
                 return Err(format!("duplicate member '{name}'"));
             }
-            align = align.max(ty.align());
-            let offset = if self.union {
-                0
+            let cursor = if self.union { 0 } else { used_bits };
+            let (offset, bits, end) = if let Some(width) = width {
+                let Type::Integer(i) = ty.bare() else {
+                    return Err("bit-field requires integer type".into());
+                };
+                let unit = i.size() * 8;
+                if width > unit
+                    || (i.rank == crate::integer::Rank::Bool && width > 1)
+                    || (width == 0 && !name.is_empty())
+                {
+                    return Err("invalid bit-field width".into());
+                }
+                let mut start = cursor;
+                if width == 0 || start % unit + width > unit {
+                    start = start.next_multiple_of(unit);
+                }
+                if !name.is_empty() {
+                    align = align.max(ty.align());
+                }
+                (
+                    (start / unit) * (unit / 8),
+                    Some(Bits {
+                        shift: start % unit,
+                        width,
+                    }),
+                    start + width,
+                )
             } else {
-                size.next_multiple_of(ty.align())
+                align = align.max(ty.align());
+                let offset = cursor.div_ceil(8).next_multiple_of(ty.align());
+                (offset, None, (offset + ty.size()) * 8)
             };
-            size = size.max(
-                offset
-                    .checked_add(ty.size())
-                    .filter(|n| *n < i32::MAX as usize)
-                    .ok_or("record too large")?,
-            );
-            fields.push(Field { name, offset, ty });
+            used_bits = used_bits.max(end);
+            if used_bits.div_ceil(8) >= i32::MAX as usize {
+                return Err("record too large".into());
+            }
+            if bits.is_none() || !name.is_empty() {
+                fields.push(Field {
+                    name,
+                    offset,
+                    ty,
+                    bits,
+                });
+            }
         }
+        let size = used_bits.div_ceil(8);
         if fields.is_empty() {
             return Err("empty record unsupported".into());
         }

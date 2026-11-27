@@ -15,6 +15,7 @@ mod literal;
 mod macros;
 mod parser;
 mod preprocess;
+mod real_literal;
 mod record;
 mod x86;
 
