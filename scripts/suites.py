@@ -1,4 +1,5 @@
 """Run the pinned execution suites in the Linux test image."""
+import programs
 import hashlib
 import json
 import re
@@ -71,6 +72,13 @@ def run_suite(name, root, paths, include_flags):
                 counts=dict(sorted(counts.items())), cases=rows)
 
 
+def write_json(out, report):
+    with tempfile.NamedTemporaryFile("w", dir=out.parent, delete=False) as f:
+        json.dump(report, f, indent=2)
+        f.write("\n")
+    Path(f.name).replace(out)
+
+
 def main():
     assert verdict(0, b"x", b"x") == ("passed", "")
     assert verdict(0, b"x", b"y")[0] == "wrong output"
@@ -102,10 +110,18 @@ def main():
                   image=(REPO / "scripts/image.txt").read_text().strip(),
                   sources=[p for p in pins if "suite_path" in p], regressions=regression, suites=suites)
     out = Path("/results/x86-64.json")
-    with tempfile.NamedTemporaryFile("w", dir=out.parent, delete=False) as f:
-        json.dump(report, f, indent=2)
-        f.write("\n")
-    Path(f.name).replace(out)
+    write_json(out, report)
+    zlib_pin = next(p for p in pins if p["file"].startswith("zlib-"))
+    zlib = dict(source=zlib_pin, compiler_sha256=report["compiler_sha256"], image=report["image"],
+                builds=[programs.zlib(ARCHIVES / zlib_pin["file"], include_flags, driver)
+                        for driver in ("gcc", "/compiler")])
+    write_json(Path("/results/zlib.json"), zlib)
+    for build in zlib["builds"]:
+        objects = sum(r["status"] == "passed" for r in build["objects"])
+        tests = sum(r["status"] == "passed" for r in build["tests"])
+        print(f"zlib {build['driver']}: {objects}/{len(build['objects'])} objects, {tests}/{len(build['tests'])} workloads")
+    if any(t["status"] != "passed" for t in zlib["builds"][0]["tests"]):
+        raise RuntimeError("GCC reference build or upstream zlib workload failed")
     print("suite            backend       passed / total")
     for suite in [*suites, regression]:
         print(f"{suite['name']:16} x86-64-linux  {suite['passed']:5} / {suite['total']}")

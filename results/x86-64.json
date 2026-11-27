@@ -6,7 +6,7 @@
     "/usr/include/x86_64-linux-gnu",
     "/usr/include"
   ],
-  "compiler_sha256": "ef840cd2db04ba96b465f23c33fcbad9ac6b053428696b3760df5fd9d479162f",
+  "compiler_sha256": "83629e4988750bb2daf19a293c3a2f33ca82e71ffd3c29eec16044863e54051a",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "sources": [
     {
@@ -24,14 +24,18 @@
   ],
   "regressions": {
     "name": "regressions",
-    "passed": 10,
-    "total": 10,
+    "passed": 12,
+    "total": 12,
     "counts": {
-      "passed": 10
+      "passed": 12
     },
     "cases": [
       {
         "case": "fourth_argument.c",
+        "status": "passed"
+      },
+      {
+        "case": "function_pointers.c",
         "status": "passed"
       },
       {
@@ -69,17 +73,21 @@
       {
         "case": "typedef.c",
         "status": "passed"
+      },
+      {
+        "case": "variadic.c",
+        "status": "passed"
       }
     ]
   },
   "suites": [
     {
       "name": "c-testsuite",
-      "passed": 104,
+      "passed": 110,
       "total": 220,
       "counts": {
-        "passed": 104,
-        "translation rejected": 116
+        "passed": 110,
+        "translation rejected": 110
       },
       "cases": [
         {
@@ -318,7 +326,7 @@
         {
           "case": "00056.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00057.c",
@@ -410,7 +418,7 @@
         {
           "case": "00078.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "incomplete local object"
         },
         {
           "case": "00079.c",
@@ -446,18 +454,16 @@
         },
         {
           "case": "00087.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "status": "passed"
         },
         {
           "case": "00088.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "status": "passed"
         },
         {
           "case": "00089.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "expected integer constant expression"
         },
         {
           "case": "00090.c",
@@ -483,7 +489,7 @@
         {
           "case": "00095.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "incompatible return type"
         },
         {
           "case": "00096.c",
@@ -595,8 +601,7 @@
         },
         {
           "case": "00121.c",
-          "status": "translation rejected",
-          "reason": "expected '{', found ','"
+          "status": "passed"
         },
         {
           "case": "00122.c",
@@ -609,13 +614,12 @@
         },
         {
           "case": "00124.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "status": "passed"
         },
         {
           "case": "00125.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00126.c",
@@ -636,18 +640,17 @@
         },
         {
           "case": "00130.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "status": "passed"
         },
         {
           "case": "00131.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00132.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00133.c",
@@ -747,7 +750,7 @@
         {
           "case": "00154.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00155.c",
@@ -756,32 +759,32 @@
         {
           "case": "00156.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00157.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00158.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00159.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00160.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00161.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00162.c",
@@ -791,97 +794,97 @@
         {
           "case": "00163.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00164.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00165.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00166.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00167.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00168.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00169.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00170.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00171.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00172.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00173.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00174.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00175.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00176.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00177.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00178.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00179.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00180.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00181.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00182.c",
@@ -891,117 +894,117 @@
         {
           "case": "00183.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00184.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00185.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00186.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00187.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00188.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00189.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00190.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00191.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00192.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00193.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00194.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00195.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00196.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00197.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00198.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00199.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00200.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00201.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00202.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00203.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00204.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found '__INT_LEAST8_TYPE__'"
         },
         {
           "case": "00205.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00206.c",
@@ -1011,12 +1014,12 @@
         {
           "case": "00207.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00208.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00209.c",
@@ -1026,32 +1029,31 @@
         {
           "case": "00210.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "00211.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "status": "passed"
         },
         {
           "case": "00212.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00213.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected ')', found '?'"
         },
         {
           "case": "00214.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "undeclared object '__builtin_expect'"
         },
         {
           "case": "00215.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "undeclared object 'label'"
         },
         {
           "case": "00216.c",
@@ -1061,7 +1063,7 @@
         {
           "case": "00217.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected ';', found '+='"
         },
         {
           "case": "00218.c",
@@ -1071,7 +1073,7 @@
         {
           "case": "00219.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "00220.c",
@@ -1082,18 +1084,18 @@
     },
     {
       "name": "gcc-execute",
-      "passed": 214,
+      "passed": 251,
       "total": 1779,
       "counts": {
-        "passed": 214,
-        "translation rejected": 1109,
+        "passed": 251,
+        "translation rejected": 1072,
         "unsupported harness": 456
       },
       "cases": [
         {
           "case": "20000112-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected type, found 'fmt'"
         },
         {
           "case": "20000113-1.c",
@@ -1116,7 +1118,7 @@
         {
           "case": "20000223-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "20000224-1.c",
@@ -1129,7 +1131,7 @@
         {
           "case": "20000227-1.c",
           "status": "translation rejected",
-          "reason": "/tmp/tmpywiudm53/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
+          "reason": "/tmp/tmpof9birgt/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
         },
         {
           "case": "20000313-1.c",
@@ -1143,8 +1145,7 @@
         },
         {
           "case": "20000314-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "status": "passed"
         },
         {
           "case": "20000314-3.c",
@@ -1164,7 +1165,7 @@
         {
           "case": "20000412-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'register'"
         },
         {
           "case": "20000412-2.c",
@@ -1178,7 +1179,7 @@
         {
           "case": "20000412-4.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "reason": "expected ')', found '?'"
         },
         {
           "case": "20000412-5.c",
@@ -1192,7 +1193,7 @@
         {
           "case": "20000419-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20000422-1.c",
@@ -1210,8 +1211,7 @@
         },
         {
           "case": "20000519-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "status": "passed"
         },
         {
           "case": "20000519-2.c",
@@ -1237,13 +1237,12 @@
         },
         {
           "case": "20000605-2.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "status": "passed"
         },
         {
           "case": "20000605-3.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "reason": "expected an identifier, found 'break'"
         },
         {
           "case": "20000622-1.c",
@@ -1252,17 +1251,17 @@
         {
           "case": "20000703-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_memcpy'"
+          "reason": "undeclared object '__builtin_memcpy'"
         },
         {
           "case": "20000706-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20000706-2.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20000706-3.c",
@@ -1275,12 +1274,12 @@
         {
           "case": "20000706-5.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20000707-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20000715-1.c",
@@ -1294,7 +1293,7 @@
         {
           "case": "20000717-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20000717-2.c",
@@ -1312,7 +1311,7 @@
         {
           "case": "20000717-5.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20000722-1.c",
@@ -1391,12 +1390,12 @@
         {
           "case": "20000914-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected type, found 'enum'"
         },
         {
           "case": "20000917-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20001009-1.c",
@@ -1405,12 +1404,12 @@
         {
           "case": "20001009-2.c",
           "status": "translation rejected",
-          "reason": "expected ')', found ':'"
+          "reason": "undeclared object 'asm'"
         },
         {
           "case": "20001011-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "undeclared object '__FUNCTION__'"
         },
         {
           "case": "20001013-1.c",
@@ -1424,17 +1423,16 @@
         {
           "case": "20001017-2.c",
           "status": "translation rejected",
-          "reason": "incompatible arguments for 'fn_4parms'"
+          "reason": "incompatible function argument"
         },
         {
           "case": "20001024-1.c",
-          "status": "translation rejected",
-          "reason": "expected ')', found 'x'"
+          "status": "passed"
         },
         {
           "case": "20001026-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20001027-1.c",
@@ -1458,7 +1456,7 @@
         {
           "case": "20001111-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "20001112-1.c",
@@ -1482,7 +1480,7 @@
         {
           "case": "20001130-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'switch'"
         },
         {
           "case": "20001203-1.c",
@@ -1491,7 +1489,7 @@
         {
           "case": "20001203-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected ')', found '?'"
         },
         {
           "case": "20001221-1.c",
@@ -1499,8 +1497,7 @@
         },
         {
           "case": "20001228-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'volatile'"
+          "status": "passed"
         },
         {
           "case": "20001229-1.c",
@@ -1537,7 +1534,7 @@
         {
           "case": "20010123-1.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected an identifier, found '{'"
         },
         {
           "case": "20010129-1.c",
@@ -1585,7 +1582,7 @@
         {
           "case": "20010409-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected ')', found '?'"
         },
         {
           "case": "20010422-1.c",
@@ -1593,13 +1590,12 @@
         },
         {
           "case": "20010518-1.c",
-          "status": "translation rejected",
-          "reason": "stack-passed parameters are unsupported"
+          "status": "passed"
         },
         {
           "case": "20010518-2.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20010520-1.c",
@@ -1607,8 +1603,7 @@
         },
         {
           "case": "20010604-1.c",
-          "status": "translation rejected",
-          "reason": "stack-passed parameters are unsupported"
+          "status": "passed"
         },
         {
           "case": "20010605-1.c",
@@ -1636,12 +1631,12 @@
         {
           "case": "20010904-1.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20010904-2.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20010910-1.c",
@@ -1650,7 +1645,7 @@
         {
           "case": "20010915-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "undeclared object '__builtin_strcmp'"
         },
         {
           "case": "20010924-1.c",
@@ -1659,8 +1654,7 @@
         },
         {
           "case": "20010925-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "status": "passed"
         },
         {
           "case": "20011008-3.c",
@@ -1675,7 +1669,7 @@
         {
           "case": "20011024-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20011109-1.c",
@@ -1689,7 +1683,7 @@
         {
           "case": "20011113-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected ';', found ':'"
         },
         {
           "case": "20011114-1.c",
@@ -1703,7 +1697,7 @@
         {
           "case": "20011121-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_memcpy'"
+          "reason": "undeclared object '__builtin_memcpy'"
         },
         {
           "case": "20011126-1.c",
@@ -1711,8 +1705,7 @@
         },
         {
           "case": "20011126-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "status": "passed"
         },
         {
           "case": "20011128-1.c",
@@ -1749,8 +1742,7 @@
         },
         {
           "case": "20020118-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "status": "passed"
         },
         {
           "case": "20020127-1.c",
@@ -1767,7 +1759,7 @@
         {
           "case": "20020206-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20020206-2.c",
@@ -1782,12 +1774,11 @@
         {
           "case": "20020215-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20020216-1.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "20020219-1.c",
@@ -1837,8 +1828,7 @@
         },
         {
           "case": "20020402-1.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "20020402-2.c",
@@ -1847,7 +1837,7 @@
         {
           "case": "20020402-3.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'register'"
+          "reason": "expected an identifier, found 'register'"
         },
         {
           "case": "20020404-1.c",
@@ -1857,7 +1847,7 @@
         {
           "case": "20020406-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "undeclared object '__builtin_printf'"
         },
         {
           "case": "20020411-1.c",
@@ -1877,7 +1867,7 @@
         {
           "case": "20020418-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_expect'"
+          "reason": "undeclared object '__builtin_expect'"
         },
         {
           "case": "20020423-1.c",
@@ -1930,12 +1920,12 @@
         {
           "case": "20020615-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected ';', found ','"
         },
         {
           "case": "20020619-1.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #error"
+          "reason": "undeclared object '__builtin_memset'"
         },
         {
           "case": "20020716-1.c",
@@ -1976,7 +1966,7 @@
         {
           "case": "20020920-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20021010-1.c",
@@ -1991,7 +1981,7 @@
         {
           "case": "20021011-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_strcpy'"
+          "reason": "undeclared object '__builtin_strcpy'"
         },
         {
           "case": "20021015-1.c",
@@ -2016,7 +2006,7 @@
         {
           "case": "20021118-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20021118-2.c",
@@ -2034,7 +2024,7 @@
         {
           "case": "20021120-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "20021120-2.c",
@@ -2079,8 +2069,7 @@
         },
         {
           "case": "20030120-2.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "20030125-1.c",
@@ -2090,12 +2079,11 @@
         {
           "case": "20030128-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected ';', found '/='"
         },
         {
           "case": "20030203-1.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "20030209-1.c",
@@ -2109,13 +2097,12 @@
         },
         {
           "case": "20030218-1.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "20030221-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_strlen'"
+          "reason": "undeclared object '__builtin_strlen'"
         },
         {
           "case": "20030222-1.c",
@@ -2125,7 +2112,7 @@
         {
           "case": "20030224-2.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20030307-1.c",
@@ -2152,8 +2139,7 @@
         },
         {
           "case": "20030401-1.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "20030403-1.c",
@@ -2167,42 +2153,40 @@
         {
           "case": "20030408-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "reason": "undeclared object '__builtin_memcpy'"
         },
         {
           "case": "20030501-1.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "incomplete local object"
         },
         {
           "case": "20030606-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_memset'"
+          "reason": "undeclared object '__builtin_memset'"
         },
         {
           "case": "20030613-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20030626-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "status": "passed"
         },
         {
           "case": "20030626-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected ')', found '?'"
         },
         {
           "case": "20030714-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected type, found 'enum'"
         },
         {
           "case": "20030715-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "status": "passed"
         },
         {
           "case": "20030717-1.c",
@@ -2225,8 +2209,7 @@
         },
         {
           "case": "20030828-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "status": "passed"
         },
         {
           "case": "20030828-2.c",
@@ -2240,7 +2223,7 @@
         {
           "case": "20030909-1.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected an identifier, found 'goto'"
         },
         {
           "case": "20030910-1.c",
@@ -2259,7 +2242,7 @@
         {
           "case": "20030914-2.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20030916-1.c",
@@ -2308,7 +2291,7 @@
         {
           "case": "20031204-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "unsupported pointer operator '-' or incompatible types"
         },
         {
           "case": "20031211-1.c",
@@ -2328,7 +2311,7 @@
         {
           "case": "20031215-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected integer constant expression"
         },
         {
           "case": "20031216-1.c",
@@ -2342,7 +2325,7 @@
         {
           "case": "20040218-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20040223-1.c",
@@ -2367,7 +2350,7 @@
         {
           "case": "20040309-1.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ';', found '?'"
         },
         {
           "case": "20040311-1.c",
@@ -2429,12 +2412,12 @@
         {
           "case": "20040520-1.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "incomplete local object"
         },
         {
           "case": "20040625-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "incomplete file-scope array"
         },
         {
           "case": "20040629-1.c",
@@ -2449,7 +2432,7 @@
         {
           "case": "20040704-1.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "undeclared object 'label'"
         },
         {
           "case": "20040705-1.c",
@@ -2469,7 +2452,7 @@
         {
           "case": "20040707-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20040709-1.c",
@@ -2514,12 +2497,12 @@
         {
           "case": "20040917-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20041011-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20041019-1.c",
@@ -2528,13 +2511,12 @@
         },
         {
           "case": "20041112-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "status": "passed"
         },
         {
           "case": "20041113-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "20041114-1.c",
@@ -2563,12 +2545,12 @@
         {
           "case": "20041212-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20041213-2.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20041214-1.c",
@@ -2617,7 +2599,7 @@
         {
           "case": "20050121-1.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "20050124-1.c",
@@ -2641,12 +2623,12 @@
         {
           "case": "20050215-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected an identifier, found 'float'"
         },
         {
           "case": "20050218-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected integer constant expression"
         },
         {
           "case": "20050224-1.c",
@@ -2676,12 +2658,11 @@
         {
           "case": "20050502-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20050502-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "status": "passed"
         },
         {
           "case": "20050604-1.c",
@@ -2701,12 +2682,11 @@
         {
           "case": "20050713-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "20050826-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "status": "passed"
         },
         {
           "case": "20050826-2.c",
@@ -2744,7 +2724,7 @@
         {
           "case": "20051113-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20051215-1.c",
@@ -2754,7 +2734,7 @@
         {
           "case": "20060102-1.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ';', found '?'"
         },
         {
           "case": "20060110-1.c",
@@ -2766,8 +2746,7 @@
         },
         {
           "case": "20060127-1.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "20060412-1.c",
@@ -2781,8 +2760,7 @@
         },
         {
           "case": "20060905-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "status": "passed"
         },
         {
           "case": "20060910-1.c",
@@ -2796,7 +2774,7 @@
         {
           "case": "20060930-1.c",
           "status": "translation rejected",
-          "reason": "missing parameter name"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20060930-2.c",
@@ -2806,7 +2784,7 @@
         {
           "case": "20061031-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "20061101-1.c",
@@ -2824,8 +2802,7 @@
         },
         {
           "case": "20070201-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "status": "passed"
         },
         {
           "case": "20070212-1.c",
@@ -2847,7 +2824,7 @@
         {
           "case": "20070517-1.c",
           "status": "translation rejected",
-          "reason": "missing parameter name"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20070614-1.c",
@@ -2890,7 +2867,7 @@
         {
           "case": "20071030-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "20071108-1.c",
@@ -2919,12 +2896,12 @@
         {
           "case": "20071211-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20071213-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected an identifier, found 'switch'"
         },
         {
           "case": "20071216-1.c",
@@ -2934,7 +2911,7 @@
         {
           "case": "20071219-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20071220-1.c",
@@ -2954,7 +2931,7 @@
         {
           "case": "20080122-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "undeclared object 'asm'"
         },
         {
           "case": "20080222-1.c",
@@ -3002,12 +2979,12 @@
         {
           "case": "20080604-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20080719-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'switch'"
         },
         {
           "case": "20080813-1.c",
@@ -3036,7 +3013,7 @@
         {
           "case": "20090113-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "reason": "expected ')', found ','"
         },
         {
           "case": "20090113-2.c",
@@ -3055,7 +3032,7 @@
         {
           "case": "20090219-1.c",
           "status": "translation rejected",
-          "reason": "object has incomplete type"
+          "reason": "incomplete local object"
         },
         {
           "case": "20090527-1.c",
@@ -3064,8 +3041,7 @@
         },
         {
           "case": "20090623-1.c",
-          "status": "translation rejected",
-          "reason": "expected ';', found 'x'"
+          "status": "passed"
         },
         {
           "case": "20090711-1.c",
@@ -3097,7 +3073,7 @@
         {
           "case": "20100430-1.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20100708-1.c",
@@ -3126,17 +3102,17 @@
         {
           "case": "20101025-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'volatile'"
+          "reason": "expected integer constant expression"
         },
         {
           "case": "20110418-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20111208-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20111212-1.c",
@@ -3151,7 +3127,7 @@
         {
           "case": "20120105-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "incomplete file-scope array"
         },
         {
           "case": "20120111-1.c",
@@ -3161,7 +3137,7 @@
         {
           "case": "20120207-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20120427-1.c",
@@ -3181,12 +3157,12 @@
         {
           "case": "20120808-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected an identifier, found 'switch'"
         },
         {
           "case": "20120817-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20120919-1.c",
@@ -3196,7 +3172,7 @@
         {
           "case": "20121108-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20131127-1.c",
@@ -3210,7 +3186,7 @@
         {
           "case": "20140212-2.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20140326-1.c",
@@ -3229,22 +3205,22 @@
         {
           "case": "20140828-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20141022-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20141107-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20141125-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20150611-1.c",
@@ -3253,12 +3229,12 @@
         {
           "case": "20170111-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20170401-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20170401-2.c",
@@ -3268,12 +3244,12 @@
         {
           "case": "20170419-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'volatile'"
+          "reason": "expected ')', found '+='"
         },
         {
           "case": "20171008-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20180112-1.c",
@@ -3283,17 +3259,17 @@
         {
           "case": "20180131-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20180226-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20180921-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "20181120-1.c",
@@ -3303,7 +3279,7 @@
         {
           "case": "20190228-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "20190820-1.c",
@@ -3318,7 +3294,7 @@
         {
           "case": "20191023-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20210505-1.c",
@@ -3441,7 +3417,7 @@
         {
           "case": "920501-6.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "920501-7.c",
@@ -3496,7 +3472,7 @@
         {
           "case": "920625-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "920710-1.c",
@@ -3530,7 +3506,7 @@
         {
           "case": "920726-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "920728-1.c",
@@ -3550,7 +3526,7 @@
         {
           "case": "920810-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "920812-1.c",
@@ -3564,7 +3540,7 @@
         {
           "case": "920908-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "920908-2.c",
@@ -3589,12 +3565,12 @@
         {
           "case": "921006-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_strcmp'"
+          "reason": "undeclared object '__builtin_strcmp'"
         },
         {
           "case": "921007-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_strcmp'"
+          "reason": "undeclared object '__builtin_strcmp'"
         },
         {
           "case": "921013-1.c",
@@ -3648,7 +3624,7 @@
         {
           "case": "921117-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "921123-1.c",
@@ -3658,7 +3634,7 @@
         {
           "case": "921123-2.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "921124-1.c",
@@ -3900,77 +3876,77 @@
         {
           "case": "931004-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "931004-10.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "va_arg requires a supported scalar type"
         },
         {
           "case": "931004-11.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "931004-12.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "va_arg requires a supported scalar type"
         },
         {
           "case": "931004-13.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "931004-14.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "va_arg requires a supported scalar type"
         },
         {
           "case": "931004-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "va_arg requires a supported scalar type"
         },
         {
           "case": "931004-3.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "931004-4.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "va_arg requires a supported scalar type"
         },
         {
           "case": "931004-5.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "931004-6.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "va_arg requires a supported scalar type"
         },
         {
           "case": "931004-7.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "931004-8.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "va_arg requires a supported scalar type"
         },
         {
           "case": "931004-9.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "931005-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "expected type, found 's1'"
         },
         {
           "case": "931009-1.c",
@@ -4040,12 +4016,12 @@
         {
           "case": "941014-1.c",
           "status": "translation rejected",
-          "reason": "undeclared object 'f'"
+          "reason": "expected ';', found '+='"
         },
         {
           "case": "941014-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "941015-1.c",
@@ -4126,7 +4102,7 @@
         {
           "case": "950607-2.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "950612-1.c",
@@ -4141,7 +4117,7 @@
         {
           "case": "950628-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "950704-1.c",
@@ -4155,7 +4131,7 @@
         {
           "case": "950710-1.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "950714-1.c",
@@ -4191,8 +4167,7 @@
         },
         {
           "case": "951204-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "status": "passed"
         },
         {
           "case": "960116-1.c",
@@ -4236,22 +4211,22 @@
         {
           "case": "960311-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "960311-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "960311-3.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "960312-1.c",
           "status": "translation rejected",
-          "reason": "expected ')', found ':'"
+          "reason": "undeclared object 'asm'"
         },
         {
           "case": "960317-1.c",
@@ -4270,7 +4245,7 @@
         {
           "case": "960327-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "960402-1.c",
@@ -4285,7 +4260,7 @@
         {
           "case": "960416-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "960419-1.c",
@@ -4397,7 +4372,7 @@
         {
           "case": "970217-1.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression"
+          "reason": "undeclared object 'i'"
         },
         {
           "case": "970923-1.c",
@@ -4407,12 +4382,12 @@
         {
           "case": "980205.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "980223.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "980424-1.c",
@@ -4421,7 +4396,7 @@
         {
           "case": "980505-1.c",
           "status": "translation rejected",
-          "reason": "missing parameter name"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "980505-2.c",
@@ -4487,7 +4462,7 @@
         {
           "case": "980617-1.c",
           "status": "translation rejected",
-          "reason": "incompatible arguments for 'foo'"
+          "reason": "incompatible function argument"
         },
         {
           "case": "980618-1.c",
@@ -4511,7 +4486,7 @@
         {
           "case": "980716-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected an identifier, found 'break'"
         },
         {
           "case": "980929-1.c",
@@ -4564,12 +4539,12 @@
         {
           "case": "990128-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'break'"
         },
         {
           "case": "990130-1.c",
           "status": "translation rejected",
-          "reason": "expected ')', found ':'"
+          "reason": "undeclared object 'asm'"
         },
         {
           "case": "990208-1.c",
@@ -4578,8 +4553,7 @@
         },
         {
           "case": "990211-1.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "990222-1.c",
@@ -4608,7 +4582,7 @@
         {
           "case": "990513-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected ';', found '+='"
         },
         {
           "case": "990524-1.c",
@@ -4618,12 +4592,12 @@
         {
           "case": "990525-1.c",
           "status": "translation rejected",
-          "reason": "record parameters by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "990525-2.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record return ABI unsupported"
         },
         {
           "case": "990527-1.c",
@@ -4673,12 +4647,12 @@
         {
           "case": "991014-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "unsupported array bound"
         },
         {
           "case": "991016-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "reason": "expected an identifier, found 'switch'"
         },
         {
           "case": "991019-1.c",
@@ -4723,13 +4697,11 @@
         },
         {
           "case": "991216-1.c",
-          "status": "translation rejected",
-          "reason": "stack-passed parameters are unsupported"
+          "status": "passed"
         },
         {
           "case": "991216-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "status": "passed"
         },
         {
           "case": "991216-4.c",
@@ -4866,7 +4838,7 @@
         {
           "case": "bitfld-1.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ';', found ':'"
         },
         {
           "case": "bitfld-10.c",
@@ -4926,7 +4898,7 @@
         {
           "case": "bswap-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "bswap-2.c",
@@ -4951,7 +4923,7 @@
         {
           "case": "builtin-constant.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_constant_p'"
+          "reason": "undeclared object '__builtin_constant_p'"
         },
         {
           "case": "builtin-prefetch-1.c",
@@ -4966,7 +4938,7 @@
         {
           "case": "builtin-prefetch-3.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected integer constant expression"
         },
         {
           "case": "builtin-prefetch-4.c",
@@ -5271,7 +5243,7 @@
         {
           "case": "cbrt.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "cmpdi-1.c",
@@ -5313,8 +5285,7 @@
         },
         {
           "case": "compare-3.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "complex-1.c",
@@ -5349,7 +5320,7 @@
         {
           "case": "complex-7.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected type, found '_Complex'"
         },
         {
           "case": "compndlit-1.c",
@@ -5358,7 +5329,7 @@
         {
           "case": "const-addr-expr-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "conversion.c",
@@ -5449,7 +5420,7 @@
         {
           "case": "ffs-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__volatile'"
+          "reason": "undeclared object '__builtin_ffs'"
         },
         {
           "case": "ffs-2.c",
@@ -5464,7 +5435,7 @@
         {
           "case": "floatunsisf-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "fprintf-1.c",
@@ -5925,7 +5896,7 @@
         {
           "case": "loop-2e.c",
           "status": "translation rejected",
-          "reason": "undeclared object '__SIZE_TYPE__'"
+          "reason": "undeclared object '__INT_MAX__'"
         },
         {
           "case": "loop-2f.c",
@@ -6006,17 +5977,17 @@
         {
           "case": "mayalias-1.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "mayalias-2.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "expected ';', found '{'"
         },
         {
           "case": "mayalias-3.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "expected ';', found '{'"
         },
         {
           "case": "medce-1.c",
@@ -6026,7 +5997,7 @@
         {
           "case": "memchr-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "array initializer requires braces or a string"
         },
         {
           "case": "memcpy-1.c",
@@ -6036,32 +6007,31 @@
         {
           "case": "memcpy-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "memcpy-bi.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "status": "passed"
         },
         {
           "case": "memset-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "memset-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "memset-3.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "memset-4.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "minmaxcmp-1.c",
@@ -6100,7 +6070,7 @@
         {
           "case": "nest-stdar-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "nestfunc-1.c",
@@ -6135,7 +6105,7 @@
         {
           "case": "nestfunc-7.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "incomplete local object"
         },
         {
           "case": "p18298.c",
@@ -6180,7 +6150,7 @@
         {
           "case": "pr101335.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr102134.c",
@@ -6190,17 +6160,17 @@
         {
           "case": "pr103052.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_exit'"
+          "reason": "undeclared object '__builtin_exit'"
         },
         {
           "case": "pr103209.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "pr103255.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'volatile'"
+          "reason": "expected ')', found '+='"
         },
         {
           "case": "pr103376.c",
@@ -6210,7 +6180,7 @@
         {
           "case": "pr103405.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected type, found 'inline'"
         },
         {
           "case": "pr103417.c",
@@ -6280,7 +6250,7 @@
         {
           "case": "pr107881-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'volatile'"
+          "reason": "expected an identifier, found 'int'"
         },
         {
           "case": "pr108064.c",
@@ -6305,12 +6275,12 @@
         {
           "case": "pr108789.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "undeclared object '__builtin_add_overflow'"
         },
         {
           "case": "pr109040.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr109778.c",
@@ -6350,42 +6320,42 @@
         {
           "case": "pr110252-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr110252-2.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr110252-3.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr110252-4.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr110666-1.c",
           "status": "translation rejected",
-          "reason": "missing parameter name"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr110817-1.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr110817-2.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr110817-3.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr110914.c",
@@ -6395,7 +6365,7 @@
         {
           "case": "pr110954-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr111151.c",
@@ -6405,7 +6375,7 @@
         {
           "case": "pr111331-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'volatile'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr111331-2.c",
@@ -6465,7 +6435,7 @@
         {
           "case": "pr114207.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "pr114396.c",
@@ -6475,12 +6445,12 @@
         {
           "case": "pr114552.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "incomplete file-scope array"
         },
         {
           "case": "pr114965.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'switch'"
         },
         {
           "case": "pr115033.c",
@@ -6509,8 +6479,7 @@
         },
         {
           "case": "pr16790-1.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "pr17078-1.c",
@@ -6539,7 +6508,7 @@
         {
           "case": "pr19449.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_constant_p'"
+          "reason": "undeclared object '__builtin_choose_expr'"
         },
         {
           "case": "pr19515.c",
@@ -6572,12 +6541,12 @@
         {
           "case": "pr20466-1.c",
           "status": "translation rejected",
-          "reason": "missing parameter name"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr20527-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr20601-1.c",
@@ -6615,7 +6584,7 @@
         {
           "case": "pr22061-3.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected integer constant expression"
         },
         {
           "case": "pr22061-4.c",
@@ -6654,8 +6623,7 @@
         },
         {
           "case": "pr22429.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__CHAR_BIT__'"
+          "status": "passed"
         },
         {
           "case": "pr22493-1.c",
@@ -6720,7 +6688,7 @@
         {
           "case": "pr25125.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr25737.c",
@@ -6734,7 +6702,7 @@
         {
           "case": "pr27260.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected ')', found '?'"
         },
         {
           "case": "pr27285.c",
@@ -6744,17 +6712,17 @@
         {
           "case": "pr27364.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr27671-1.c",
           "status": "translation rejected",
-          "reason": "expected '{', found '__attribute__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr28289.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ')', found '__attribute__'"
         },
         {
           "case": "pr28403.c",
@@ -6768,8 +6736,7 @@
         },
         {
           "case": "pr28778.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "status": "passed"
         },
         {
           "case": "pr28865.c",
@@ -6789,7 +6756,7 @@
         {
           "case": "pr29006.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "incomplete file-scope array"
         },
         {
           "case": "pr29156.c",
@@ -6819,12 +6786,12 @@
         {
           "case": "pr29798.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "pr30185.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "pr30314.c",
@@ -6834,12 +6801,12 @@
         {
           "case": "pr30778.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected ';', found ':'"
         },
         {
           "case": "pr31072.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr31136.c",
@@ -6849,7 +6816,7 @@
         {
           "case": "pr31169.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ';', found ':'"
         },
         {
           "case": "pr31448-2.c",
@@ -6873,7 +6840,7 @@
         {
           "case": "pr32500.c",
           "status": "translation rejected",
-          "reason": "missing parameter name"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr33142.c",
@@ -6892,8 +6859,7 @@
         },
         {
           "case": "pr33669.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "status": "passed"
         },
         {
           "case": "pr33779-1.c",
@@ -6906,7 +6872,7 @@
         {
           "case": "pr33870-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected type, found 'inline'"
         },
         {
           "case": "pr33870.c",
@@ -6916,7 +6882,7 @@
         {
           "case": "pr33992.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr34070-1.c",
@@ -6937,7 +6903,7 @@
         {
           "case": "pr34130.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abs'"
+          "reason": "undeclared object '__builtin_abs'"
         },
         {
           "case": "pr34154.c",
@@ -6947,12 +6913,12 @@
         {
           "case": "pr34176.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr34415.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr34456.c",
@@ -6976,8 +6942,7 @@
         },
         {
           "case": "pr34982.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "pr35163.c",
@@ -7000,12 +6965,12 @@
         {
           "case": "pr35472.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr35800.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "reason": "expected an identifier, found 'switch'"
         },
         {
           "case": "pr36034-1.c",
@@ -7088,17 +7053,17 @@
         {
           "case": "pr38048-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "expected ';', found '+='"
         },
         {
           "case": "pr38048-2.c",
           "status": "translation rejected",
-          "reason": "expected ')', found '['"
+          "reason": "expected an identifier, found '0'"
         },
         {
           "case": "pr38051.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr38151.c",
@@ -7128,7 +7093,7 @@
         {
           "case": "pr38819.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr38969.c",
@@ -7143,7 +7108,7 @@
         {
           "case": "pr39120.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr39228.c",
@@ -7208,7 +7173,7 @@
         {
           "case": "pr40668.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_memcpy'"
+          "reason": "undeclared object '__builtin_memcpy'"
         },
         {
           "case": "pr40747.c",
@@ -7218,7 +7183,7 @@
         {
           "case": "pr41239.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr41317.c",
@@ -7252,7 +7217,7 @@
         {
           "case": "pr41919.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "pr41935.c",
@@ -7306,7 +7271,7 @@
         {
           "case": "pr42614.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr42691.c",
@@ -7371,12 +7336,12 @@
         {
           "case": "pr43835.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr43987.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr44164.c",
@@ -7400,7 +7365,7 @@
         {
           "case": "pr44575.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "pr44683.c",
@@ -7424,7 +7389,7 @@
         {
           "case": "pr44942.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "pr45034.c",
@@ -7434,7 +7399,7 @@
         {
           "case": "pr45070.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr45262.c",
@@ -7463,7 +7428,7 @@
         {
           "case": "pr46909-1.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr46909-2.c",
@@ -7478,7 +7443,7 @@
         {
           "case": "pr47155.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr47237.c",
@@ -7503,7 +7468,7 @@
         {
           "case": "pr47925.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr48197.c",
@@ -7575,7 +7540,7 @@
         {
           "case": "pr49279.c",
           "status": "translation rejected",
-          "reason": "expected ';', found 'p'"
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr49281.c",
@@ -7585,7 +7550,7 @@
         {
           "case": "pr49390.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr49419.c",
@@ -7609,12 +7574,12 @@
         {
           "case": "pr49886.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr50865.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'volatile'"
+          "reason": "undeclared object '__LONG_LONG_MAX__'"
         },
         {
           "case": "pr51023.c",
@@ -7668,7 +7633,7 @@
         {
           "case": "pr52286.c",
           "status": "translation rejected",
-          "reason": "expected ')', found ':'"
+          "reason": "undeclared object 'asm'"
         },
         {
           "case": "pr52760.c",
@@ -7693,12 +7658,12 @@
         {
           "case": "pr53160.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected ';', found '?'"
         },
         {
           "case": "pr53465.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected an identifier, found 'break'"
         },
         {
           "case": "pr53645-2.c",
@@ -7723,7 +7688,7 @@
         {
           "case": "pr54937.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr54985.c",
@@ -7747,13 +7712,12 @@
         },
         {
           "case": "pr56051.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__CHAR_BIT__'"
+          "status": "passed"
         },
         {
           "case": "pr56205.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr56250.c",
@@ -7771,11 +7735,13 @@
         },
         {
           "case": "pr56866.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_memset'"
         },
         {
           "case": "pr56899.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr56962.c",
@@ -7799,8 +7765,7 @@
         },
         {
           "case": "pr57131.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'volatile'"
+          "status": "passed"
         },
         {
           "case": "pr57144.c",
@@ -7819,7 +7784,7 @@
         {
           "case": "pr57344-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "incomplete file-scope array"
         },
         {
           "case": "pr57344-2.c",
@@ -7829,12 +7794,12 @@
         {
           "case": "pr57344-3.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "incomplete file-scope array"
         },
         {
           "case": "pr57344-4.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "incomplete file-scope array"
         },
         {
           "case": "pr57568.c",
@@ -7884,7 +7849,7 @@
         {
           "case": "pr58277-2.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'volatile'"
+          "reason": "expected integer constant expression"
         },
         {
           "case": "pr58364.c",
@@ -7894,7 +7859,7 @@
         {
           "case": "pr58365.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "pr58385.c",
@@ -7913,7 +7878,7 @@
         {
           "case": "pr58431.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected ';', found '^='"
         },
         {
           "case": "pr58564.c",
@@ -7943,7 +7908,7 @@
         {
           "case": "pr58662.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected ')', found ','"
         },
         {
           "case": "pr58726.c",
@@ -7953,7 +7918,7 @@
         {
           "case": "pr58831.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected ')', found '?'"
         },
         {
           "case": "pr58943.c",
@@ -7973,7 +7938,7 @@
         {
           "case": "pr59014.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr59101.c",
@@ -8008,7 +7973,7 @@
         {
           "case": "pr59413.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr59643.c",
@@ -8033,7 +7998,7 @@
         {
           "case": "pr60062.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "undeclared object '__builtin_strcmp'"
         },
         {
           "case": "pr60072.c",
@@ -8068,7 +8033,7 @@
         {
           "case": "pr61306-3.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr61375.c",
@@ -8093,7 +8058,7 @@
         {
           "case": "pr61725.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_ffs'"
+          "reason": "undeclared object '__builtin_ffs'"
         },
         {
           "case": "pr62151.c",
@@ -8103,11 +8068,12 @@
         {
           "case": "pr63209.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'const'"
+          "reason": "expected ';', found '?'"
         },
         {
           "case": "pr63302.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr63641.c",
@@ -8167,7 +8133,7 @@
         {
           "case": "pr64979.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr65053-1.c",
@@ -8212,7 +8178,7 @@
         {
           "case": "pr65216.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected ';', found '&='"
         },
         {
           "case": "pr65369.c",
@@ -8267,7 +8233,7 @@
         {
           "case": "pr66757.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr66940.c",
@@ -8277,7 +8243,7 @@
         {
           "case": "pr67037.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "expected type, found 'inline'"
         },
         {
           "case": "pr67226.c",
@@ -8307,7 +8273,7 @@
         {
           "case": "pr68185.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr68249.c",
@@ -8322,7 +8288,7 @@
         {
           "case": "pr68321.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr68328.c",
@@ -8332,7 +8298,7 @@
         {
           "case": "pr68376-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr68376-2.c",
@@ -8362,7 +8328,7 @@
         {
           "case": "pr68624.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr68648.c",
@@ -8440,7 +8406,8 @@
         },
         {
           "case": "pr70222-2.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr70429.c",
@@ -8489,7 +8456,7 @@
         {
           "case": "pr71550.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_printf'"
+          "reason": "undeclared object '__builtin_printf'"
         },
         {
           "case": "pr71554.c",
@@ -8509,7 +8476,7 @@
         {
           "case": "pr71631.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr71700.c",
@@ -8534,7 +8501,7 @@
         {
           "case": "pr77767.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression"
+          "reason": "undeclared object 'a'"
         },
         {
           "case": "pr78170.c",
@@ -8569,7 +8536,7 @@
         {
           "case": "pr78586.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_sprintf'"
+          "reason": "undeclared object '__builtin_sprintf'"
         },
         {
           "case": "pr78617.c",
@@ -8614,7 +8581,7 @@
         {
           "case": "pr79121.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__extension__'"
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr79286.c",
@@ -8654,7 +8621,7 @@
         {
           "case": "pr80153.c",
           "status": "translation rejected",
-          "reason": "missing parameter name"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr80421.c",
@@ -8683,13 +8650,12 @@
         },
         {
           "case": "pr81503.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__INT32_TYPE__'"
+          "status": "passed"
         },
         {
           "case": "pr81555.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr81556.c",
@@ -8719,12 +8685,12 @@
         {
           "case": "pr82387.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "pr82388.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "pr82524.c",
@@ -8738,12 +8704,13 @@
         },
         {
           "case": "pr83269.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr83298.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr83362.c",
@@ -8773,7 +8740,7 @@
         {
           "case": "pr84478.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected integer constant expression"
         },
         {
           "case": "pr84521.c",
@@ -8813,7 +8780,7 @@
         {
           "case": "pr85529-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected ';', found '?'"
         },
         {
           "case": "pr85529-2.c",
@@ -8837,7 +8804,8 @@
         },
         {
           "case": "pr85756.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr86231.c",
@@ -8857,17 +8825,17 @@
         {
           "case": "pr86659-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "expected type, found '\"big-endian\"'"
         },
         {
           "case": "pr86659-2.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "expected type, found '\"little-endian\"'"
         },
         {
           "case": "pr86714.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "array initializer requires braces or a string"
         },
         {
           "case": "pr86844.c",
@@ -8877,7 +8845,7 @@
         {
           "case": "pr87053.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found ';'"
         },
         {
           "case": "pr87290.c",
@@ -8887,7 +8855,7 @@
         {
           "case": "pr87623.c",
           "status": "translation rejected",
-          "reason": "record returns by value unsupported"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr88693.c",
@@ -8901,12 +8869,13 @@
         },
         {
           "case": "pr88739.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "expected ';', found ':'"
         },
         {
           "case": "pr88904.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr89195.c",
@@ -8915,11 +8884,13 @@
         },
         {
           "case": "pr89369.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "expected ';', found '|='"
         },
         {
           "case": "pr89434.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "expected type, found 'inline'"
         },
         {
           "case": "pr89634.c",
@@ -8939,7 +8910,7 @@
         {
           "case": "pr90311.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_add_overflow'"
+          "reason": "undeclared object '__builtin_add_overflow'"
         },
         {
           "case": "pr90348.c",
@@ -8978,7 +8949,8 @@
         },
         {
           "case": "pr91635.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr92140.c",
@@ -8993,7 +8965,7 @@
         {
           "case": "pr92904.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found '16'"
         },
         {
           "case": "pr93213.c",
@@ -9003,7 +8975,7 @@
         {
           "case": "pr93249.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_strncpy'"
+          "reason": "undeclared object '__builtin_strncpy'"
         },
         {
           "case": "pr93402.c",
@@ -9033,12 +9005,12 @@
         {
           "case": "pr93744-2.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr93744-3.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr93908.c",
@@ -9053,12 +9025,12 @@
         {
           "case": "pr94130.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_memset'"
+          "reason": "undeclared object '__builtin_memset'"
         },
         {
           "case": "pr94134.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr94412.c",
@@ -9068,22 +9040,22 @@
         {
           "case": "pr94524-1.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr94524-2.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr94567.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "expected ';', found '?'"
         },
         {
           "case": "pr94591.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "pr94724.c",
@@ -9163,12 +9135,12 @@
         {
           "case": "pr97836.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr97888-1.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_unreachable'"
+          "reason": "undeclared object '__builtin_unreachable'"
         },
         {
           "case": "pr97888-2.c",
@@ -9203,15 +9175,17 @@
         {
           "case": "pr98736.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_abort'"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "pr98853-1.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr98853-2.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "expected type, found '__attribute__'"
         },
         {
           "case": "pr99079.c",
@@ -9255,7 +9229,7 @@
         {
           "case": "pure-1.c",
           "status": "translation rejected",
-          "reason": "missing parameter name"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pushpop_macro.c",
@@ -9280,7 +9254,7 @@
         {
           "case": "scal-to-vec1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'volatile'"
+          "reason": "undeclared object '__attribute__'"
         },
         {
           "case": "scal-to-vec2.c",
@@ -9290,7 +9264,7 @@
         {
           "case": "scal-to-vec3.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'float'"
+          "reason": "undeclared object '__attribute__'"
         },
         {
           "case": "scope-1.c",
@@ -9319,12 +9293,12 @@
         {
           "case": "simd-1.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "simd-2.c",
           "status": "translation rejected",
-          "reason": "expected ';', found '('"
+          "reason": "expected type, found '('"
         },
         {
           "case": "simd-4.c",
@@ -9339,32 +9313,32 @@
         {
           "case": "simd-6.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "ssad-run.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "stdarg-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "stdarg-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "stdarg-3.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "stdarg-4.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'inline'"
         },
         {
           "case": "stkalign.c",
@@ -9374,17 +9348,17 @@
         {
           "case": "strcmp-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "strcpy-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "strcpy-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "array initializer requires braces or a string"
         },
         {
           "case": "strct-pack-1.c",
@@ -9409,62 +9383,61 @@
         {
           "case": "strct-stdarg-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "va_arg requires a supported scalar type"
         },
         {
           "case": "strct-varg-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "va_arg requires a supported scalar type"
         },
         {
           "case": "string-opt-17.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected an identifier, found 'static'"
         },
         {
           "case": "string-opt-18.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "string-opt-5.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected integer constant expression"
         },
         {
           "case": "strlen-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "strlen-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "array initializer requires braces or a string"
         },
         {
           "case": "strlen-3.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "array initializer requires braces or a string"
         },
         {
           "case": "strlen-4.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "array initializer requires braces or a string"
         },
         {
           "case": "strlen-5.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "expected ')', found '?'"
         },
         {
           "case": "strlen-6.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__SIZE_TYPE__'"
+          "reason": "array initializer requires braces or a string"
         },
         {
           "case": "strlen-7.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '('"
+          "reason": "undeclared object '__builtin_offsetof'"
         },
         {
           "case": "strncmp-1.c",
@@ -9504,7 +9477,7 @@
         {
           "case": "struct-ret-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "struct-ret-2.c",
@@ -9529,7 +9502,7 @@
         {
           "case": "usad-run.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "user-printf.c",
@@ -9543,68 +9516,62 @@
         },
         {
           "case": "va-arg-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "status": "passed"
         },
         {
           "case": "va-arg-10.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected an identifier, found 'static'"
         },
         {
           "case": "va-arg-11.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "status": "passed"
         },
         {
           "case": "va-arg-12.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "va-arg-13.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "status": "passed"
         },
         {
           "case": "va-arg-14.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "status": "passed"
         },
         {
           "case": "va-arg-15.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "va-arg-16.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "va-arg-17.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "va-arg-18.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "va-arg-19.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "status": "passed"
         },
         {
           "case": "va-arg-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected an identifier, found 'static'"
         },
         {
           "case": "va-arg-20.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "status": "passed"
         },
         {
           "case": "va-arg-21.c",
@@ -9614,37 +9581,37 @@
         {
           "case": "va-arg-22.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected an identifier, found 'static'"
         },
         {
           "case": "va-arg-23.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "va-arg-24.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "va-arg-26.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "va-arg-4.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "record parameter or result by value unsupported"
         },
         {
           "case": "va-arg-5.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'double'"
         },
         {
           "case": "va-arg-6.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected an identifier, found 'double'"
         },
         {
           "case": "va-arg-7.c",
@@ -9659,17 +9626,17 @@
         {
           "case": "va-arg-9.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected an identifier, found 'static'"
         },
         {
           "case": "va-arg-pack-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected integer constant expression"
         },
         {
           "case": "va-arg-trap-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__builtin_va_list'"
+          "reason": "expected type, found 'float'"
         },
         {
           "case": "vfprintf-1.c",
@@ -9698,23 +9665,21 @@
         },
         {
           "case": "vrp-1.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "vrp-2.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ';', found '?'"
         },
         {
           "case": "vrp-3.c",
           "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "reason": "expected ';', found '?'"
         },
         {
           "case": "vrp-4.c",
-          "status": "translation rejected",
-          "reason": "non-prototype function declaration is unsupported"
+          "status": "passed"
         },
         {
           "case": "vrp-5.c",
@@ -9744,12 +9709,12 @@
         {
           "case": "widechar-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'const'"
+          "reason": "array initializer requires braces or a string"
         },
         {
           "case": "widechar-3.c",
           "status": "translation rejected",
-          "reason": "undeclared function '__builtin_strlen'"
+          "reason": "undeclared object '__builtin_strlen'"
         },
         {
           "case": "zero-struct-1.c",

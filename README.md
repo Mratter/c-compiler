@@ -2,11 +2,11 @@
 
 This compiler translates a subset of C to x86-64 Linux assembly. It handles functions,
 pointers, arrays and scoped typedefs. Standard library headers still reach unsupported
-integer and aggregate types. The optimizer and WebAssembly back end are pending.
+floating types and GNU declarations. The optimizer and WebAssembly back end are pending.
 
 Run `./scripts/check.ps1` from PowerShell with Docker Desktop's Linux engine running.
 The first run downloads the pinned test inputs, Rust target and test image. Later runs
-verify the cached inputs and replace `results/x86-64.json` after both suites finish.
+verify the cached inputs and write the execution-suite and zlib results under `results/`.
 
 The result file contains every case, its outcome, and a diagnostic for each failure or
 unsupported test. c-testsuite requires exit zero and matching stdout plus stderr.

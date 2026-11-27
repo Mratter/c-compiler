@@ -8,7 +8,9 @@ Linux compiler executable from Windows. These tools build the compiler itself.
 The x86-64 back end emits GNU assembly for Linux. The test runner invokes the system
 assembler and linker through `gcc -x assembler`. The linker supplies the normal C
 startup objects and glibc. The suite runner queries GCC for its installed header path
-and passes the include directories to the project preprocessor.
+and passes the include directories to the project preprocessor. The zlib runner also builds
+the same inputs with GCC as a reference and compares gzip streams with Python’s gzip module.
+The calling convention follows the [AMD64 psABI](https://gitlab.com/x86-psABIs/x86-64-ABI/-/blob/master/x86-64-ABI/low-level-sys-info.tex).
 
 ## Test inputs and tools
 

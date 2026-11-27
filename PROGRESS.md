@@ -5,9 +5,9 @@ from PowerShell with the Docker Desktop Linux engine running.
 
 | x86-64 Linux, optimizations off | Passed | Total | Other outcomes |
 | --- | ---: | ---: | --- |
-| c-testsuite single-exec | 104 | 220 | 116 rejected during translation |
-| GCC torture execute | 214 | 1779 | 1109 rejected during translation, 456 require unsupported harness features |
-| Project execution regressions | 10 | 10 | All passed |
+| c-testsuite single-exec | 110 | 220 | 110 rejected during translation |
+| GCC torture execute | 251 | 1779 | 1072 rejected during translation, 456 require unsupported harness features |
+| Project execution regressions | 12 | 12 | All passed |
 
 The check builds the compiler, runs its Rust tests and executes the generated programs.
 `results/x86-64.json` identifies the compiler binary by SHA-256, records the input and
@@ -26,14 +26,16 @@ The system assembler and linker turn its output into Linux executables.
 
 ## Resume here
 
-1. Extend declarators to function pointers and variadic prototypes. Add indirect calls
-   and support scalar arguments passed on the stack.
-2. Compile against the pinned system headers. stdio.h reaches the compiler-provided
-   va_list type. Qualified types and ABI declarations still need work.
-3. Inspect each change in both outside suites before moving to the next language feature.
-   Struct and union members, recursive tags, layout padding, nested brace initializers,
-   aggregate copies and inferred array bounds now have an execution regression. Passing
-   or returning a record by value and designated initializers remain open.
+1. Implement include_next in the preprocessor. Each of the zlib translation units
+   reaches this directive in the pinned limits.h.
+2. Add floating types and code generation. The stdio.h declarations reach glibc's
+   floating type aliases. The compiler already supports qualified integer types, function
+   pointers, scalar stack arguments and integer/pointer variadic access.
+3. Inspect the remaining suite failures and drive the full zlib build. The check
+   now builds the upstream library and three test drivers from its unmodified archive.
+   The GCC reference builds all 18 objects and passes example, infcover and the
+   minigzip interoperability workload. This compiler builds 0/18 and runs 0/3.
+   The per-file diagnostics and reference results are in `results/zlib.json`.
 
 ## Decisions and failures
 

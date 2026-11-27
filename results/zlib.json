@@ -1,0 +1,220 @@
+{
+  "source": {
+    "file": "zlib-1.3.1.tar.gz",
+    "url": "https://zlib.net/fossils/zlib-1.3.1.tar.gz",
+    "sha256": "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
+  },
+  "compiler_sha256": "83629e4988750bb2daf19a293c3a2f33ca82e71ffd3c29eec16044863e54051a",
+  "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
+  "builds": [
+    {
+      "driver": "gcc",
+      "defines": [
+        "-DHAVE_UNISTD_H",
+        "-DHAVE_STDARG_H"
+      ],
+      "objects": [
+        {
+          "source": "adler32.c",
+          "status": "passed"
+        },
+        {
+          "source": "crc32.c",
+          "status": "passed"
+        },
+        {
+          "source": "deflate.c",
+          "status": "passed"
+        },
+        {
+          "source": "infback.c",
+          "status": "passed"
+        },
+        {
+          "source": "inffast.c",
+          "status": "passed"
+        },
+        {
+          "source": "inflate.c",
+          "status": "passed"
+        },
+        {
+          "source": "inftrees.c",
+          "status": "passed"
+        },
+        {
+          "source": "trees.c",
+          "status": "passed"
+        },
+        {
+          "source": "zutil.c",
+          "status": "passed"
+        },
+        {
+          "source": "compress.c",
+          "status": "passed"
+        },
+        {
+          "source": "uncompr.c",
+          "status": "passed"
+        },
+        {
+          "source": "gzclose.c",
+          "status": "passed"
+        },
+        {
+          "source": "gzlib.c",
+          "status": "passed"
+        },
+        {
+          "source": "gzread.c",
+          "status": "passed"
+        },
+        {
+          "source": "gzwrite.c",
+          "status": "passed"
+        },
+        {
+          "source": "test/example.c",
+          "status": "passed"
+        },
+        {
+          "source": "test/minigzip.c",
+          "status": "passed"
+        },
+        {
+          "source": "test/infcover.c",
+          "status": "passed"
+        }
+      ],
+      "tests": [
+        {
+          "name": "example",
+          "status": "passed"
+        },
+        {
+          "name": "minigzip",
+          "status": "passed",
+          "input_sha256": "2bd953aa28c42b900eece6f9f3b5e2a730ef322712ea5b6db2339d63d4d6e1d8"
+        },
+        {
+          "name": "infcover",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "driver": "/compiler",
+      "defines": [
+        "-DHAVE_UNISTD_H",
+        "-DHAVE_STDARG_H"
+      ],
+      "objects": [
+        {
+          "source": "adler32.c",
+          "status": "translation failed",
+          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "crc32.c",
+          "status": "translation failed",
+          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "deflate.c",
+          "status": "translation failed",
+          "reason": "deflate.h: zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "infback.c",
+          "status": "translation failed",
+          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "inffast.c",
+          "status": "translation failed",
+          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "inflate.c",
+          "status": "translation failed",
+          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "inftrees.c",
+          "status": "translation failed",
+          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "trees.c",
+          "status": "translation failed",
+          "reason": "deflate.h: zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "zutil.c",
+          "status": "translation failed",
+          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "compress.c",
+          "status": "translation failed",
+          "reason": "zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "uncompr.c",
+          "status": "translation failed",
+          "reason": "zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "gzclose.c",
+          "status": "translation failed",
+          "reason": "gzguts.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "gzlib.c",
+          "status": "translation failed",
+          "reason": "gzguts.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "gzread.c",
+          "status": "translation failed",
+          "reason": "gzguts.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "gzwrite.c",
+          "status": "translation failed",
+          "reason": "gzguts.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "test/example.c",
+          "status": "translation failed",
+          "reason": "zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "test/minigzip.c",
+          "status": "translation failed",
+          "reason": "zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        },
+        {
+          "source": "test/infcover.c",
+          "status": "translation failed",
+          "reason": "zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+        }
+      ],
+      "tests": [
+        {
+          "name": "example",
+          "status": "blocked on object build"
+        },
+        {
+          "name": "minigzip",
+          "status": "blocked on object build"
+        },
+        {
+          "name": "infcover",
+          "status": "blocked on object build"
+        }
+      ]
+    }
+  ]
+}
