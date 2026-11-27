@@ -1,6 +1,8 @@
 """Run the pinned execution suites in the Linux test image."""
+import benchmarks
 import differential
 import programs
+import torture
 import hashlib
 import json
 import re
@@ -27,28 +29,29 @@ def verdict(returncode, output, expected):
     return "passed", ""
 
 
-def execute(path, suite, include_flags):
+def execute(path, suite, include_flags, level):
+    sources, flags = [path], []
     if suite == "gcc-execute":
-        if path.parent.name != "execute":
-            return "unsupported harness", f"{path.parent.name} sub-suite"
-        if path.suffix != ".c" or path.with_suffix(".x").exists():
-            return "unsupported harness", "assembly input or target-specific harness"
-        directive = re.search(rb"\{\s*(dg-[\w-]+)", path.read_bytes())
-        if directive:
-            return "unsupported harness", directive[1].decode()
+        sources,flags,reason=torture.setup(path)
+        if reason:
+            return "unsupported harness",reason
     expected = Path(str(path) + ".expected").read_bytes() if suite == "c-testsuite" else None
     with tempfile.TemporaryDirectory() as work:
-        result = command(["/compiler", *include_flags, path], work)
-        if result.returncode:
-            reason = result.stderr.decode(errors="replace").strip()
-            status = "translation rejected" if result.returncode == 1 else "compiler failed"
-            return status, reason[:300] or f"exit {result.returncode}"
-        asm = Path(work, "program.s")
-        asm.write_bytes(result.stdout)
-        assembled = command(["gcc", "-c", "-x", "assembler", "program.s", "-o", "program.o"], work)
-        if assembled.returncode:
-            return "assembly failed", assembled.stderr.decode(errors="replace").strip()[:300]
-        linked = command(["gcc", "program.o", "-lm", "-o", "program"], work)
+        objects=[]
+        for i,source in enumerate(sources):
+            result = command(["/compiler", level, *flags, *include_flags, source], work)
+            if result.returncode:
+                reason = result.stderr.decode(errors="replace").strip().replace(str(path.parent), "<source>")
+                status = "translation rejected" if result.returncode == 1 else "compiler failed"
+                return status, reason[:300] or f"exit {result.returncode}"
+            asm = Path(work, f"unit{i}.s")
+            asm.write_bytes(result.stdout)
+            obj=f"unit{i}.o"
+            assembled = command(["gcc", "-c", "-x", "assembler", asm.name, "-o", obj], work)
+            if assembled.returncode:
+                return "assembly failed", assembled.stderr.decode(errors="replace").strip()[:300]
+            objects.append(obj)
+        linked = command(["gcc", *objects, "-lm", "-o", "program"], work)
         if linked.returncode:
             return "link failed", linked.stderr.decode(errors="replace").strip()[:300]
         ran = subprocess.run(["./program"], cwd=work, timeout=5, stdin=subprocess.DEVNULL,
@@ -56,10 +59,10 @@ def execute(path, suite, include_flags):
         return verdict(ran.returncode, ran.stdout, expected)
 
 
-def run_suite(name, root, paths, include_flags):
+def run_suite(name, root, paths, include_flags, level="-O0"):
     def check(path):
         try:
-            status, reason = execute(path, name, include_flags)
+            status, reason = execute(path, name, include_flags, level)
         except subprocess.TimeoutExpired as error:
             status, reason = "timeout", Path(error.cmd[0]).name
         row = dict(case=path.relative_to(root).as_posix(), status=status)
@@ -109,6 +112,11 @@ def main():
             raise RuntimeError(regression)
         suites = [run_suite("c-testsuite", croot, croot.glob("*.c"), include_flags),
                   run_suite("gcc-execute", groot, gcc_cases, include_flags)]
+        optimized = [run_suite("c-testsuite", croot, croot.glob("*.c"), include_flags, "-O2"),
+                     run_suite("gcc-execute", groot, gcc_cases, include_flags, "-O2")]
+        optimized_regression = run_suite("regressions",local,local.glob("*.c"),include_flags,"-O2")
+        if optimized_regression["passed"] != optimized_regression["total"]:
+            raise RuntimeError(optimized_regression)
     report = dict(backend="x86-64-linux", optimization="off", include_dirs=include_dirs,
                   compiler_sha256=hashlib.sha256(Path("/compiler").read_bytes()).hexdigest(),
                   image=(REPO / "scripts/image.txt").read_text().strip(),
@@ -118,6 +126,9 @@ def main():
     if any(r["status"] != "passed" for r in report["record_abi"]):
         raise RuntimeError(report["record_abi"])
     write_json(out, report)
+    optimized_report = dict(report,optimization="-O2",suites=optimized,regressions=optimized_regression)
+    del optimized_report["record_abi"]
+    write_json(Path("/results/x86-64-O2.json"),optimized_report)
     zlib_pin = next(p for p in pins if p["file"].startswith("zlib-"))
     zlib = dict(source=zlib_pin, compiler_sha256=report["compiler_sha256"], image=report["image"],
                 builds=[programs.zlib(ARCHIVES / zlib_pin["file"], include_flags, driver)
@@ -162,7 +173,13 @@ def main():
     fuzz.update(compiler_sha256=report["compiler_sha256"], image=report["image"])
     write_json(Path("/results/differential.json"), fuzz)
     print("Csmith:", fuzz["counts"], "out of", fuzz["total"])
+    timings = benchmarks.run(REPO,ARCHIVES,pins,include_flags)
+    write_json(Path("/results/benchmarks.json"),dict(compiler_sha256=report["compiler_sha256"],
+               image=report["image"],versions=fuzz["versions"],programs=timings))
+    print("Benchmark workloads:",{k:[r["status"] for r in v["runs"]] for k,v in timings.items()})
     print("suite            backend       passed / total")
+    for suite in optimized:
+        print(f"{suite['name']:16} x86-64 -O2    {suite['passed']:5} / {suite['total']}")
     for suite in [*suites, regression]:
         print(f"{suite['name']:16} x86-64-linux  {suite['passed']:5} / {suite['total']}")
 

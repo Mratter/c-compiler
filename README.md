@@ -2,17 +2,20 @@
 
 The compiler emits x86-64 Linux assembly. It builds zlib and the Lua interpreter,
 including Lua's internal test module. The check runs Lua's official suite, exercises
-zlib in both directions against another gzip implementation, and compares SQLite
+zlib in both directions against another gzip implementation, builds Git with its upstream Makefile, and compares SQLite
 queries against the same amalgamation built with GCC. The checked-in JSON records
 each workload and the outcome of every external compiler test.
 
 The front end handles integer and floating-point arithmetic, aggregates, bit-fields,
-function pointers and variadic calls. Designated initializers, several GNU extensions,
-the SSA optimizer and the WebAssembly back end still need work.
+function pointers, variadic calls, designated initializers and packed records. At -O2,
+the back end lowers side-effect-free integer expressions to SSA values, folds constants,
+reuses computations and allocates registers. Control flow and calls still use the direct
+emitter. The WebAssembly back end is pending.
 
 Run `./scripts/check.ps1` from PowerShell with Docker Desktop's Linux engine running.
-The first run downloads the pinned test inputs, Rust target and test image. Later runs
-verify the cached inputs and write the execution-suite and zlib results under `results/`.
+The check uses the pinned GCC image already present in Docker. It verifies the cached
+source archives and test tools, fetches missing inputs, and writes each report under
+`results/`. Csmith supplies seeded programs for comparison against GCC and Clang.
 
 The result file contains every case, its outcome, and a diagnostic for each failure or
 unsupported test. c-testsuite requires exit zero and matching stdout plus stderr.

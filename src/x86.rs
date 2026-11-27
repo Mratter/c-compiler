@@ -1,5 +1,6 @@
 mod abi;
 mod floating;
+mod region;
 use crate::ast::{Expr, Type};
 use crate::float::Float;
 use crate::integer::{Integer, Rank};
@@ -8,12 +9,14 @@ use std::fmt::Write;
 
 const ARGUMENTS: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
-pub fn emit(unit: &Unit) -> Result<String, String> {
+pub fn emit(unit: &Unit, optimize: bool) -> Result<String, String> {
     let mut out = Emitter {
         asm: ".intel_syntax noprefix\n.text\n".into(),
         labels: 0,
         pushed: 0,
         unsupported: None,
+        optimize,
+        spill_slots: Vec::new(),
         external_alloca: !unit.functions.iter().any(|f| f.name == "alloca"),
         sret: 0,
         frame: 0,
@@ -91,6 +94,7 @@ pub fn emit(unit: &Unit) -> Result<String, String> {
     }
     out.asm.push_str(".text\n.intel_syntax noprefix\n");
     for f in &unit.functions {
+        out.spill_slots.clear();
         out.result = f.result.clone();
         let linkage = if f.internal { ".local" } else { ".globl" };
         writeln!(
@@ -161,6 +165,8 @@ pub fn emit(unit: &Unit) -> Result<String, String> {
 
 struct Emitter {
     unsupported: Option<String>,
+    optimize: bool,
+    spill_slots: Vec<usize>,
     external_alloca: bool,
     sret: usize,
     frame: usize,
@@ -362,7 +368,15 @@ impl Emitter {
 
     fn load(&mut self, ty: &Type) {
         let instruction = match ty {
-            Type::Qualified(t, _) | Type::Enumeration(_, t) => {
+            Type::Enumeration(_, t) => {
+                if let Some(inner) = t.get() {
+                    self.load(inner);
+                } else {
+                    self.unsupported = Some("load of incomplete enumeration".into());
+                }
+                return;
+            }
+            Type::Qualified(t, _) => {
                 self.load(t);
                 return;
             }
@@ -395,6 +409,10 @@ impl Emitter {
         let Type::Integer(i) = ty.bare() else {
             return;
         };
+        if let Some(width) = i.precision {
+            self.extend_field(ty, usize::from(width));
+            return;
+        }
         let instruction = match (i.rank, i.unsigned) {
             (Rank::Bool, _) => "test rax, rax\n  setne al\n  movzx eax, al",
             (Rank::Char, true) => "movzx eax, al",
@@ -483,6 +501,47 @@ impl Emitter {
         }
         self.extend_field(ty, b.width);
     }
+    fn integer_binary(&mut self, op: &str, unsigned: bool) {
+        match op {
+            "+" => self.line("add rax, rcx"),
+            "-" => self.line("sub rax, rcx"),
+            "*" => self.line("imul rax, rcx"),
+            "/" | "%" => {
+                self.line(if unsigned {
+                    "xor edx, edx\n  div rcx"
+                } else {
+                    "cqo\n  idiv rcx"
+                });
+                if op == "%" {
+                    self.line("mov rax, rdx");
+                }
+            }
+            "&" => self.line("and rax, rcx"),
+            "|" => self.line("or rax, rcx"),
+            "^" => self.line("xor rax, rcx"),
+            "<<" => self.line("shl rax, cl"),
+            ">>" if unsigned => self.line("shr rax, cl"),
+            ">>" => self.line("sar rax, cl"),
+            cmp => {
+                self.line("cmp rax, rcx");
+                let flag = match cmp {
+                    "<" if unsigned => "b",
+                    "<=" if unsigned => "be",
+                    ">" if unsigned => "a",
+                    ">=" if unsigned => "ae",
+                    "==" => "e",
+                    "!=" => "ne",
+                    "<" => "l",
+                    "<=" => "le",
+                    ">" => "g",
+                    ">=" => "ge",
+                    _ => unreachable!(),
+                };
+                writeln!(self.asm, "  set{flag} al\n  movzx eax, al").unwrap();
+            }
+        }
+    }
+
     fn alloca(&mut self, size: &Expr) {
         self.expr(size);
         self.line("add rax, 15\n  and rax, -16\n  mov rsi, rsp\n  sub rsp, rax");
@@ -500,6 +559,12 @@ impl Emitter {
     }
 
     fn expr(&mut self, expr: &Expr) {
+        if self.optimize
+            && let Some(region) = crate::ir::Region::from_expr(expr)
+        {
+            self.region(&region.optimize());
+            return;
+        }
         match expr {
             Expr::Alloca(size) => self.alloca(size),
             Expr::Statements(body, result) => {
@@ -740,44 +805,7 @@ impl Emitter {
                 let unsigned = matches!(lhs.ty().decay(),Type::Integer(i) if i.unsigned)
                     || matches!(lhs.ty().decay(), Type::Pointer(_))
                     || matches!(rhs.ty().decay(), Type::Pointer(_));
-                match op.as_str() {
-                    "+" => self.line("add rax, rcx"),
-                    "-" => self.line("sub rax, rcx"),
-                    "*" => self.line("imul rax, rcx"),
-                    "/" | "%" => {
-                        self.line(if unsigned {
-                            "xor edx, edx\n  div rcx"
-                        } else {
-                            "cqo\n  idiv rcx"
-                        });
-                        if op == "%" {
-                            self.line("mov rax, rdx");
-                        }
-                    }
-                    "&" => self.line("and rax, rcx"),
-                    "|" => self.line("or rax, rcx"),
-                    "^" => self.line("xor rax, rcx"),
-                    "<<" => self.line("shl rax, cl"),
-                    ">>" if unsigned => self.line("shr rax, cl"),
-                    ">>" => self.line("sar rax, cl"),
-                    cmp => {
-                        self.line("cmp rax, rcx");
-                        let flag = match cmp {
-                            "<" if unsigned => "b",
-                            "<=" if unsigned => "be",
-                            ">" if unsigned => "a",
-                            ">=" if unsigned => "ae",
-                            "==" => "e",
-                            "!=" => "ne",
-                            "<" => "l",
-                            "<=" => "le",
-                            ">" => "g",
-                            ">=" => "ge",
-                            _ => unreachable!(),
-                        };
-                        writeln!(self.asm, "  set{flag} al\n  movzx eax, al").unwrap();
-                    }
-                }
+                self.integer_binary(op, unsigned);
                 self.convert(&expr.ty());
             }
             Expr::Call(callee, args, result, dest) => {

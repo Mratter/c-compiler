@@ -232,7 +232,7 @@ impl<'a> Parser<'a> {
     fn identifier(&mut self) -> Result<String, String> {
         let token = self.peek();
         const KEYWORDS: &str = "auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Alignas _Alignof _Atomic _Bool _Complex _Generic _Imaginary _Noreturn _Static_assert _Thread_local";
-        let valid = token.as_bytes()[0].is_ascii_alphabetic() || token.starts_with('_');
+        let valid = crate::macros::identifier(token);
         if !valid || KEYWORDS.split_whitespace().any(|k| k == token) {
             return Err(format!("expected an identifier, found '{token}'"));
         }
@@ -245,6 +245,11 @@ impl<'a> Parser<'a> {
     }
 
     fn attributes(&mut self) -> Result<(), String> {
+        self.read_attributes(false).map(|_| ())
+    }
+
+    fn read_attributes(&mut self, record: bool) -> Result<bool, String> {
+        let mut packed = false;
         while matches!(self.peek(), "__attribute__" | "__attribute") {
             self.take(self.peek());
             self.expect("(")?;
@@ -257,6 +262,11 @@ impl<'a> Parser<'a> {
                     continue;
                 }
                 let word = self.peek();
+                if record && word.trim_matches('_') == "packed" {
+                    self.take(word);
+                    packed = true;
+                    continue;
+                }
                 if !matches!(
                     word.trim_matches('_'),
                     "unused"
@@ -281,6 +291,7 @@ impl<'a> Parser<'a> {
                         | "deprecated"
                         | "fallthrough"
                         | "returns_nonnull"
+                        | "stdcall"
                         | "access"
                 ) {
                     return Err(format!("unsupported declaration attribute '{word}'"));
@@ -306,7 +317,7 @@ impl<'a> Parser<'a> {
             }
             self.expect(")")?;
         }
-        Ok(())
+        Ok(packed)
     }
     fn starts_type(&self) -> bool {
         self.is_type_word(self.peek())
@@ -375,16 +386,31 @@ impl<'a> Parser<'a> {
         } else {
             Some(self.identifier()?)
         };
-        if !self.take("{") {
-            let name = tag.unwrap();
-            return self
-                .tags
-                .iter()
-                .rev()
-                .find_map(|s| s.get(&name))
-                .filter(|t| matches!(t, Type::Enumeration(..)))
-                .cloned()
-                .ok_or_else(|| format!("unknown enum tag '{name}'"));
+        let body = self.take("{");
+        let prior = tag
+            .as_ref()
+            .and_then(|name| {
+                if body || self.peek() == ";" {
+                    self.tags.last().unwrap().get(name)
+                } else {
+                    self.tags.iter().rev().find_map(|s| s.get(name))
+                }
+            })
+            .cloned();
+        let ty = if let Some(existing) = prior {
+            if !matches!(existing, Type::Enumeration(..)) {
+                return Err("conflicting enum tag".into());
+            }
+            existing
+        } else {
+            let ty = Type::Enumeration(self.label(), std::rc::Rc::new(std::cell::OnceCell::new()));
+            if let Some(name) = tag {
+                self.tags.last_mut().unwrap().insert(name, ty.clone());
+            }
+            ty
+        };
+        if !body {
+            return Ok(ty);
         }
         let mut next = Some(0i32);
         let mut negative = false;
@@ -429,26 +455,18 @@ impl<'a> Parser<'a> {
             }
         }
         self.expect("}")?;
-        let ty = Type::Enumeration(
-            self.label(),
-            Box::new(Type::Integer(Integer::new(integer::Rank::Int, !negative))),
-        );
-        if let Some(name) = tag
-            && self
-                .tags
-                .last_mut()
-                .unwrap()
-                .insert(name.clone(), ty.clone())
-                .is_some()
-        {
-            return Err(format!("duplicate tag '{name}'"));
-        }
+        let Type::Enumeration(_, base) = &ty else {
+            unreachable!()
+        };
+        base.set(Type::Integer(Integer::new(integer::Rank::Int, !negative)))
+            .map_err(|_| "duplicate enum definition")?;
         Ok(ty)
     }
 
     fn record_type(&mut self) -> Result<Type, String> {
         let union = self.peek() == "union";
         self.take(self.peek());
+        let packed = self.read_attributes(true)?;
         let tag = if self.peek() == "{" {
             None
         } else {
@@ -513,6 +531,12 @@ impl<'a> Parser<'a> {
                     }
                 }
                 self.expect(";")?;
+            }
+            let tail_packed = self.read_attributes(true)?;
+            if packed || tail_packed {
+                for f in &mut fields {
+                    f.3 = 1;
+                }
             }
             record.define(fields)?;
         }
@@ -1132,10 +1156,16 @@ impl<'a> Parser<'a> {
                         e
                     }
                 };
+                let operand = self.temporary(rhs.ty().decay())?;
+                let save_rhs = Expr::Local(operand.clone()).assign(rhs)?;
+                let rhs = Expr::Local(operand);
                 let read = field(Expr::Local(temp.clone()).dereference()?);
                 let value = read.binary(op.strip_suffix('=').unwrap(), rhs)?;
                 let write = field(Expr::Local(temp).dereference()?).assign(value)?;
-                Expr::Comma(Box::new(save), Box::new(write))
+                Expr::Comma(
+                    Box::new(save),
+                    Box::new(Expr::Comma(Box::new(save_rhs), Box::new(write))),
+                )
             } else {
                 lhs.binary(op, rhs)?
             };

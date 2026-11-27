@@ -22,8 +22,10 @@ try {
         --mount "type=bind,source=$root,target=/repo,readonly" `
         --mount "type=bind,source=$binary,target=/compiler,readonly" `
         --mount "type=bind,source=$root/results,target=/results" `
-        $image python3 -B /repo/scripts/suites.py
+        $image python3 -u -B /repo/scripts/suites.py
     if ($LASTEXITCODE) { throw 'Linux suite runner failed' }
+    & python "$PSScriptRoot/benchmark_report.py"
+    if ($LASTEXITCODE) { throw 'Benchmark report generation failed' }
 } finally {
     $env:CARGO_HOME = $previousCargoHome
     Pop-Location

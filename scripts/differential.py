@@ -1,5 +1,6 @@
 """Regenerate the same Csmith inputs and compare their complete checksum lines."""
 from collections import Counter
+from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import os
@@ -9,13 +10,19 @@ import subprocess
 import tempfile
 
 
-def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 33)):
+@contextmanager
+def oracle_tools(archives, pins):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         for pin in pins:
             subprocess.run(["dpkg-deb", "-x", archives / pin["file"], root], check=True)
         env = dict(os.environ, PATH=f"{root}/usr/bin:" + os.environ["PATH"],
                    LD_LIBRARY_PATH=f"{root}/usr/lib/x86_64-linux-gnu:{root}/usr/lib/llvm-14/lib")
+        yield root, env
+
+
+def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 129)):
+    with oracle_tools(archives,pins) as (root,env):
         header = "-I" + str(root / "usr/include/csmith")
         versions = {d: subprocess.check_output([d, "--version"], env=env, text=True).splitlines()[0]
                     for d in ("csmith", "gcc", "clang-14")}
@@ -31,7 +38,7 @@ def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 33))
             def result(driver, flags):
                 try:
                     if driver == compiler:
-                        translated = run([driver, "-fpermissive", header, *includes, "sample.c"])
+                        translated = run([driver, *flags, "-fpermissive", header, *includes, "sample.c"])
                         if translated.returncode:
                             return diagnostic("translation", translated)
                         (work / "sample.s").write_bytes(translated.stdout)
@@ -57,17 +64,20 @@ def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 33))
                 for level in ("-O0", "-O2"):
                     r = row["runs"][driver + " " + level] = result(driver, [level])
                     oracles.append(r)
-            candidate = row["runs"]["project"] = result(compiler, [])
+            candidates = []
+            for level in ("-O0", "-O2"):
+                r = row["runs"]["project " + level] = result(compiler, [level])
+                candidates.append(r)
             ref = oracles[0]
             if any(r != ref for r in oracles):
                 status = "oracle disagreement"
             elif ref.get("stage") != "executed" or ref["exit"] or not re.fullmatch(r"checksum = [0-9A-Fa-f]+\n", ref["stdout"]):
                 status = "no oracle checksum"
-            elif candidate.get("stage") != "executed":
-                status = candidate["stage"] + " failed"
-            elif candidate != ref:
+            elif any(c.get("stage") == "executed" and c != ref for c in candidates):
                 status = "mismatch"
                 row["source"] = source.read_text()
+            elif any(c["stage"] != "executed" for c in candidates):
+                status = next(c["stage"] + " failed" for c in candidates if c["stage"] != "executed")
             else:
                 status = "matched"
             return dict(row, status=status)

@@ -39,7 +39,7 @@ pub fn integer(expr: &Expr) -> Result<u64, String> {
     Ok(result.convert(value))
 }
 
-fn arithmetic(op: &str, a: u64, b: u64, ty: Integer) -> Result<u64, String> {
+pub fn arithmetic(op: &str, a: u64, b: u64, ty: Integer) -> Result<u64, String> {
     let (sa, sb) = (a as i64, b as i64);
     let order = if ty.unsigned { a.cmp(&b) } else { sa.cmp(&sb) };
     Ok(match op {
@@ -51,7 +51,7 @@ fn arithmetic(op: &str, a: u64, b: u64, ty: Integer) -> Result<u64, String> {
         "%" if ty.unsigned => a % b,
         "/" => sa.checked_div(sb).ok_or("constant division overflow")? as u64,
         "%" => sa.checked_rem(sb).ok_or("constant division overflow")? as u64,
-        "<<" | ">>" if b >= ty.size() as u64 * 8 => {
+        "<<" | ">>" if b >= ty.width() as u64 => {
             return Err("invalid constant shift count".into());
         }
         "<<" => a << b,

@@ -10,6 +10,7 @@ mod condition;
 mod constant;
 mod float;
 mod integer;
+mod ir;
 mod lexer;
 mod literal;
 mod macros;
@@ -19,7 +20,7 @@ mod real_literal;
 mod record;
 mod x86;
 
-fn compile(owned: &[String], permissive: bool) -> Result<String, String> {
+fn compile(owned: &[String], permissive: bool, optimize: bool) -> Result<String, String> {
     let tokens = owned
         .iter()
         .map(|s| match s.as_str() {
@@ -29,18 +30,37 @@ fn compile(owned: &[String], permissive: bool) -> Result<String, String> {
         })
         .collect::<Vec<_>>();
     let unit = parser::parse(&tokens, permissive)?;
-    x86::emit(&unit)
+    x86::emit(&unit, optimize)
 }
 
 fn run() -> Result<(), String> {
     let mut args = env::args_os().skip(1);
     let mut includes = Vec::new();
     let mut path = None;
+    let mut optimize = false;
     let mut permissive = false;
     let mut preprocess_only = false;
     let mut defines = Vec::new();
     while let Some(arg) = args.next() {
-        if arg == "-fpermissive" {
+        if arg == "-O0" || arg == "-O2" {
+            optimize = arg == "-O2";
+        } else if arg.to_str().is_some_and(|flag| {
+            matches!(
+                flag,
+                "-std=c99"
+                    | "-fwrapv"
+                    | "-fno-inline"
+                    | "-fno-inline-functions"
+                    | "-fno-tree-dse"
+                    | "-fno-tree-loop-distribute-patterns"
+                    | "-fno-tracer"
+                    | "-fno-ipa-ra"
+                    | "-Wno-psabi"
+            )
+        }) {
+            // The current pipeline has none of these optional transformations.
+            // Integer code generation already wraps on overflow.
+        } else if arg == "-fpermissive" {
             permissive = true;
         } else if arg == "-E" {
             preprocess_only = true;
@@ -66,11 +86,14 @@ fn run() -> Result<(), String> {
     }
     let path = path.ok_or("usage: compiler [-I directory] FILE.c > FILE.s")?;
     let source = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    if optimize {
+        defines.insert(0, "__OPTIMIZE__=1".into());
+    }
     let tokens = preprocess::process(&source, &path, &includes, &defines)?;
     let assembly = if preprocess_only {
         format!("{}\n", tokens.join(" "))
     } else {
-        compile(&tokens, permissive)?
+        compile(&tokens, permissive, optimize)?
     };
     io::stdout()
         .lock()
@@ -112,7 +135,7 @@ mod tests {
         ] {
             assert!(
                 preprocess::process(source, std::path::Path::new("test.c"), &[], &[])
-                    .and_then(|tokens| compile(&tokens, false))
+                    .and_then(|tokens| compile(&tokens, false, false))
                     .is_err(),
                 "{source}"
             );

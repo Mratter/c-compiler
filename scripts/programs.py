@@ -9,8 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
-def invoke(args, cwd, data=None):
-    return subprocess.run(args, cwd=cwd, input=data or b"", capture_output=True, timeout=60)
+def invoke(args, cwd, data=None, env=None):
+    return subprocess.run(args, cwd=cwd, input=data or b"", capture_output=True, timeout=180, env=env)
 
 
 def failure(stage, result, work):
@@ -18,17 +18,17 @@ def failure(stage, result, work):
     return {"status": stage + " failed", "reason": message.strip()[:800] or f"exit {result.returncode}"}
 
 
-def build_object(driver, source, obj, work, flags, includes, label):
-    if driver == "gcc":
-        command = ["gcc", "-O2", "-fPIC", *flags, "-c", source, "-o", obj]
+def build_object(driver, source, obj, work, flags, includes, label, level=None, env=None):
+    if driver in ("gcc", "clang-14"):
+        command = [driver, level or "-O2", "-fPIC", *flags, "-c", source, "-o", obj]
     else:
-        translated = invoke([driver, *flags, *includes, source], work)
+        translated = invoke([driver, level or "-O0", *flags, *includes, source], work, env=env)
         if translated.returncode:
             return dict(source=label, **failure("translation", translated, work))
         asm = obj.with_suffix(".s")
         asm.write_bytes(translated.stdout)
         command = ["gcc", "-x", "assembler", "-c", asm, "-o", obj]
-    result = invoke(command, work)
+    result = invoke(command, work, env=env)
     status = failure("object build", result, work) if result.returncode else {"status": "passed"}
     return dict(source=label, **status)
 
@@ -209,7 +209,10 @@ def git(archive, includes, driver):
                    "NO_TCLTK=YesPlease", "CFLAGS=-O0", "CC=python3 /repo/scripts/git_cc.py"]
         tests = ["t0000-basic.sh", "t0001-init.sh", "t1500-rev-parse.sh",
                  "t2200-add-update.sh", "t3501-revert-cherry-pick.sh",
-                 "t5300-pack-object.sh", "t7600-merge.sh"]
+                 "t5300-pack-object.sh", "t7600-merge.sh", "t1000-read-tree-m-3way.sh",
+                 "t1300-config.sh", "t1400-update-ref.sh", "t3100-ls-tree-restrict.sh",
+                 "t4000-diff-format.sh", "t4200-rerere.sh", "t5000-tar-tree.sh", "t5100-mailinfo.sh",
+                 "t6100-rev-list-in-order.sh", "t7500-commit-template-squash-signoff.sh"]
         result = dict(make_options=options, stages=[],
                       tests=[dict(script=t, status="blocked on build") for t in tests])
         for target in ("git.o", "all"):
@@ -227,12 +230,13 @@ def git(archive, includes, driver):
             ran = subprocess.run(["sh", row["script"]], cwd=root/"t", env=env,
                                  input=b"", capture_output=True, timeout=900)
             output = ran.stdout.decode(errors="replace")
-            verdicts = re.findall(r"^(not ok|ok) (\d+) - (.*)$", output, re.M)
+            cases = []
+            for status,number,prefix,desc in re.findall(r"^(not ok|ok) (\d+) (- |# skip )(.*)$", output,re.M):
+                outcome = "skipped" if prefix=="# skip " else "known breakage" if "# TODO" in desc else status
+                cases.append(dict(case=int(number),outcome=outcome,description=desc))
             plan = re.findall(r"^1\.\.(\d+)\s*$", output, re.M)
-            row.update(status="passed" if ran.returncode == 0 and plan
-                       and len(verdicts) == int(plan[-1]) else "failed",
-                       cases=[dict(case=int(n), outcome=status, description=desc)
-                              for status,n,desc in verdicts])
+            complete = bool(plan) and [c["case"] for c in cases]==list(range(1,int(plan[-1])+1))
+            row.update(status="passed" if ran.returncode==0 and complete else "failed", cases=cases)
             if row["status"] != "passed":
                 row["diagnostic"] = (output + ran.stderr.decode(errors="replace"))[-1200:]
         return result

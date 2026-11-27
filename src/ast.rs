@@ -22,7 +22,7 @@ impl Signature {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Type {
     Void,
-    Enumeration(usize, Box<Type>),
+    Enumeration(usize, std::rc::Rc<std::cell::OnceCell<Type>>),
     Float(Float),
     Qualified(Box<Type>, Qualifiers),
     Function(Signature),
@@ -59,7 +59,8 @@ impl Qualifiers {
 impl Type {
     pub fn bare(&self) -> &Self {
         match self {
-            Self::Qualified(t, _) | Self::Enumeration(_, t) => t.bare(),
+            Self::Qualified(t, _) => t.bare(),
+            Self::Enumeration(_, t) => t.get().unwrap_or(self),
             _ => self,
         }
     }
@@ -100,7 +101,8 @@ impl Type {
 
     pub fn size(&self) -> usize {
         match self {
-            Self::Qualified(t, _) | Self::Enumeration(_, t) => t.size(),
+            Self::Qualified(t, _) => t.size(),
+            Self::Enumeration(_, t) => t.get().map_or(0, Type::size),
             Self::Void | Self::Function(_) => 0,
             Self::Record(r) => r.with_layout(|l| l.size).unwrap_or(0),
             Self::Integer(i) => i.size(),
@@ -120,7 +122,9 @@ impl Type {
     pub fn decay(self) -> Self {
         match self.unqualified() {
             Self::Array(element, _) => Self::Pointer(element),
-            Self::Enumeration(_, t) => *t,
+            Self::Enumeration(id, t) => {
+                t.get().cloned().unwrap_or_else(|| Self::Enumeration(id, t))
+            }
             ty @ Self::Function(_) => Self::Pointer(Box::new(ty)),
             scalar => scalar,
         }
@@ -173,7 +177,8 @@ impl Type {
     pub fn accepts(&self, rhs: &Expr) -> bool {
         let source = rhs.ty().decay();
         match self {
-            Self::Qualified(t, _) | Self::Enumeration(_, t) => t.accepts(rhs),
+            Self::Qualified(t, _) => t.accepts(rhs),
+            Self::Enumeration(_, t) => t.get().is_some_and(|v| v.accepts(rhs)),
             Self::Record(_) => source == *self && self.size() != 0,
             Self::Integer(i) if i.rank == crate::integer::Rank::Bool => source.scalar(),
             Self::Integer(_) | Self::Float(_) => source.arithmetic(),
@@ -188,7 +193,6 @@ impl Type {
                 let compatible = a.bare() == b.bare()
                     || match (a.bare(), b.bare()) {
                         (Self::Function(f), Self::Function(g)) => f.compatible(g),
-                        (Self::Function(_), _) | (_, Self::Function(_)) => false,
                         (Self::Void, _) | (_, Self::Void) => true,
                         _ => false,
                     };
@@ -316,6 +320,13 @@ impl Expr {
             Integer::INT
         } else if self.bits().is_some_and(|b| b.width == 32) {
             Integer::new(crate::integer::Rank::Int, true)
+        } else if let Some(b) = self.bits()
+            && b.width < i.size() * 8
+        {
+            Integer {
+                precision: Some(b.width as u8),
+                ..i
+            }
         } else {
             i.promoted()
         }
@@ -360,6 +371,7 @@ impl Expr {
                 Type::Integer(yes.integer_promotion(*x).common(no.integer_promotion(*y)))
             }
             _ if a == b => a,
+            (Type::Void, _) | (_, Type::Void) => Type::Void,
             _ if a.arithmetic() && b.arithmetic() => Type::Float(a.common_float(&b)),
             (Type::Pointer(_), _) if no.null_pointer_constant() => a,
             (_, Type::Pointer(_)) if yes.null_pointer_constant() => b,

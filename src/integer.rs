@@ -1,4 +1,4 @@
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Rank {
     Bool,
     Char,
@@ -8,10 +8,12 @@ pub enum Rank {
     LongLong,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Integer {
     pub rank: Rank,
     pub unsigned: bool,
+    // Extended integer type of a bit-field wider than int.
+    pub precision: Option<u8>,
     // Plain char and signed char have the same range here but are distinct C types.
     pub plain_char: bool,
 }
@@ -29,6 +31,7 @@ impl Integer {
             rank,
             unsigned,
             plain_char: false,
+            precision: None,
         }
     }
     pub fn size(self) -> usize {
@@ -48,17 +51,21 @@ impl Integer {
     }
     pub fn common(self, other: Self) -> Self {
         let (a, b) = (self.promoted(), other.promoted());
-        let (hi, lo) = if a.rank >= b.rank { (a, b) } else { (b, a) };
-        Self::new(
-            hi.rank,
-            hi.unsigned || (lo.unsigned && hi.size() == lo.size()),
-        )
+        let rank = |i: Self| (i.width(), i.precision.is_none(), i.rank);
+        let (hi, lo) = if rank(a) >= rank(b) { (a, b) } else { (b, a) };
+        Self {
+            unsigned: hi.unsigned || lo.unsigned && hi.width() == lo.width(),
+            ..hi
+        }
+    }
+    pub fn width(self) -> usize {
+        self.precision.map_or_else(|| self.size() * 8, usize::from)
     }
     pub fn convert(self, bits: u64) -> u64 {
         if self.rank == Rank::Bool {
             return u64::from(bits != 0);
         }
-        let shift = 64 - self.size() * 8;
+        let shift = 64 - self.width();
         if self.unsigned {
             (bits << shift) >> shift
         } else {
