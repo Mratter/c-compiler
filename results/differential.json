@@ -1,4 +1,7 @@
 {
+  "project_options": [
+    "-fpermissive"
+  ],
   "generator_options": [
     "--seed",
     "<seed>"
@@ -59,11 +62,10 @@
       "tool": "differential"
     }
   ],
-  "total": 32,
+  "total": 128,
   "counts": {
-    "build failed": 5,
-    "no oracle checksum": 2,
-    "translation failed": 25
+    "matched": 115,
+    "no oracle checksum": 13
   },
   "cases": [
     {
@@ -93,14 +95,21 @@
           "stdout": "checksum = F7B2B1F4\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [l_2882 != ( ( * l_2885 ) = l_2884 )], before [) ) < ( safe_div_func_int64_t_s_s ( p_15 ,])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7B2B1F4\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7B2B1F4\n",
+          "stderr": ""
         }
       },
       "source_sha256": "0c4105d576314dc5fcda38677d3b7e324d6e2d7f918cf6bb9b7e8db5224d4df0",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 2,
@@ -129,14 +138,21 @@
           "stdout": "checksum = B384B5F0\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [] == ( ( * l_1746 ) = g_1743 )], before [) ) { int32_t l_1750 = ( -])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B384B5F0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B384B5F0\n",
+          "stderr": ""
         }
       },
       "source_sha256": "fa8e67956bc58eab86310677ab258671f3cbcf6d0502dc653d4d9e5d14140013",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 3,
@@ -165,14 +181,21 @@
           "stdout": "checksum = B00C0056\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "incompatible function argument (after [) , 2 ) ) , 0x35L ) , l_1605], before [) | l_1846 ) > 0x522EL ) )])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B00C0056\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B00C0056\n",
+          "stderr": ""
         }
       },
       "source_sha256": "8d80e3ee1f31259735bfbb25258deab0d69cf92f86cc75b28bfd5bfb09e6a558",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 4,
@@ -201,14 +224,21 @@
           "stdout": "checksum = C80E68FC\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C80E68FC\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C80E68FC\n",
+          "stderr": ""
         }
       },
       "source_sha256": "37c771d05baa193d4beca0a3b56493966eacbdf390509c2a65c8f7e28480d8d9",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 5,
@@ -237,14 +267,21 @@
           "stdout": "checksum = 6D682E79\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6D682E79\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6D682E79\n",
+          "stderr": ""
         }
       },
       "source_sha256": "7df72c37746d679be01e0bf0972b8c2a9fb444b4380043c4e3bb43b95f3bc15e",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 6,
@@ -273,14 +310,21 @@
           "stdout": "checksum = BAAD0D5B\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [) == ( ( * l_3383 ) = l_3379 )], before [) || 1L ) ) ) , (])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAAD0D5B\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAAD0D5B\n",
+          "stderr": ""
         }
       },
       "source_sha256": "c9251b0434533eb27a2f4f9780fc8bd3565eaa8351d9986e82e661323e2e0b3d",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 7,
@@ -309,14 +353,21 @@
           "stdout": "checksum = D9927B6C\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [!= ( l_769 , & g_231 [ 2 ] )], before [) ) ) , p_41 ) ) |])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D9927B6C\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D9927B6C\n",
+          "stderr": ""
         }
       },
       "source_sha256": "c3d528430292a7eae01f83f7df51fe12333a5d4daccc054f1fa8b94a22d365a9",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 8,
@@ -345,14 +396,21 @@
           "stdout": "checksum = BA52A9F4\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BA52A9F4\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BA52A9F4\n",
+          "stderr": ""
         }
       },
       "source_sha256": "e5ad653a259e6f28217338154a4e7959d51ac3115e8bf6cb9e8f9c0a42859594",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 9,
@@ -381,14 +439,21 @@
           "stdout": "checksum = 1A8057EA\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [g_76 . f1 + 2 ) ] ) != l_2049], before [) ; } ( * g_2053 ) =])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1A8057EA\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1A8057EA\n",
+          "stderr": ""
         }
       },
       "source_sha256": "75caf6317c019df49a1ae27619dcc61fd355637dcb18555927ba652fce91b2d0",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 10,
@@ -417,14 +482,21 @@
           "stdout": "checksum = 768AC13A\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 768AC13A\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 768AC13A\n",
+          "stderr": ""
         }
       },
       "source_sha256": "5c8a572bd73c116bd3342ea308fb5dec42aa19643f6624705e80a971e2c78318",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 11,
@@ -453,14 +525,21 @@
           "stdout": "checksum = 84560AC5\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [) = l_3295 ) != ( l_3298 = l_3298 )], before [) ) , 3 ) ) ) )])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 84560AC5\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 84560AC5\n",
+          "stderr": ""
         }
       },
       "source_sha256": "b953084543a7575668ed3c8e00b62bf1ef3965872ed1dcf5ba1fffdad6c187db",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 12,
@@ -489,14 +568,21 @@
           "stdout": "checksum = 9DCA6B5D\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [) |= p_36 ) ) ^ ( p_37 == l_41], before [) ) ) { for ( g_40 .])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DCA6B5D\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DCA6B5D\n",
+          "stderr": ""
         }
       },
       "source_sha256": "71216e6df386781521181558d47bf6ce2cc1e6bdfdfb276aee0fc8fc42a58770",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 13,
@@ -525,14 +611,21 @@
           "stdout": "checksum = AFCBD8FF\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "build",
-          "exit": 1,
-          "diagnostic": "/usr/bin/ld: /tmp/ccL7yluz.o: in function `safe_add_func_float_f_f':\n(.text+0x4001): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccL7yluz.o: in function `safe_sub_func_float_f_f':\n(.text+0x414e): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccL7yluz.o: in function `safe_mul_func_float_f_f':\n(.text+0x429b): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccL7yluz.o: in function `safe_div_func_float_f_f':\n(.text+0x43ab): undefined reference to `fabsf'\n/usr/bin/ld: (.text+0x4483): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccL7yluz.o: in function `safe_add_func_double_f_f':\n(.text"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AFCBD8FF\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AFCBD8FF\n",
+          "stderr": ""
         }
       },
       "source_sha256": "267f9e6f30bcc85a09229ec9828529375445f35089afc46c820e8dbdb192aac4",
-      "status": "build failed"
+      "status": "matched"
     },
     {
       "seed": 14,
@@ -561,14 +654,21 @@
           "stdout": "checksum = AA18D9CC\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "build",
-          "exit": 1,
-          "diagnostic": "/usr/bin/ld: /tmp/ccKDEZeU.o: in function `safe_add_func_float_f_f':\n(.text+0x4001): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccKDEZeU.o: in function `safe_sub_func_float_f_f':\n(.text+0x414e): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccKDEZeU.o: in function `safe_mul_func_float_f_f':\n(.text+0x429b): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccKDEZeU.o: in function `safe_div_func_float_f_f':\n(.text+0x43ab): undefined reference to `fabsf'\n/usr/bin/ld: (.text+0x4483): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccKDEZeU.o: in function `safe_add_func_double_f_f':\n(.text"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AA18D9CC\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AA18D9CC\n",
+          "stderr": ""
         }
       },
       "source_sha256": "6c1e548ec6c5f805e00ae33338bcabb66aeeb7ccf3bbd9a7d194f4f7f0e5f86f",
-      "status": "build failed"
+      "status": "matched"
     },
     {
       "seed": 15,
@@ -597,14 +697,21 @@
           "stdout": "checksum = 37DBFFB7\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [, ( ( ( l_2734 != ( * g_762 )], before [) >= ( ( safe_sub_func_int16_t_s_s ( ( (])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 37DBFFB7\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 37DBFFB7\n",
+          "stderr": ""
         }
       },
       "source_sha256": "464bedb95bda2517b1c1ee6964d2dba7821e1b72eb2e7ddd7e0ff11b1b5eac4f",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 16,
@@ -633,14 +740,21 @@
           "stdout": "checksum = 615EE89B\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 615EE89B\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 615EE89B\n",
+          "stderr": ""
         }
       },
       "source_sha256": "b4f5beea9e27d98191c733c2ff5b2bf431fb00874d2ecc21830f4f67383078a2",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 17,
@@ -669,14 +783,21 @@
           "stdout": "checksum = C55E8AF7\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "build",
-          "exit": 1,
-          "diagnostic": "/usr/bin/ld: /tmp/ccSCwBGc.o: in function `safe_add_func_float_f_f':\n(.text+0x4001): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccSCwBGc.o: in function `safe_sub_func_float_f_f':\n(.text+0x414e): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccSCwBGc.o: in function `safe_mul_func_float_f_f':\n(.text+0x429b): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccSCwBGc.o: in function `safe_div_func_float_f_f':\n(.text+0x43ab): undefined reference to `fabsf'\n/usr/bin/ld: (.text+0x4483): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccSCwBGc.o: in function `safe_add_func_double_f_f':\n(.text"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C55E8AF7\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = C55E8AF7\n",
+          "stderr": ""
         }
       },
       "source_sha256": "23843e15111a703617dc1e67850feb369f329043b2f6d1bfcf725ba6be8ea9dc",
-      "status": "build failed"
+      "status": "matched"
     },
     {
       "seed": 18,
@@ -705,14 +826,21 @@
           "stdout": "checksum = F9B92124\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "build",
-          "exit": 1,
-          "diagnostic": "/usr/bin/ld: /tmp/ccFzjC1O.o: in function `safe_add_func_float_f_f':\n(.text+0x4001): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccFzjC1O.o: in function `safe_sub_func_float_f_f':\n(.text+0x414e): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccFzjC1O.o: in function `safe_mul_func_float_f_f':\n(.text+0x429b): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccFzjC1O.o: in function `safe_div_func_float_f_f':\n(.text+0x43ab): undefined reference to `fabsf'\n/usr/bin/ld: (.text+0x4483): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccFzjC1O.o: in function `safe_add_func_double_f_f':\n(.text"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9B92124\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9B92124\n",
+          "stderr": ""
         }
       },
       "source_sha256": "6d2f34765506f73073a1f2460efea7e6e146cd57bb178848bfbe1f03cc3d6655",
-      "status": "build failed"
+      "status": "matched"
     },
     {
       "seed": 19,
@@ -741,14 +869,21 @@
           "stdout": "checksum = 82BA5750\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [( ( ( l_552 = l_550 ) != & g_229], before [) & ( l_553 >= ( ( safe_mul_func_int16_t_s_s])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 82BA5750\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 82BA5750\n",
+          "stderr": ""
         }
       },
       "source_sha256": "e278b5a41b5a72092257fd1ca324c2b10fddaa2ae086c5db5bb720e0d3b3a94d",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 20,
@@ -769,10 +904,13 @@
           "stage": "timeout",
           "command": "sample"
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [( l_3937 [ 0 ] == ( * g_1198 )], before [) && ( ( ( 1UL == (])\n"
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
         }
       },
       "source_sha256": "d536cc8c9925940bb72ea18ea2732ed6eb0586dcaacff0f1ecbb9f3ce78cffd1",
@@ -805,14 +943,21 @@
           "stdout": "checksum = 2BF14B50\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "build",
-          "exit": 1,
-          "diagnostic": "/usr/bin/ld: /tmp/ccjfpbKu.o: in function `safe_add_func_float_f_f':\n(.text+0x4001): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccjfpbKu.o: in function `safe_sub_func_float_f_f':\n(.text+0x414e): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccjfpbKu.o: in function `safe_mul_func_float_f_f':\n(.text+0x429b): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccjfpbKu.o: in function `safe_div_func_float_f_f':\n(.text+0x43ab): undefined reference to `fabsf'\n/usr/bin/ld: (.text+0x4483): undefined reference to `fabsf'\n/usr/bin/ld: /tmp/ccjfpbKu.o: in function `safe_add_func_double_f_f':\n(.text"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2BF14B50\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2BF14B50\n",
+          "stderr": ""
         }
       },
       "source_sha256": "b3263387fd3f053179757ff1dcd078aef5164326e98b9996d71a0437aa2f7794",
-      "status": "build failed"
+      "status": "matched"
     },
     {
       "seed": 22,
@@ -833,10 +978,13 @@
           "stage": "timeout",
           "command": "sample"
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
         }
       },
       "source_sha256": "ca0a13a60d42b4a62f920868698d290725c1780c1e4c8e6d03b6f15ad2881821",
@@ -869,14 +1017,21 @@
           "stdout": "checksum = 5CE8EBC7\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [[ 2 ] = & g_1410 [ 0 ] )], before [) ) ) ) ) ) ) ;])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5CE8EBC7\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5CE8EBC7\n",
+          "stderr": ""
         }
       },
       "source_sha256": "d9d7feb6b806b0938189d00a9632adacb745c75d9cd67a600b25f46eace18fe8",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 24,
@@ -905,14 +1060,21 @@
           "stdout": "checksum = 8B1EF78F\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [= ( void * ) 0 ) ) == g_1208], before [) , & l_1132 ) ) != &])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8B1EF78F\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8B1EF78F\n",
+          "stderr": ""
         }
       },
       "source_sha256": "c4b06b777a3444a827fd9ae8e7eb69db5e0e2424ac390eb6f402d748a8cd601b",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 25,
@@ -941,14 +1103,21 @@
           "stdout": "checksum = 3A2E8145\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [, l_1633 ) != ( ( l_1634 != & g_693], before [) , & g_1298 ) ) ) )])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3A2E8145\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3A2E8145\n",
+          "stderr": ""
         }
       },
       "source_sha256": "e1d0cda7ae681957a9a0867b50497e8f38e30c03a05ab09a45dc6329c524b577",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 26,
@@ -977,14 +1146,21 @@
           "stdout": "checksum = CE05B630\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE05B630\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE05B630\n",
+          "stderr": ""
         }
       },
       "source_sha256": "74ef7d4b4a6b4ac94ac764fed72e8379b2ba126fd0c9863b6c73acf02cd33ba8",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 27,
@@ -1013,14 +1189,21 @@
           "stdout": "checksum = CFF2C747\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CFF2C747\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CFF2C747\n",
+          "stderr": ""
         }
       },
       "source_sha256": "44212248ed3548d66775cd4ed90ecefdcdf501338707647eda4171839e810033",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 28,
@@ -1049,14 +1232,21 @@
           "stdout": "checksum = 8A5D1BBC\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [! ( safe_add_func_int8_t_s_s ( ( ( l_1361 != & g_263], before [) , ( safe_rshift_func_uint16_t_u_s ( g_1076 [ 5])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8A5D1BBC\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8A5D1BBC\n",
+          "stderr": ""
         }
       },
       "source_sha256": "6199330fb5b51633463d85c82b24e9d46b6ba8f47ba84188ff66bd4378b38a8f",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 29,
@@ -1085,14 +1275,21 @@
           "stdout": "checksum = 742C3C78\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [= l_2992 [ 3 ] ) ) ) == g_2997], before [) , ( ( ( * l_2814 )])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 742C3C78\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 742C3C78\n",
+          "stderr": ""
         }
       },
       "source_sha256": "c981f5d69b30a1b237f02d34b54ac31a2f416dfc8dc372818da63afccd27df4a",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 30,
@@ -1121,14 +1318,21 @@
           "stdout": "checksum = D368AD10\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported preprocessing directive #pragma pack ( push )\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D368AD10\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D368AD10\n",
+          "stderr": ""
         }
       },
       "source_sha256": "48c01116a4fb7ff2ec58e8eb6d5f606ca11b0ca8825a7ad42e5902639f3007ab",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 31,
@@ -1157,14 +1361,21 @@
           "stdout": "checksum = FFEB1E4A\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '==' or incompatible types (after [) ) > l_2176 ) ) , & g_2005 )], before [) ^ l_2183 [ 2 ] [ 2])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = FFEB1E4A\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = FFEB1E4A\n",
+          "stderr": ""
         }
       },
       "source_sha256": "038ecf45bfcf73a9e2d2bcd02230710bf5e0aa88dffb93c94b334e441cbdbba2",
-      "status": "translation failed"
+      "status": "matched"
     },
     {
       "seed": 32,
@@ -1193,16 +1404,4019 @@
           "stdout": "checksum = D5D03D0B\n",
           "stderr": ""
         },
-        "project": {
-          "stage": "translation",
-          "exit": 1,
-          "diagnostic": "unsupported pointer operator '!=' or incompatible types (after [) ) ) ) , ( * g_1854 ) )], before [) , 0x1DB0A705L ) ) ) , l_2004])\n"
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D5D03D0B\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D5D03D0B\n",
+          "stderr": ""
         }
       },
       "source_sha256": "7e5c9d39d596dfc80d167efbc132f3bb450fb29b521f597dd535b9fe28707eeb",
-      "status": "translation failed"
+      "status": "matched"
+    },
+    {
+      "seed": 33,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6968587\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6968587\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6968587\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6968587\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6968587\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6968587\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "1ba2ae25fc566b71596ae63963f0a18915734e06e31cb19335fd6a256a3e0303",
+      "status": "matched"
+    },
+    {
+      "seed": 34,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6522DF69\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6522DF69\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6522DF69\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6522DF69\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6522DF69\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6522DF69\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "61a31f88f47a8aaedcd0d46b33f37d13af7e9ff9d3a11d2898fca9584e5dc196",
+      "status": "matched"
+    },
+    {
+      "seed": 35,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E30CCD46\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E30CCD46\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E30CCD46\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E30CCD46\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E30CCD46\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E30CCD46\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "7c309b49c3df784621c7eb14da8b3fd7525961972e5618e9a3fbd7da5ffa83c8",
+      "status": "matched"
+    },
+    {
+      "seed": 36,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D19483F4\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D19483F4\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D19483F4\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D19483F4\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D19483F4\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D19483F4\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "51ae138c8adb8aa16b0abbce55ca7c8784150924c38f430df70a6f9307086ed8",
+      "status": "matched"
+    },
+    {
+      "seed": 37,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A7545D22\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A7545D22\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A7545D22\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A7545D22\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A7545D22\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A7545D22\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "9372f2b8c2360a0d027e9a6374546d62a27e4248813523f0b9b70d53ac5d87e7",
+      "status": "matched"
+    },
+    {
+      "seed": 38,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 29CCCFC2\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 29CCCFC2\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 29CCCFC2\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 29CCCFC2\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 29CCCFC2\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 29CCCFC2\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "b015e03ea11ab7b9032613ce78ad09cc566399005ec5379bdc4fd7c8e77d3052",
+      "status": "matched"
+    },
+    {
+      "seed": 39,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BBF85E10\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BBF85E10\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BBF85E10\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BBF85E10\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BBF85E10\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BBF85E10\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "e4e9c125967b6171f76127f7218e7c77c83135cb8954ce11eac79bccf2ea9fad",
+      "status": "matched"
+    },
+    {
+      "seed": 40,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 64EE64B0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 64EE64B0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 64EE64B0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 64EE64B0\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 64EE64B0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 64EE64B0\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "23b17cf1723a07b4dfbdfbdfce6d6163a900f2ea40b24d8e096a392905bbc9a7",
+      "status": "matched"
+    },
+    {
+      "seed": 41,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1D35020D\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1D35020D\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1D35020D\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1D35020D\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1D35020D\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1D35020D\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "a88e49dd085d530ed025e86c55c5d90cb3e3c1cad1291afd802b55258d01dc6b",
+      "status": "matched"
+    },
+    {
+      "seed": 42,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE48DB53\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE48DB53\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE48DB53\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE48DB53\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE48DB53\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE48DB53\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "22f04bcc73736795658a2fee5cadf1195dc65d2427640c5bfe6497f08d04ceaa",
+      "status": "matched"
+    },
+    {
+      "seed": 43,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BE950949\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BE950949\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BE950949\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BE950949\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BE950949\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BE950949\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "5ca3fc6bef8cacfe55972c3d45655e2d2b6493500f0d852b5bd4b81ce851c35b",
+      "status": "matched"
+    },
+    {
+      "seed": 44,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DCCD31C5\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DCCD31C5\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DCCD31C5\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DCCD31C5\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DCCD31C5\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DCCD31C5\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "6ac280c5e52db986344a19e25c208ef9df325269fec62e073b5f451b678ffaf4",
+      "status": "matched"
+    },
+    {
+      "seed": 45,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 36F67EAA\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 36F67EAA\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 36F67EAA\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 36F67EAA\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 36F67EAA\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 36F67EAA\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "392734fc5f73343ba82f6a096770b5da7b0dee800effd88b00962513177d8747",
+      "status": "matched"
+    },
+    {
+      "seed": 46,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D1EDAE8D\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D1EDAE8D\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D1EDAE8D\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D1EDAE8D\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D1EDAE8D\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D1EDAE8D\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "58c0b033f1348837cd62e17a458ebf5a1ff680ef54ca575c6b65d158777e7b71",
+      "status": "matched"
+    },
+    {
+      "seed": 47,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 68A1D9F0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 68A1D9F0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 68A1D9F0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 68A1D9F0\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 68A1D9F0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 68A1D9F0\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "a7c3cebce9046bb9ec92a6ff06e64a0bc2206b234baaf965deed37fc0d9a7fe6",
+      "status": "matched"
+    },
+    {
+      "seed": 48,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9C1A483\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9C1A483\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9C1A483\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9C1A483\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9C1A483\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F9C1A483\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "d9ded65d8d1471431112d0cf9d6200470eb083ee3147e8b03b646879aa1f2926",
+      "status": "matched"
+    },
+    {
+      "seed": 49,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6E3F1AE\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6E3F1AE\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6E3F1AE\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6E3F1AE\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6E3F1AE\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6E3F1AE\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "7da2195e7acea28a53e12e53cfafd29f18d062efc4059c33d29a082f69cc962c",
+      "status": "matched"
+    },
+    {
+      "seed": 50,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7B11ABD1\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7B11ABD1\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7B11ABD1\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7B11ABD1\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7B11ABD1\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7B11ABD1\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "d691e2e17997448fd3ce107b1822c2d699d8865b2d8d31e9f81f5977ca7bac9f",
+      "status": "matched"
+    },
+    {
+      "seed": 51,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DD6A67B6\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DD6A67B6\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DD6A67B6\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DD6A67B6\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DD6A67B6\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DD6A67B6\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "f34769b3c76b732b5a42da1c4339afb3fb8b47afa2a7bf6612080295b98ee0b2",
+      "status": "matched"
+    },
+    {
+      "seed": 52,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7380222F\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7380222F\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7380222F\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7380222F\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7380222F\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7380222F\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "d1d67f7e090a54eddcbdd6eb7d85838017e0102f0d538fdba9e0ce0b9ec72760",
+      "status": "matched"
+    },
+    {
+      "seed": 53,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5BD91ABF\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5BD91ABF\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5BD91ABF\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5BD91ABF\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5BD91ABF\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5BD91ABF\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "128f934afde329dad67d44e19972c9ba7e50288326d7201c5da9ea85cfd87e7c",
+      "status": "matched"
+    },
+    {
+      "seed": 54,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7BD5C66F\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7BD5C66F\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7BD5C66F\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7BD5C66F\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7BD5C66F\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7BD5C66F\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "1fd917509fa64dd49985a5f10f14a1fc2dcaa6b118bee2c151f5234ded549685",
+      "status": "matched"
+    },
+    {
+      "seed": 55,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7F18FFC\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7F18FFC\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7F18FFC\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7F18FFC\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7F18FFC\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = F7F18FFC\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "fcdac24180d53f38641a25ca8f80c87ee3768260dfac87fe455a1c2294be3e32",
+      "status": "matched"
+    },
+    {
+      "seed": 56,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83E8B68B\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83E8B68B\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83E8B68B\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83E8B68B\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83E8B68B\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83E8B68B\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "1503d311d151da000c24c3cdb3a7bead73a47a86c393d0e8898b8e146376097c",
+      "status": "matched"
+    },
+    {
+      "seed": 57,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A9C6FAD6\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A9C6FAD6\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A9C6FAD6\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A9C6FAD6\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A9C6FAD6\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A9C6FAD6\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "e2f9804532c9fae16d86bc7082b20e953d5585821b8510ee64e1428bbed7e90b",
+      "status": "matched"
+    },
+    {
+      "seed": 58,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 373BA2B0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 373BA2B0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 373BA2B0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 373BA2B0\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 373BA2B0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 373BA2B0\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "193aad75bb4377ec0f20c8629e1f317f52e799d37fa8297e5e2bc068cee784a9",
+      "status": "matched"
+    },
+    {
+      "seed": 59,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E57172FB\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E57172FB\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E57172FB\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E57172FB\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E57172FB\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E57172FB\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "f34b5d3af54a77f3da7e24f411f1cc55b95795dba755248961b110bfdc1163cb",
+      "status": "matched"
+    },
+    {
+      "seed": 60,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "d15ae31ad910decc2b3d6dc8ed29ede2d50c3f7b7f62bd8e9c768f3de3f0cce1",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 61,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CD65FB7C\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CD65FB7C\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CD65FB7C\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CD65FB7C\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CD65FB7C\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CD65FB7C\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "7b3d048238014807f2be19b51d72e1b53d202b78d44758289fc5cf20256fc66a",
+      "status": "matched"
+    },
+    {
+      "seed": 62,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EDF242DD\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EDF242DD\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EDF242DD\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EDF242DD\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EDF242DD\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EDF242DD\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "252b9e7ac2944703d3bb63dacafb0e731d999a2b3b1cfb1ee268a38b047b2641",
+      "status": "matched"
+    },
+    {
+      "seed": 63,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 405A782A\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 405A782A\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 405A782A\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 405A782A\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 405A782A\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 405A782A\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "858fb3d6c442d3acfc17aba879dc7a6f38068e83827188d47ad3a17077670192",
+      "status": "matched"
+    },
+    {
+      "seed": 64,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E2560249\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E2560249\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E2560249\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E2560249\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E2560249\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E2560249\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "3f110d67be4abeb824663a8cd00d28bea704d67ef7947598bab070d870b80057",
+      "status": "matched"
+    },
+    {
+      "seed": 65,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 81C8E95\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 81C8E95\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 81C8E95\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 81C8E95\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 81C8E95\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 81C8E95\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "5b7887b42de18d3688b459fb5ef497534c1443e5d56bdcb07282d60310783852",
+      "status": "matched"
+    },
+    {
+      "seed": 66,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "4e96550535775fce19c296e0df4a407714ce7605047de2b0dadb0521510ef988",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 67,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 185BBA25\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 185BBA25\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 185BBA25\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 185BBA25\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 185BBA25\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 185BBA25\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "36efd8dee51f534ba0f045c4528b572ac864ce6e253f428b9b918fadd5725e2e",
+      "status": "matched"
+    },
+    {
+      "seed": 68,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 39D8BC97\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 39D8BC97\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 39D8BC97\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 39D8BC97\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 39D8BC97\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 39D8BC97\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "16ff2d73e3c6ae82ddf7658c97c8146cd6cc36ae3ece0bcc00ec1832d1e04565",
+      "status": "matched"
+    },
+    {
+      "seed": 69,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8AE68033\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8AE68033\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8AE68033\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8AE68033\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8AE68033\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8AE68033\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "1a0eacddc0ae20e5389fab6d82ae3c6258b41f49e35a491590eb1067ff2d3c13",
+      "status": "matched"
+    },
+    {
+      "seed": 70,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 696EC206\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 696EC206\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 696EC206\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 696EC206\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 696EC206\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 696EC206\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "77717a736723b430b6ad4c8a68f8a21652acff75ea41153389e43bd94c79c1c0",
+      "status": "matched"
+    },
+    {
+      "seed": 71,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1FF7CA80\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1FF7CA80\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1FF7CA80\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1FF7CA80\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1FF7CA80\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 1FF7CA80\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "3d3dc6664fe7f9ebbb5401fa663f58da28b09f52e4dee70c1d7a47b948ff345b",
+      "status": "matched"
+    },
+    {
+      "seed": 72,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "ff6acd528c5ea910df2bd9e3bf2b7ec821194baae93fb1da1926bd3a3cee001c",
+      "status": "matched"
+    },
+    {
+      "seed": 73,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "eae8d462290311c6eb35dba42e6b342e985f30f0a24a1c796903e968cef353b4",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 74,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 877FD411\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 877FD411\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 877FD411\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 877FD411\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 877FD411\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 877FD411\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "cca62eb306558a1b968f11f78ce4d9b46834e749c42777d9949204d8b1e13226",
+      "status": "matched"
+    },
+    {
+      "seed": 75,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3AAFFE6F\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3AAFFE6F\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3AAFFE6F\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3AAFFE6F\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3AAFFE6F\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3AAFFE6F\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "0257ce635a8e3f7fb1b710ecdc7308b76b3c087a9f301a1923772bb351a407a2",
+      "status": "matched"
+    },
+    {
+      "seed": 76,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "704eb041519805cef20eeba26c4c7091df32ce58b56a28d04538f0f10cd86298",
+      "status": "matched"
+    },
+    {
+      "seed": 77,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE4490D5\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE4490D5\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE4490D5\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE4490D5\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE4490D5\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CE4490D5\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "f08499bf287c3161d70af6ab04ca106d943866f8215f923f15722c9113166771",
+      "status": "matched"
+    },
+    {
+      "seed": 78,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D8BCFAE1\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D8BCFAE1\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D8BCFAE1\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D8BCFAE1\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D8BCFAE1\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D8BCFAE1\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "310f9bbb858d1e8d67a9b34f0c7eeeae712dab53de1582012b4ad93093b556c7",
+      "status": "matched"
+    },
+    {
+      "seed": 79,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B4981522\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B4981522\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B4981522\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B4981522\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B4981522\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = B4981522\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "b872a811e665bab565461cbd33164d206ed1f6aba01639b879ab09e13af38fa1",
+      "status": "matched"
+    },
+    {
+      "seed": 80,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 872C80D9\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 872C80D9\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 872C80D9\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 872C80D9\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 872C80D9\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 872C80D9\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "c28132ffe7b5a08ee9f8d3cca7a6e7d98f732f67388a5dd1bbe9f04773f7cddf",
+      "status": "matched"
+    },
+    {
+      "seed": 81,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "7a1117cac0066023d7aa1e7b9c7f5a6d88745dd420544544b3c81d2f05237745",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 82,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5389BECE\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5389BECE\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5389BECE\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5389BECE\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5389BECE\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5389BECE\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "8364c701e4022a2536500996b728af392203632c0aa32b188f21049416f66c0e",
+      "status": "matched"
+    },
+    {
+      "seed": 83,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DC5B766C\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DC5B766C\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DC5B766C\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DC5B766C\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DC5B766C\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = DC5B766C\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "a3395233ff374020e95b7e4fa6d9c3cfd50fd12446f6e9d2c5e4e96dc1a4bdde",
+      "status": "matched"
+    },
+    {
+      "seed": 84,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "98b9a89777c382803da495e096d595871ec11987bb747db6eb08555ba3269cd0",
+      "status": "matched"
+    },
+    {
+      "seed": 85,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EB6C57A9\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EB6C57A9\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EB6C57A9\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EB6C57A9\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EB6C57A9\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EB6C57A9\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "16a461b5044ea77b89149b89d631194d088f00549d757fda36122e5cbf6ec526",
+      "status": "matched"
+    },
+    {
+      "seed": 86,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6714DA4\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6714DA4\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6714DA4\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6714DA4\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6714DA4\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 6714DA4\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "7242590a65ec4a0abd2adb7fbe2b0d94f5eeb6a0642b9dd220446ce19fcc7521",
+      "status": "matched"
+    },
+    {
+      "seed": 87,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E78C5254\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E78C5254\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E78C5254\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E78C5254\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E78C5254\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = E78C5254\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "7ed3aa8a3e93f01ecba6f28c3d59025703d8e694cc4b7f6a49de9172f89bb8f2",
+      "status": "matched"
+    },
+    {
+      "seed": 88,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "6a6bc051400ba356387456d8415dc58296c139221ef14fa8fb56d2ef350cd0e0",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 89,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5D265D35\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5D265D35\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5D265D35\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5D265D35\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5D265D35\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5D265D35\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "0ecca1b5111f2dc60c7044a20633ab5292f01a8df821e6270e2c1bcb661d43db",
+      "status": "matched"
+    },
+    {
+      "seed": 90,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 55A8D434\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 55A8D434\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 55A8D434\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 55A8D434\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 55A8D434\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 55A8D434\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "fdbb1b2f52e50b606bd8b84a065786f086f074c6c6caab1d9571c7adf133875a",
+      "status": "matched"
+    },
+    {
+      "seed": 91,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3DF16A95\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3DF16A95\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3DF16A95\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3DF16A95\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3DF16A95\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3DF16A95\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "0b1b34e8419224f2160e77e04cf26e83030ab17b76e25794a7ef85e82083ba37",
+      "status": "matched"
+    },
+    {
+      "seed": 92,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DD4DBE0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DD4DBE0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DD4DBE0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DD4DBE0\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DD4DBE0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9DD4DBE0\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "f25db97d33df1970bd8d6006c6dbfd0046536e52585cc4cabd4ed32ea1db8db2",
+      "status": "matched"
+    },
+    {
+      "seed": 93,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83F83B5F\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83F83B5F\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83F83B5F\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83F83B5F\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83F83B5F\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 83F83B5F\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "d41c8a54eddc75f057954040c9d2f715b6a6da75107a07b29910aea101bc61df",
+      "status": "matched"
+    },
+    {
+      "seed": 94,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D4703BFE\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D4703BFE\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D4703BFE\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D4703BFE\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D4703BFE\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = D4703BFE\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "4acb5feeede1d04f5f0fb39e419de681d9cc220164f803a7d94808c02933e40d",
+      "status": "matched"
+    },
+    {
+      "seed": 95,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7FEE89F2\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7FEE89F2\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7FEE89F2\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7FEE89F2\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7FEE89F2\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7FEE89F2\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "c08b17b11aafd3a36105620a24d9b15c334e8acefcc5896a80f1963572ec7cb5",
+      "status": "matched"
+    },
+    {
+      "seed": 96,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "df59c4879dc5f9549bdd06f75bd51e6bcf7ea7d6207c0d74b7391f193f085b90",
+      "status": "matched"
+    },
+    {
+      "seed": 97,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8E8E5AD4\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8E8E5AD4\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8E8E5AD4\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8E8E5AD4\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8E8E5AD4\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8E8E5AD4\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "3611c6fb472e43deadd9cba694a3a467121809c5ec2c2f3b9dd454c321a64b8c",
+      "status": "matched"
+    },
+    {
+      "seed": 98,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9FDD8D71\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9FDD8D71\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9FDD8D71\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9FDD8D71\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9FDD8D71\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 9FDD8D71\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "035de986fc8a41765deb2680056722ee565c9441825a72fb95f49e8be3bda50a",
+      "status": "matched"
+    },
+    {
+      "seed": 99,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 93509B56\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 93509B56\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 93509B56\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 93509B56\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 93509B56\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 93509B56\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "06c082e160b377886b1975095535405d38fb1856e76763b7314707b0335f516d",
+      "status": "matched"
+    },
+    {
+      "seed": 100,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EF5866A1\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EF5866A1\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EF5866A1\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EF5866A1\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EF5866A1\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = EF5866A1\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "145bb07c63d7fea0345ff91b8a6fd7a2b8ddeb3a974ac76658c90d2b2378fcb1",
+      "status": "matched"
+    },
+    {
+      "seed": 101,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A5F40EF\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A5F40EF\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A5F40EF\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A5F40EF\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A5F40EF\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A5F40EF\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "6dcbe3801d9fdf32ee192bba6580aefbe329ec5c138db13d713e68cd37181a5a",
+      "status": "matched"
+    },
+    {
+      "seed": 102,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "1d14b7aa6d26a36ddfe655c6d3abca133b4a0a4cb1520272539d071bb8e686c6",
+      "status": "matched"
+    },
+    {
+      "seed": 103,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 25FA8972\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 25FA8972\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 25FA8972\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 25FA8972\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 25FA8972\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 25FA8972\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "99cfa2a46597d1494e1bff5a5d85da3077ef67f2108b38bcd31d1a6302358cf7",
+      "status": "matched"
+    },
+    {
+      "seed": 104,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CB05FE14\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CB05FE14\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CB05FE14\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CB05FE14\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CB05FE14\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = CB05FE14\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "fae6a024565f97ba6757c4f3abc0f7aacf7f559cc7c5dd63973933f10f12b5e3",
+      "status": "matched"
+    },
+    {
+      "seed": 105,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AF77133F\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AF77133F\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AF77133F\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AF77133F\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AF77133F\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = AF77133F\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "7cd2583aff0d7f8fbac1d788f379845d15a463fd1e343996b4af8619182acd85",
+      "status": "matched"
+    },
+    {
+      "seed": 106,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8C77E131\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8C77E131\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8C77E131\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8C77E131\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8C77E131\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 8C77E131\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "aefd5592b7b2ce928d327a13818b215e2e22369868b8b1a71716ed74bfbcb037",
+      "status": "matched"
+    },
+    {
+      "seed": 107,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A988DFF7\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "d0c0b4e977326f5f044c9851de9360b5b60804d34c8ce25cf24a672d671afcbe",
+      "status": "matched"
+    },
+    {
+      "seed": 108,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3B5CA15C\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3B5CA15C\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3B5CA15C\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3B5CA15C\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3B5CA15C\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 3B5CA15C\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "d0658c884a18c3f476d83e75991a0a125962193825f11cf002877706921d04f7",
+      "status": "matched"
+    },
+    {
+      "seed": 109,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5E42F85D\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5E42F85D\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5E42F85D\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5E42F85D\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5E42F85D\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 5E42F85D\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "45f57308717e3021591b5fcd37b74232363af424175703b10627999d1e0fab77",
+      "status": "matched"
+    },
+    {
+      "seed": 110,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 307310BA\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 307310BA\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 307310BA\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 307310BA\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 307310BA\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 307310BA\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "13385020aabc239db02a45c143497eb4b77e2fa1f679a65a37b1a2dda9186ea9",
+      "status": "matched"
+    },
+    {
+      "seed": 111,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2262726B\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2262726B\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2262726B\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2262726B\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2262726B\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 2262726B\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "1a5d0336312f4fdb42c4efb8dda1772ea6fcec26ab7b49b015392d08d660efd3",
+      "status": "matched"
+    },
+    {
+      "seed": 112,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "38863f9389924ed46a0d8a61375e58f269e8f67b8c1fd3f784e736cc6a3c5f7b",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 113,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "e5dc640a2e569bafd35a005a3cb97dc711b672f19eea4c36bea5d9a6842e3fe2",
+      "status": "matched"
+    },
+    {
+      "seed": 114,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "5658dd07d9a0099a237cb104e8473439a44bb757793b60e7935eb6c37778b23c",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 115,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 150BD7ED\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 150BD7ED\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 150BD7ED\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 150BD7ED\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 150BD7ED\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 150BD7ED\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "d97035aa6c1b0e840d08c963d2cdc6a405af96246daa2188535d4ae222bfd44a",
+      "status": "matched"
+    },
+    {
+      "seed": 116,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7282FC58\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7282FC58\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7282FC58\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7282FC58\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7282FC58\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7282FC58\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "1c17cc961ca56aa87607292d17f1e480d61680cb4072a9d5e6dbd5cecee99061",
+      "status": "matched"
+    },
+    {
+      "seed": 117,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A2672D1\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A2672D1\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A2672D1\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A2672D1\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A2672D1\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7A2672D1\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "2ec8c8b3b88704fc82a317403d823fa45204802f961504ba1b35d065c47017c1",
+      "status": "matched"
+    },
+    {
+      "seed": 118,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "3534276886aa98cc8589b58ae5767075884266cead5001166390751be97bd56f",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 119,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 73629969\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 73629969\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 73629969\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 73629969\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 73629969\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 73629969\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "f4f13706105009f923d9b25cc770e96ca94d53b6f8a3ee77b67d63a0bc1cab3c",
+      "status": "matched"
+    },
+    {
+      "seed": 120,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 0\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "e3986209c31882494c90dd55586abfcf67737746599fc6d16fbeb858b78a794d",
+      "status": "matched"
+    },
+    {
+      "seed": 121,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7204782F\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7204782F\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7204782F\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7204782F\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7204782F\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 7204782F\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "b6e41e2067aaa870cae3dd037181a453afc05280e59219cbe6e5c95b3171db52",
+      "status": "matched"
+    },
+    {
+      "seed": 122,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAD80240\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAD80240\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAD80240\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAD80240\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAD80240\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = BAD80240\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "87c0e03ec7e4a773eeb98517fb8df55c875e47b2b5b91e9f2eb35ebd4255f0cc",
+      "status": "matched"
+    },
+    {
+      "seed": 123,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "7e198140da934ff2a9bc78fd28e6ff0d50a589f819f87aa621fe52c76dc03faa",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 124,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "f0bd85fab6b926c6585dd71c64a74287d9a03baeff7fb79c5a81bdf14ebe1fa1",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 125,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 4A803F9\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 4A803F9\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 4A803F9\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 4A803F9\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 4A803F9\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 4A803F9\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "2081e30ddc016784652a0d318ca76da40ba2786f98e088824ce3abaa065bd12b",
+      "status": "matched"
+    },
+    {
+      "seed": 126,
+      "runs": {
+        "gcc -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "gcc -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "clang-14 -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O0": {
+          "stage": "timeout",
+          "command": "sample"
+        },
+        "project -O2": {
+          "stage": "timeout",
+          "command": "sample"
+        }
+      },
+      "source_sha256": "3b6498ca84a9da21d35393f8bb0237fa1cf46d2bcd97d79a7694371fe9f9f504",
+      "status": "no oracle checksum"
+    },
+    {
+      "seed": 127,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A181E979\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A181E979\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A181E979\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A181E979\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A181E979\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = A181E979\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "222be5b8cd1e04256de4eb8ace914c13d1999ecb28d2d90304bb4762244b5762",
+      "status": "matched"
+    },
+    {
+      "seed": 128,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 65818551\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 65818551\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 65818551\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 65818551\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 65818551\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 65818551\n",
+          "stderr": ""
+        }
+      },
+      "source_sha256": "1e55b21ed6c1ef499068495d975927bbe474215767b8c035b4e5f4ca31c49743",
+      "status": "matched"
     }
   ],
-  "compiler_sha256": "0ae23fde808322763f6101641b87764e840ac67a6b721ddd13b4a73ba0ca672b",
+  "compiler_sha256": "f6f5b0622b74cc4fde6c0e17cc9188e804920a34179d1c2b24d1e6b9c0535c18",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82"
 }

@@ -6,7 +6,7 @@
     "/usr/include/x86_64-linux-gnu",
     "/usr/include"
   ],
-  "compiler_sha256": "0ae23fde808322763f6101641b87764e840ac67a6b721ddd13b4a73ba0ca672b",
+  "compiler_sha256": "f6f5b0622b74cc4fde6c0e17cc9188e804920a34179d1c2b24d1e6b9c0535c18",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "sources": [
     {
@@ -24,10 +24,10 @@
   ],
   "regressions": {
     "name": "regressions",
-    "passed": 17,
-    "total": 17,
+    "passed": 19,
+    "total": 19,
     "counts": {
-      "passed": 17
+      "passed": 19
     },
     "cases": [
       {
@@ -36,6 +36,10 @@
       },
       {
         "case": "control_flow.c",
+        "status": "passed"
+      },
+      {
+        "case": "designators.c",
         "status": "passed"
       },
       {
@@ -87,6 +91,10 @@
         "status": "passed"
       },
       {
+        "case": "stack_objects.c",
+        "status": "passed"
+      },
+      {
         "case": "typedef.c",
         "status": "passed"
       },
@@ -103,11 +111,11 @@
   "suites": [
     {
       "name": "c-testsuite",
-      "passed": 196,
+      "passed": 211,
       "total": 220,
       "counts": {
-        "passed": 196,
-        "translation rejected": 24
+        "passed": 211,
+        "translation rejected": 9
       },
       "cases": [
         {
@@ -300,18 +308,15 @@
         },
         {
           "case": "00048.c",
-          "status": "translation rejected",
-          "reason": "empty floating significand (after [b ; } ; struct S s = { .], before [b = 2 , . a = 1])"
+          "status": "passed"
         },
         {
           "case": "00049.c",
-          "status": "translation rejected",
-          "reason": "empty floating significand (after [p ; } ; struct S s = { .], before [p = & x , . a =])"
+          "status": "passed"
         },
         {
           "case": "00050.c",
-          "status": "translation rejected",
-          "reason": "incompatible initializer (after [struct S2 v = { 1 , 2 , 3], before [, { 4 , 5 } } ;])"
+          "status": "passed"
         },
         {
           "case": "00051.c",
@@ -423,8 +428,7 @@
         },
         {
           "case": "00078.c",
-          "status": "translation rejected",
-          "reason": "incomplete local object (after [[ 1000 ] ; int f1 ( char * )], before [; if ( f1 ( & s )])"
+          "status": "passed"
         },
         {
           "case": "00079.c",
@@ -480,8 +484,7 @@
         },
         {
           "case": "00092.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '[' (after [int a [ ] = { 5 ,], before [[ 2 ] = 2 , 3 }])"
+          "status": "passed"
         },
         {
           "case": "00093.c",
@@ -703,28 +706,23 @@
         },
         {
           "case": "00147.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '[' (after [int arr [ 3 ] = {], before [[ 2 ] = 2 , [ 0])"
+          "status": "passed"
         },
         {
           "case": "00148.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '[' (after [} ; struct S arr [ 2 ] = {], before [[ 1 ] = { 3 , 4])"
+          "status": "passed"
         },
         {
           "case": "00149.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [struct S * s = & ( struct S )], before [{ 1 , 2 } ; int main])"
+          "status": "passed"
         },
         {
           "case": "00150.c",
-          "status": "translation rejected",
-          "reason": "empty floating significand (after [] ; } ; struct S1 gs1 = { .], before [a = 1 , 2 } ; struct])"
+          "status": "passed"
         },
         {
           "case": "00151.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '[' (after [0 , 3 , 5 } , { 1 ,], before [[ 3 ] = 6 , 7 }])"
+          "status": "passed"
         },
         {
           "case": "00152.c",
@@ -768,8 +766,7 @@
         },
         {
           "case": "00162.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found ']' (after [; } void foovm ( int x [ const *], before [] ) ; void foovm ( int *])"
+          "status": "passed"
         },
         {
           "case": "00163.c",
@@ -943,13 +940,11 @@
         },
         {
           "case": "00205.c",
-          "status": "translation rejected",
-          "reason": "incompatible initializer (after [( I ) 2097152L + ( I ) 67108864L )], before [, ( I ) 262144L , ( (])"
+          "status": "passed"
         },
         {
           "case": "00206.c",
-          "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #pragma push_macro ( \"abort\" )"
+          "status": "passed"
         },
         {
           "case": "00207.c",
@@ -981,12 +976,11 @@
         {
           "case": "00213.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [1 ? printf ( \"timeout=%ld\\n\" , timeout ) : (], before [{ int i = 1 ; while (])"
+          "reason": "incompatible conditional alternatives (after [printf ( \"error\\n\" ) ; goto some_label ; } )], before [) ; timeout -- ; } while (])"
         },
         {
           "case": "00214.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [( void ) { int __ret = 42 ; (], before [{ if ( __builtin_expect ( ! ! (])"
+          "status": "passed"
         },
         {
           "case": "00215.c",
@@ -1007,8 +1001,7 @@
         },
         {
           "case": "00219.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '_Generic' (after [const char * ti ; int_type1 i2 ; i =], before [_Generic ( a , int : a_f ,])"
+          "status": "passed"
         },
         {
           "case": "00220.c",
@@ -1018,13 +1011,13 @@
     },
     {
       "name": "gcc-execute",
-      "passed": 950,
+      "passed": 986,
       "total": 1779,
       "counts": {
-        "execution failed": 8,
+        "execution failed": 5,
         "link failed": 1,
-        "passed": 950,
-        "translation rejected": 364,
+        "passed": 986,
+        "translation rejected": 331,
         "unsupported harness": 456
       },
       "cases": [
@@ -1065,7 +1058,7 @@
         {
           "case": "20000227-1.c",
           "status": "translation rejected",
-          "reason": "/tmp/tmpxqq9ekid/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
+          "reason": "<source>/20000227-1.c: stream did not contain valid UTF-8"
         },
         {
           "case": "20000313-1.c",
@@ -1171,8 +1164,7 @@
         },
         {
           "case": "20000703-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [unsigned int c , unsigned int d ) { (], before [{ void * s = ( p )])"
+          "status": "passed"
         },
         {
           "case": "20000706-1.c",
@@ -1229,8 +1221,7 @@
         },
         {
           "case": "20000722-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [void ) { foo ( & ( struct s )], before [{ \"hi\" , 1 } ) ; }])"
+          "status": "passed"
         },
         {
           "case": "20000726-1.c",
@@ -1300,8 +1291,7 @@
         },
         {
           "case": "20000917-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [int3 one ( void ) { return ( int3 )], before [{ 1 , 1 , 1 } ;])"
+          "status": "passed"
         },
         {
           "case": "20001009-1.c",
@@ -1387,8 +1377,7 @@
         },
         {
           "case": "20001203-2.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [!= ( ( void * ) 0 ) ? (], before [{ struct obstack * __h = ( &])"
+          "status": "passed"
         },
         {
           "case": "20001221-1.c",
@@ -1429,8 +1418,7 @@
         },
         {
           "case": "20010123-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [struct s * t = & ( struct s )], before [{ 3 , \"hey there\" } ; if (])"
+          "status": "passed"
         },
         {
           "case": "20010129-1.c",
@@ -1537,7 +1525,8 @@
         },
         {
           "case": "20010924-1.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "initializing flexible array member unsupported (after [a3p [ ] ; } a3 = { 'o' ,], before [\"wx\" } ; struct { char a4c ;])"
         },
         {
           "case": "20010925-1.c",
@@ -1635,13 +1624,11 @@
         },
         {
           "case": "20020206-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [bar ( void ) { return ( struct A )], before [{ 176 , 52 , 31 } ;])"
+          "status": "passed"
         },
         {
           "case": "20020206-2.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [; ++ i ) foo ( ( ( A )], before [{ ( ( ! ( i >> 4])"
+          "status": "passed"
         },
         {
           "case": "20020213-1.c",
@@ -1649,8 +1636,7 @@
         },
         {
           "case": "20020215-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [struct s s = foo ( ( struct s )], before [{ 1000 , 2000L , 3000 } )])"
+          "status": "passed"
         },
         {
           "case": "20020216-1.c",
@@ -1688,8 +1674,7 @@
         },
         {
           "case": "20020320-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [main ( ) { int fixed ; fixed = (], before [{ int temp1 = 2 ; temp1 ;])"
+          "status": "passed"
         },
         {
           "case": "20020321-1.c",
@@ -1803,8 +1788,7 @@
         },
         {
           "case": "20020810-1.c",
-          "status": "translation rejected",
-          "reason": "incompatible initializer (after [b ; } ; struct R R = { 100], before [, 200 } ; void f ( struct])"
+          "status": "passed"
         },
         {
           "case": "20020819-1.c",
@@ -1860,8 +1844,7 @@
         },
         {
           "case": "20021118-1.c",
-          "status": "translation rejected",
-          "reason": "array initializer requires braces or a string (after [int main ( ) { struct s s = {], before [1 , 2 , 3 , 4 }])"
+          "status": "passed"
         },
         {
           "case": "20021118-2.c",
@@ -1908,7 +1891,7 @@
         {
           "case": "20030109-1.c",
           "status": "translation rejected",
-          "reason": "empty floating significand (after [] ; } ; struct X x = { .], before [b = 40 , . z = {])"
+          "reason": "initializing flexible array member unsupported (after [x = { . b = 40 , . z], before [= { } } ; int main (])"
         },
         {
           "case": "20030117-1.c",
@@ -2005,7 +1988,7 @@
         {
           "case": "20030501-1.c",
           "status": "translation rejected",
-          "reason": "incomplete local object (after [int size = 10 ; { int retframe_block ( )], before [{ return size + 5 ; } if])"
+          "reason": "expected ';', found '{' (after [int size = 10 ; { int retframe_block ( )], before [{ return size + 5 ; } if])"
         },
         {
           "case": "20030606-1.c",
@@ -2231,7 +2214,7 @@
         {
           "case": "20040520-1.c",
           "status": "translation rejected",
-          "reason": "incomplete local object (after [) { int foo ; int bar ( void )], before [{ int baz = 0 ; if (])"
+          "reason": "expected ';', found '{' (after [) { int foo ; int bar ( void )], before [{ int baz = 0 ; if (])"
         },
         {
           "case": "20040625-1.c",
@@ -2473,8 +2456,7 @@
         },
         {
           "case": "20050613-1.c",
-          "status": "translation rejected",
-          "reason": "empty floating significand (after [main ( ) { struct B b = { .], before [a . j = 5 } ; struct])"
+          "status": "passed"
         },
         {
           "case": "20050713-1.c",
@@ -2490,8 +2472,7 @@
         },
         {
           "case": "20050929-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [struct C e = { & ( struct B )], before [{ & ( struct A ) { 1])"
+          "status": "passed"
         },
         {
           "case": "20051012-1.c",
@@ -2646,8 +2627,7 @@
         },
         {
           "case": "20071029-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [T t ; again : t = ( T )], before [{ { ++ i , 0 , 0])"
+          "status": "passed"
         },
         {
           "case": "20071030-1.c",
@@ -2664,8 +2644,7 @@
         },
         {
           "case": "20071202-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [s ) { * s = ( struct S )], before [{ s -> b , s -> a])"
+          "status": "passed"
         },
         {
           "case": "20071205-1.c",
@@ -2799,7 +2778,7 @@
         {
           "case": "20090219-1.c",
           "status": "translation rejected",
-          "reason": "incomplete local object (after [, int c , int d , int e )], before [{ if ( e != 0 ) {])"
+          "reason": "expected ';', found '{' (after [, int c , int d , int e )], before [{ if ( e != 0 ) {])"
         },
         {
           "case": "20090527-1.c",
@@ -2929,8 +2908,7 @@
         },
         {
           "case": "20131127-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #pragma pack ( 1 )"
+          "status": "passed"
         },
         {
           "case": "20140212-1.c",
@@ -3003,8 +2981,7 @@
         },
         {
           "case": "20180131-1.c",
-          "status": "translation rejected",
-          "reason": "empty floating significand (after [main ( void ) { U u = { .], before [ss = - 1 } ; if (])"
+          "status": "passed"
         },
         {
           "case": "20180226-1.c",
@@ -3843,8 +3820,7 @@
         },
         {
           "case": "950906-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [) { g ( 0 ) ; while ( (], before [{ i -- ; } ) ) g])"
+          "status": "passed"
         },
         {
           "case": "950915-1.c",
@@ -3928,8 +3904,7 @@
         },
         {
           "case": "960326-1.c",
-          "status": "translation rejected",
-          "reason": "empty floating significand (after [] ; } ; struct s s = { .], before [b = 3 , . d = {])"
+          "status": "passed"
         },
         {
           "case": "960327-1.c",
@@ -3943,7 +3918,7 @@
         {
           "case": "960405-1.c",
           "status": "translation rejected",
-          "reason": "unsupported long double constant expression (after [int ) ; long double x = 5.9486574767861588254287966331400356538172e4931L + 5.9486574767861588254287966331400356538172e4931L], before [; long double y = 2.0L * 5.9486574767861588254287966331400356538172e4931L])"
+          "reason": "x initializer at byte 0: unsupported long double constant expression (after [int ) ; long double x = 5.9486574767861588254287966331400356538172e4931L + 5.9486574767861588254287966331400356538172e4931L], before [; long double y = 2.0L * 5.9486574767861588254287966331400356538172e4931L])"
         },
         {
           "case": "960416-1.c",
@@ -4333,8 +4308,7 @@
         },
         {
           "case": "991201-1.c",
-          "status": "translation rejected",
-          "reason": "incompatible initializer (after [struct vc vc_cons [ 63 ] = { & a_con], before [} ; int default_red [ 16 ] ;])"
+          "status": "passed"
         },
         {
           "case": "991202-1.c",
@@ -4469,8 +4443,7 @@
         },
         {
           "case": "bf-sign-2.c",
-          "status": "execution failed",
-          "reason": "exit -6"
+          "status": "passed"
         },
         {
           "case": "bf64-1.c",
@@ -4959,7 +4932,7 @@
         {
           "case": "compndlit-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [( void ) { x = ( struct S )], before [{ b : 0 , a : 0])"
+          "reason": "undeclared object 'b' (after [) { x = ( struct S ) { b], before [: 0 , a : 0 , c])"
         },
         {
           "case": "const-addr-expr-1.c",
@@ -5675,7 +5648,7 @@
         {
           "case": "nest-stdar-1.c",
           "status": "translation rejected",
-          "reason": "incomplete local object (after [) { double f ( int x , ... )], before [{ va_list args ; double a ; __builtin_va_start])"
+          "reason": "expected ';', found '{' (after [) { double f ( int x , ... )], before [{ va_list args ; double a ; __builtin_va_start])"
         },
         {
           "case": "nestfunc-1.c",
@@ -5710,7 +5683,7 @@
         {
           "case": "nestfunc-7.c",
           "status": "translation rejected",
-          "reason": "incomplete local object (after [{ int base ; struct A Foo ( void )], before [{ struct A a ; a . one])"
+          "reason": "expected ';', found '{' (after [{ int base ; struct A Foo ( void )], before [{ struct A a ; a . one])"
         },
         {
           "case": "p18298.c",
@@ -5765,7 +5738,7 @@
         {
           "case": "pr103209.c",
           "status": "translation rejected",
-          "reason": "array initializer requires braces or a string (after [6 ] [ 1 ] [ 2 ] = {], before [} ; for ( o = 0 ;])"
+          "reason": "missing parameter name (after [} int32_t * h ( uint32_t , int32_t ) {], before [return * * * g ; } int16_t])"
         },
         {
           "case": "pr103255.c",
@@ -5779,7 +5752,7 @@
         {
           "case": "pr103405.c",
           "status": "translation rejected",
-          "reason": "incomplete local object (after [int * j ; void check ( _Bool a )], before [{ _Bool t = equal ( i ,])"
+          "reason": "expected ';', found '{' (after [int * j ; void check ( _Bool a )], before [{ _Bool t = equal ( i ,])"
         },
         {
           "case": "pr103417.c",
@@ -5855,7 +5828,7 @@
         {
           "case": "pr108498-1.c",
           "status": "translation rejected",
-          "reason": "empty floating significand (after [B h ) { struct C x = { .], before [c1 = b , . c2 = 0])"
+          "reason": "undeclared object 'asm' (after [, 0xaa , sizeof ( buf ) ) ; asm], before [volatile ( \"\" : : \"r\" ( buf])"
         },
         {
           "case": "pr108498-2.c",
@@ -6002,8 +5975,7 @@
         },
         {
           "case": "pr114207.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [) { struct S ss = ( struct S )], before [{ . a = s -> b ,])"
+          "status": "passed"
         },
         {
           "case": "pr114396.c",
@@ -6083,8 +6055,7 @@
         },
         {
           "case": "pr19687.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '}' (after [int main ( ) { union U t = {], before [} ; int i ; for ( i])"
+          "status": "passed"
         },
         {
           "case": "pr19689.c",
@@ -6166,8 +6137,7 @@
         },
         {
           "case": "pr22141-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [( void ) { u = ( struct S )], before [{ { 1 , 2 , 3 ,])"
+          "status": "passed"
         },
         {
           "case": "pr22141-2.c",
@@ -6286,7 +6256,8 @@
         },
         {
           "case": "pr28865.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "initializing flexible array member unsupported (after [} ; union B b = { { 1 ,], before [\"123456789012345678901234567890\" } } ; union B c =])"
         },
         {
           "case": "pr28982a.c",
@@ -6381,12 +6352,12 @@
         },
         {
           "case": "pr33382.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "initializing flexible array member unsupported (after [; } ; struct Foo x = { 1 ,], before [{ 2 , 0 , 2 , 3])"
         },
         {
           "case": "pr33631.c",
-          "status": "translation rejected",
-          "reason": "empty floating significand (after [c ; pthread_mutex_t m ; } r = { .], before [m = 0 } ; if ( r])"
+          "status": "passed"
         },
         {
           "case": "pr33669.c",
@@ -6631,8 +6602,7 @@
         },
         {
           "case": "pr39339.c",
-          "status": "translation rejected",
-          "reason": "empty floating significand (after [( void ) { struct E e = { .], before [row = 5 , . col = 0])"
+          "status": "passed"
         },
         {
           "case": "pr39501.c",
@@ -6826,8 +6796,7 @@
         },
         {
           "case": "pr44164.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [i ; a . b = ( struct Y )], before [{ } ; return p -> i +])"
+          "status": "passed"
         },
         {
           "case": "pr44202-1.c",
@@ -7025,8 +6994,7 @@
         },
         {
           "case": "pr49768.c",
-          "status": "translation rejected",
-          "reason": "empty floating significand (after [int s : 1 ; } s = { .], before [s = 1 } ; if ( s])"
+          "status": "passed"
         },
         {
           "case": "pr49886.c",
@@ -7200,8 +7168,7 @@
         },
         {
           "case": "pr57130.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [( r ) ; r = ( struct S )], before [{ 0 , 2 , - 1 ,])"
+          "status": "passed"
         },
         {
           "case": "pr57131.c",
@@ -7241,8 +7208,7 @@
         },
         {
           "case": "pr57568.c",
-          "status": "translation rejected",
-          "reason": "array initializer requires braces or a string (after [int a [ 6 ] [ 9 ] = {], before [} , b = 1 , * c])"
+          "status": "passed"
         },
         {
           "case": "pr57829.c",
@@ -7280,8 +7246,7 @@
         },
         {
           "case": "pr58277-2.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '}' (after [) { int * z [ 6 ] = {], before [} ; for ( ; n < 1])"
+          "status": "passed"
         },
         {
           "case": "pr58364.c",
@@ -7567,8 +7532,7 @@
         },
         {
           "case": "pr65401.c",
-          "status": "execution failed",
-          "reason": "exit -6"
+          "status": "passed"
         },
         {
           "case": "pr65418-1.c",
@@ -7921,7 +7885,7 @@
         {
           "case": "pr79286.c",
           "status": "translation rejected",
-          "reason": "array initializer requires braces or a string (after [static int d [ ] [ 8 ] = {], before [} ; int main ( ) { int])"
+          "reason": "undeclared object '__builtin_printf' (after [; b < 4 ; b ++ ) { __builtin_printf], before [( \"%d\\n\" , b , e ) ;])"
         },
         {
           "case": "pr79327.c",
@@ -7944,13 +7908,12 @@
         },
         {
           "case": "pr79737-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #pragma pack ( 1 )"
+          "status": "passed"
         },
         {
           "case": "pr79737-2.c",
           "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #pragma pack ( 1 )"
+          "reason": "undeclared object 'asm' (after [{ foo ( ) ; bar ( ) ; asm], before [volatile ( \"\" : : : \"memory\" )])"
         },
         {
           "case": "pr80153.c",
@@ -8020,8 +7983,7 @@
         },
         {
           "case": "pr82524.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '{' (after [0 ; a . c = ( struct S )], before [{ 255 , 255 , 255 , 0])"
+          "status": "passed"
         },
         {
           "case": "pr82954.c",
@@ -8179,8 +8141,7 @@
         },
         {
           "case": "pr88739.c",
-          "status": "translation rejected",
-          "reason": "empty floating significand (after [; } ; volatile union U v = { .], before [f . d = 0x4089 } ; __attribute__])"
+          "status": "passed"
         },
         {
           "case": "pr88904.c",
@@ -8194,8 +8155,7 @@
         },
         {
           "case": "pr89369.c",
-          "status": "translation rejected",
-          "reason": "array initializer requires braces or a string (after [) { struct S a [ ] = { {], before [0x000004d3 , 0xbc5448db , 0xf22bde9f , 0xebb44f8f }])"
+          "status": "passed"
         },
         {
           "case": "pr89434.c",
@@ -8227,7 +8187,7 @@
         {
           "case": "pr90949.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '}' (after [} ; struct Node space [ 2 ] = {], before [} ; struct Node * __attribute__ ( (])"
+          "reason": "expected type, found '(' (after [] = { } ; struct Node * __attribute__ (], before [( noipa , noinline ) ) my_malloc (])"
         },
         {
           "case": "pr91137.c",
@@ -8509,8 +8469,7 @@
         },
         {
           "case": "pushpop_macro.c",
-          "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #pragma push_macro ( \"_\" )"
+          "status": "passed"
         },
         {
           "case": "regstack-1.c",
@@ -8719,8 +8678,7 @@
         },
         {
           "case": "struct-ini-1.c",
-          "status": "translation rejected",
-          "reason": "array initializer requires braces or a string (after [; } ; struct S object = { 'X' ,], before [8 , 9 } ; int main (])"
+          "status": "passed"
         },
         {
           "case": "struct-ini-2.c",
@@ -8733,7 +8691,7 @@
         {
           "case": "struct-ini-4.c",
           "status": "translation rejected",
-          "reason": "array initializer requires braces or a string (after [3 ] ; } ; struct s s = {], before [c : { 1 , 2 , 3])"
+          "reason": "undeclared object 'c' (after [] ; } ; struct s s = { c], before [: { 1 , 2 , 3 }])"
         },
         {
           "case": "struct-ret-1.c",
@@ -8951,8 +8909,7 @@
         },
         {
           "case": "widechar-3.c",
-          "status": "execution failed",
-          "reason": "exit -6"
+          "status": "passed"
         },
         {
           "case": "zero-struct-1.c",
