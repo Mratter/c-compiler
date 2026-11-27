@@ -1,15 +1,18 @@
-use crate::parser::{Expr, Function, Stmt};
+use crate::ast::{Expr, Type};
+use crate::parser::{Function, Stmt};
 use std::fmt::Write;
 
-const ARGUMENTS: [&str; 6] = ["edi", "esi", "edx", "ecx", "r8d", "r9d"];
+const ARGUMENTS: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
 pub fn emit(functions: &[Function]) -> String {
     let mut out = Emitter {
         asm: ".intel_syntax noprefix\n.text\n".into(),
         labels: 0,
         pushed: 0,
+        result: Type::Int,
     };
     for f in functions {
+        out.result = f.result.clone();
         writeln!(
             out.asm,
             ".globl \"{0}\"\n.type \"{0}\", @function\n\"{0}\":",
@@ -17,12 +20,18 @@ pub fn emit(functions: &[Function]) -> String {
         )
         .unwrap();
         out.line("push rbp\n  mov rbp, rsp");
-        let frame = (f.slots * 4).next_multiple_of(16);
+        let frame = f.frame_size.next_multiple_of(16);
         if frame != 0 {
             writeln!(out.asm, "  sub rsp, {frame}").unwrap();
         }
-        for (slot, reg) in ARGUMENTS.iter().enumerate().take(f.params) {
-            writeln!(out.asm, "  mov DWORD PTR [rbp-{}], {reg}", offset(slot)).unwrap();
+        for (local, reg) in f.params.iter().zip(ARGUMENTS) {
+            writeln!(
+                out.asm,
+                "  mov rax, {reg}\n  lea r11, [rbp-{}]",
+                local.offset
+            )
+            .unwrap();
+            out.store(&local.ty);
         }
         out.statement(&f.body);
         out.line("xor eax, eax\n  leave\n  ret");
@@ -33,14 +42,11 @@ pub fn emit(functions: &[Function]) -> String {
     out.asm
 }
 
-fn offset(slot: usize) -> usize {
-    (slot + 1) * 4
-}
-
 struct Emitter {
     asm: String,
     labels: usize,
     pushed: usize,
+    result: Type,
 }
 
 impl Emitter {
@@ -76,12 +82,14 @@ impl Emitter {
             Stmt::Eval(expr) => self.expr(expr),
             Stmt::Return(expr) => {
                 self.expr(expr);
+                if self.result == Type::Char {
+                    self.line("movsx eax, al");
+                }
                 self.line("leave\n  ret");
             }
             Stmt::If(cond, yes, no) => {
                 let other = self.label();
-                self.expr(cond);
-                self.line("test eax, eax");
+                self.test(cond);
                 self.jump("jz", other);
                 self.statement(yes);
                 if let Some(no) = no {
@@ -116,8 +124,7 @@ impl Emitter {
                 }
                 self.mark(test);
                 if let Some(cond) = cond {
-                    self.expr(cond);
-                    self.line("test eax, eax");
+                    self.test(cond);
                     self.jump("jnz", top);
                 } else {
                     self.jump("jmp", top);
@@ -126,40 +133,126 @@ impl Emitter {
         }
     }
 
+    fn test(&mut self, expr: &Expr) {
+        self.expr(expr);
+        self.line(if matches!(expr.ty().decay(), Type::Pointer(_)) {
+            "test rax, rax"
+        } else {
+            "test eax, eax"
+        });
+    }
+
+    fn address(&mut self, expr: &Expr) {
+        match expr {
+            Expr::Local(var) => writeln!(self.asm, "  lea rax, [rbp-{}]", var.offset).unwrap(),
+            Expr::Deref(addr, _) => self.expr(addr),
+            _ => unreachable!("parser checked lvalue"),
+        }
+    }
+
+    fn load(&mut self, ty: &Type) {
+        match ty {
+            Type::Int => self.line("mov eax, DWORD PTR [rax]"),
+            Type::Char => self.line("movsx eax, BYTE PTR [rax]"),
+            Type::Pointer(_) => self.line("mov rax, QWORD PTR [rax]"),
+            Type::Array(..) => (),
+        }
+    }
+
+    fn store(&mut self, ty: &Type) {
+        self.line(match ty {
+            Type::Int => "mov DWORD PTR [r11], eax",
+            Type::Char => "mov BYTE PTR [r11], al\n  movsx eax, al",
+            Type::Pointer(_) => "mov QWORD PTR [r11], rax",
+            Type::Array(..) => unreachable!("array assignment"),
+        });
+    }
+
     fn expr(&mut self, expr: &Expr) {
         match expr {
             Expr::Int(n) => writeln!(self.asm, "  mov eax, {n}").unwrap(),
-            Expr::Local(slot) => {
-                writeln!(self.asm, "  mov eax, DWORD PTR [rbp-{}]", offset(*slot)).unwrap()
+            Expr::Local(_) | Expr::Deref(..) => {
+                self.address(expr);
+                self.load(&expr.ty());
             }
-            Expr::Assign(slot, rhs) => {
+            Expr::Address(target) => self.address(target),
+            Expr::Assign(target, rhs) => {
+                self.address(target);
+                self.push();
                 self.expr(rhs);
-                writeln!(self.asm, "  mov DWORD PTR [rbp-{}], eax", offset(*slot)).unwrap();
+                self.pop("r11");
+                self.store(&target.ty());
+            }
+            Expr::Update {
+                target,
+                increment,
+                post,
+            } => {
+                let ty = target.ty();
+                self.address(target);
+                self.line("mov r11, rax");
+                self.load(&ty);
+                if *post {
+                    self.line("mov rdx, rax");
+                }
+                let op = if *increment { "add" } else { "sub" };
+                if let Type::Pointer(elem) = &ty {
+                    writeln!(self.asm, "  {op} rax, {}", elem.size()).unwrap();
+                } else {
+                    writeln!(self.asm, "  {op} eax, 1").unwrap();
+                }
+                self.store(&ty);
+                if *post {
+                    self.line("mov rax, rdx");
+                }
+            }
+            Expr::Offset {
+                base,
+                index,
+                subtract,
+            } => {
+                self.expr(base);
+                self.push();
+                self.expr(index);
+                self.line("movsxd rcx, eax");
+                let Type::Pointer(element) = base.ty().decay() else {
+                    unreachable!()
+                };
+                writeln!(self.asm, "  imul rcx, {}", element.size()).unwrap();
+                self.pop("rax");
+                self.line(if *subtract {
+                    "sub rax, rcx"
+                } else {
+                    "add rax, rcx"
+                });
             }
             Expr::Unary(op, arg) => {
+                if op == "!" {
+                    self.test(arg);
+                    self.line("sete al\n  movzx eax, al");
+                    return;
+                }
                 self.expr(arg);
                 match op.as_str() {
                     "-" => self.line("neg eax"),
                     "~" => self.line("not eax"),
-                    "!" => self.line("test eax, eax\n  sete al\n  movzx eax, al"),
                     "+" => (),
                     _ => unreachable!(),
                 }
             }
             Expr::Binary(op, lhs, rhs) if matches!(op.as_str(), "&&" | "||") => {
                 let end = self.label();
-                self.expr(lhs);
-                self.line("test eax, eax");
+                self.test(lhs);
                 self.jump(if op == "&&" { "jz" } else { "jnz" }, end);
-                self.expr(rhs);
+                self.test(rhs);
                 self.mark(end);
-                self.line("test eax, eax\n  setne al\n  movzx eax, al");
+                self.line("setne al\n  movzx eax, al");
             }
             Expr::Binary(op, lhs, rhs) => {
                 self.expr(lhs);
                 self.push();
                 self.expr(rhs);
-                self.line("mov ecx, eax");
+                self.line("mov rcx, rax");
                 self.pop("rax");
                 match op.as_str() {
                     "+" => self.line("add eax, ecx"),
@@ -173,7 +266,18 @@ impl Emitter {
                     "<<" => self.line("sal eax, cl"),
                     ">>" => self.line("sar eax, cl"),
                     cmp => {
+                        let pointer = matches!(lhs.ty().decay(), Type::Pointer(_))
+                            || matches!(rhs.ty().decay(), Type::Pointer(_));
+                        self.line(if pointer {
+                            "cmp rax, rcx"
+                        } else {
+                            "cmp eax, ecx"
+                        });
                         let flag = match cmp {
+                            "<" if pointer => "b",
+                            "<=" if pointer => "be",
+                            ">" if pointer => "a",
+                            ">=" if pointer => "ae",
                             "==" => "e",
                             "!=" => "ne",
                             "<" => "l",
@@ -182,21 +286,19 @@ impl Emitter {
                             ">=" => "ge",
                             _ => unreachable!(),
                         };
-                        writeln!(self.asm, "  cmp eax, ecx\n  set{flag} al\n  movzx eax, al")
-                            .unwrap();
+                        writeln!(self.asm, "  set{flag} al\n  movzx eax, al").unwrap();
                     }
                 }
             }
-            Expr::Call(name, args) => {
-                for arg in args {
+            Expr::Call(name, args, result) => {
+                for (arg, ty) in args {
                     self.expr(arg);
+                    if *ty == Type::Char {
+                        self.line("movsx eax, al");
+                    }
                     self.push();
                 }
-                for reg in ["rdi", "rsi", "rdx", "rcx", "r8", "r9"]
-                    .iter()
-                    .take(args.len())
-                    .rev()
-                {
+                for reg in ARGUMENTS.iter().take(args.len()).rev() {
                     self.pop(reg);
                 }
                 let pad = self.pushed % 2 != 0;
@@ -211,6 +313,9 @@ impl Emitter {
                 .unwrap();
                 if pad {
                     self.line("add rsp, 8");
+                }
+                if *result == Type::Char {
+                    self.line("movsx eax, al");
                 }
             }
         }

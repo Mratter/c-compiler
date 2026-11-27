@@ -4,6 +4,7 @@ use std::{
     process::ExitCode,
 };
 
+mod ast;
 mod lexer;
 mod parser;
 mod preprocess;
@@ -54,6 +55,9 @@ mod tests {
             "int f(int x) { return f(); }",
             "int f(int); int f(int x,int y){return x;}",
             "int f(void) { return 0; } trailing",
+            "int f(void) { int *p; p=4; return 0; }",
+            "int f(void) { int a[3]; a++; return 0; }",
+            "int f(void) { int x; return *x; }",
         ] {
             assert!(compile(source).is_err(), "{source}");
         }
