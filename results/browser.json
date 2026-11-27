@@ -1,5 +1,5 @@
 {
-  "compiler_sha256": "68faef06ee970d6139a8149016210cc1a122edf9a21bc4ca33870ec76814a77a",
+  "compiler_sha256": "c5beabed63a552abd45ca2328f810981dae5b00117a0361bc58e3e48c9c1dc37",
   "cases": [
     {
       "mode": "c",
@@ -16,6 +16,46 @@
       "output": "undeclared object 'absent' (after [int main ( void ) { return absent], before [; }])",
       "state": "Failed",
       "status": "passed"
+    },
+    {
+      "mode": "c",
+      "source": "#include <setjmp.h>\n#include <stdio.h>\njmp_buf outer, inner; void f(int n){if(n)f(n-1);else longjmp(outer,0);}\nint main(void){if(!setjmp(outer)){if(!setjmp(inner))f(4);return 9;}puts(\"resumed\");}",
+      "expected": "resumed\n",
+      "output": "resumed\n",
+      "state": "Finished",
+      "status": "passed"
+    },
+    {
+      "mode": "lua",
+      "source": "local sum=0; for n=1,9 do sum=sum+n*n end; print(sum)",
+      "expected": "285\n",
+      "output": "285\n",
+      "state": "Finished",
+      "status": "passed"
+    },
+    {
+      "mode": "lua",
+      "source": "local ok,msg=pcall(function() error(\"test error\") end); print(ok,msg:match(\"test error\"))",
+      "expected": "false\ttest error\n",
+      "output": "false\ttest error\n",
+      "state": "Finished",
+      "status": "passed"
+    },
+    {
+      "mode": "sqlite",
+      "source": "CREATE TABLE t(x); INSERT INTO t VALUES(8),(13); SELECT sum(x) AS total FROM t;",
+      "expected": "total\n21\n",
+      "output": "total\n21\n",
+      "state": "Finished",
+      "status": "passed"
+    },
+    {
+      "mode": "sqlite",
+      "source": "WITH RECURSIVE s(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM s WHERE n<7) SELECT sum(a.n*b.n) AS dots FROM s a JOIN s b ON a.n=b.n;",
+      "expected": "dots\n140\n",
+      "output": "dots\n140\n",
+      "state": "Finished",
+      "status": "passed"
     }
   ],
   "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
@@ -28,7 +68,9 @@
     "GET wasi.mjs",
     "GET dist/compiler.wasm",
     "GET dist/headers.json",
-    "GET dist/libc.wasm"
+    "GET dist/libc.wasm",
+    "GET dist/lua.wasm",
+    "GET dist/sqlite.wasm"
   ],
   "local_gets_only": true
 }

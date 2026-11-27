@@ -44,8 +44,13 @@ def run(modes):
                 report["cases"].append(dict(mode=mode,source=source,expected=want,output=out,state=state,status="passed" if ok else "failed"))
             test("c",'#include <stdio.h>\n#define SCALE 3\nint fib(int n){return n<2?n:fib(n-1)+fib(n-2);}\nint main(void){printf("answer %d\\n",SCALE*fib(9));return 0;}',"answer 102\n")
             test("c","int main(void){return absent;}","undeclared object 'absent'",False)
-            if "lua" in modes:test("lua","local sum=0; for n=1,9 do sum=sum+n*n end; print(sum)","285\n")
-            if "sqlite" in modes:test("sqlite","CREATE TABLE t(x); INSERT INTO t VALUES(8),(13); SELECT sum(x) AS total FROM t;","total\n21\n")
+            test("c",'#include <setjmp.h>\n#include <stdio.h>\njmp_buf outer, inner; void f(int n){if(n)f(n-1);else longjmp(outer,0);}\nint main(void){if(!setjmp(outer)){if(!setjmp(inner))f(4);return 9;}puts("resumed");}',"resumed\n")
+            if "lua" in modes:
+                test("lua","local sum=0; for n=1,9 do sum=sum+n*n end; print(sum)","285\n")
+                test("lua",'local ok,msg=pcall(function() error("test error") end); print(ok,msg:match("test error"))',"false\ttest error\n")
+            if "sqlite" in modes:
+                test("sqlite","CREATE TABLE t(x); INSERT INTO t VALUES(8),(13); SELECT sum(x) AS total FROM t;","total\n21\n")
+                test("sqlite","WITH RECURSIVE s(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM s WHERE n<7) SELECT sum(a.n*b.n) AS dots FROM s a JOIN s b ON a.n=b.n;","dots\n140\n")
             report["requests"]=[m+" "+u[len(url):] if u.startswith(url) else m+" "+u for m,u in requests]
             report["local_gets_only"]=all(m=="GET" and u.startswith(url) for m,u in requests)
     path=ROOT/"results/browser.json"

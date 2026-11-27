@@ -1,4 +1,5 @@
 use super::*;
+mod jumps;
 mod quad;
 use crate::{
     ast::{Expr, Local},
@@ -17,6 +18,8 @@ struct Body<'a> {
     bp: usize,
     pc: usize,
     frame: usize,
+    jump_state: Option<(usize, usize)>,
+    jump_sites: usize,
 }
 
 pub(super) fn emit(f: &Function, module: &mut Module) -> Result<Vec<u8>, String> {
@@ -31,12 +34,20 @@ pub(super) fn emit(f: &Function, module: &mut Module) -> Result<Vec<u8>, String>
         bp: params,
         pc: params + 1,
         frame: f.frame_size,
+        jump_state: None,
+        jump_sites: 0,
     };
     let graph = Graph::build(&f.body);
+    b.dispatch(&graph, 0, graph.blocks.len())?;
+    let dispatch = std::mem::take(&mut b.code);
     b.i32(graph.resolve(graph.entry)?);
     b.set(b.pc);
     b.code.extend([0x03, 0x40]); // loop dispatch
-    b.dispatch(&graph, 0, graph.blocks.len())?;
+    if b.jump_state.is_some() {
+        b.catching_dispatch(dispatch);
+    } else {
+        b.code.extend(dispatch);
+    }
     b.code.extend([0x0c, 0, 0x0b, 0x00, 0x0b]);
     let body = std::mem::take(&mut b.code);
     b.index(0x23, 0);
@@ -564,6 +575,15 @@ impl Body<'_> {
         let Type::Function(sig) = *p else {
             return Err("invalid function pointer".into());
         };
+        if let Expr::Function(name, _) = callee {
+            if !self.module.ids.contains_key(&self.module.symbol(name)) {
+                match (name.as_str(), args) {
+                    ("setjmp", [(buf, _)]) => return self.save_jump(buf),
+                    ("longjmp", [(buf, _), (value, _)]) => return self.restore_jump(buf, value),
+                    _ => (),
+                }
+            }
+        }
         let named = if sig.prototype {
             sig.params.len()
         } else {
@@ -605,7 +625,13 @@ impl Body<'_> {
                 positions.push(size);
                 size += t.size();
             }
-            let offset = self.reserve(size.next_multiple_of(8), 8)?;
+            let align = extra
+                .iter()
+                .map(|(_, t)| t.align())
+                .max()
+                .unwrap_or(1)
+                .max(8);
+            let offset = self.reserve(size.next_multiple_of(align), align)?;
             for ((e, t), pos) in extra.iter().zip(positions) {
                 self.local_addr(offset - pos);
                 self.expr(e)?;
@@ -689,6 +715,16 @@ impl Body<'_> {
                     self.load(&ty)?;
                 }
                 let v = self.save(I64);
+                if *post && extended(&ty) {
+                    let snapshot = self.reserve(16, 16)?;
+                    self.local_addr(snapshot);
+                    self.get(a);
+                    self.i32(16);
+                    self.copy();
+                    self.local_addr(snapshot);
+                    self.code.push(0xad);
+                    self.set(v);
+                }
                 self.get(a);
                 self.get(v);
                 if extended(&ty) {

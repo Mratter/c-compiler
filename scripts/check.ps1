@@ -31,6 +31,13 @@ try {
     if ($LASTEXITCODE) { throw 'Rust sysroot lookup failed' }
     & python -B "$PSScriptRoot/wasm_suites.py" (Join-Path $meta.target_directory "debug/$($meta.packages[0].name).exe") $sysroot
     if ($LASTEXITCODE) { throw 'WebAssembly suite runner failed' }
+    & $cargo build --locked --release --target wasm32-unknown-unknown
+    if ($LASTEXITCODE) { throw 'Browser compiler build failed' }
+    & python -B "$PSScriptRoot/build_web.py" (Join-Path $meta.target_directory "debug/$($meta.packages[0].name).exe") `
+        (Join-Path $meta.target_directory "wasm32-unknown-unknown/release/$($meta.packages[0].name).wasm") $sysroot
+    if ($LASTEXITCODE) { throw 'Playground asset build failed' }
+    & python -B "$PSScriptRoot/browser.py"
+    if ($LASTEXITCODE) { throw 'Browser playground verification failed' }
     & python "$PSScriptRoot/benchmark_report.py"
     if ($LASTEXITCODE) { throw 'Benchmark report generation failed' }
 } finally {

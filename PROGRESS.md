@@ -1,14 +1,15 @@
 # Progress
 
-M3 has native execution evidence for all four real programs. M1 and M2 still have
-outside-suite failures. Run `./scripts/check.ps1` from PowerShell with the pinned
-Docker image available locally.
+M3 has native execution evidence for all four real programs. M7 runs in Edge
+from a static directory. Run `./scripts/check.ps1` from PowerShell with Docker
+Desktop running. The current suite reports were produced by `scripts/suites.py`
+and `scripts/wasm_suites.py`.
 
-| x86-64 Linux, optimizations off | Passed | Total | Other outcomes |
-| --- | ---: | ---: | --- |
-| c-testsuite | 211 | 220 | 9 translation rejected |
-| gcc-execute | 986 | 1779 | 5 execution failed, 1 link failed, 331 translation rejected, 456 unsupported harness |
-| regressions | 19 | 19 | All passed |
+| Back end | c-testsuite | GCC execute | Project regressions |
+| --- | ---: | ---: | ---: |
+| x86-64, -O0 | 215/220 | 1091/1779 | 19/19 |
+| x86-64, -O2 | 215/220 | 1072/1779 | 19/19 |
+| wasm32, -O0 | 211/220 | 1067/1779 | 14/19 |
 
 The raw reports in `results/` identify the compiler and image by digest. Both zlib
 builds pass its example, coverage and gzip interoperability checks. Both Lua builds
@@ -19,15 +20,22 @@ with 1534 passing cases and 13 prerequisite skips. The TAP records identify each
 
 ## Resume here
 
-1. Extend the GCC harness to run the IEEE and builtins sub-suites. Continue working
-   through the remaining declaration, extended integer and ABI failures.
-2. Grow the optimizer beyond straight-line integer expressions. Current -O2 code
-   folds constants, merges repeated expressions, discards dead definitions and
-   allocates registers or frame slots from live intervals. Control flow, calls and
-   floating-point operations still use the direct x86 emitter. Compare every change
-   against both native suite reports, the Csmith report and the real-program timings.
-3. Implement WebAssembly code generation and run the same outside suites. The
-   browser build, Lua and SQLite demos, browser automation and the pipeline tour follow.
+1. Extend SSA beyond pure integer expressions. The current within-expression passes
+   fold constants, reuse expressions and allocate registers from live intervals.
+   Check optimized output for all native workloads and add per-pass measurements.
+2. Work through remaining ABI, VLA, declaration and GNU extension failures.
+   Both native reports include the IEEE and builtins sub-suites. See the individual
+   failure reasons before choosing a compiler or harness change.
+3. Expand differential coverage, update benchmarks and finish the guided pipeline tour.
+   The first Csmith run generated 128 programs. For 115, both project levels and
+   all four reference builds agreed. The other 13 produced no oracle checksum.
+
+`scripts/browser.py` passed seven cases in Edge. These cover C execution, an
+invalid declaration use, nested longjmp, Lua arithmetic and protected errors,
+and two SQLite workloads. The HTTP server serves static files on loopback.
+`scripts/build_web.py` records the exact demo sources and hashes. Lua and SQLite
+are compiled with the project compiler. The browser SQLite VFS uses memory.
+The WASI runtime cannot run shell commands or open host files in the browser.
 
 ## Decisions and failures
 
@@ -57,4 +65,4 @@ with 1534 passing cases and 13 prerequisite skips. The TAP records identify each
   finds Cargo under the user profile and uses the bundled Rust linker to build a
   static Linux compiler from Windows. A rerun waited on the machine-wide package
   cache. The script now keeps its Cargo cache in `target/cargo-home/`.
-- Execution has been checked on x86-64 Linux. See the resume list for open targets.
+- WebAssembly uses one module for project-generated functions and a second for the pinned libc. The linker only packages the prebuilt library. Node runs the suite modules and Edge runs the playground.

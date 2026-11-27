@@ -39,3 +39,24 @@ that image run the execution suites. The check disables container networking and
 limits the container to four CPUs and four GB of RAM. Rust and the suite runner
 also limit parallel work to four jobs. Rustfmt formats the Rust source. Clippy checks it
 for common mistakes during development.
+
+## WebAssembly and the browser
+
+The compiler in `src/wasm/` writes the guest module, including its instruction
+stream, relocations into linear memory, function table and binary sections.
+Its target uses 32-bit pointers and long, and binary128 long double. Rustup's
+wasm32-unknown-unknown target builds the compiler that runs inside the browser.
+
+The separately instantiated C runtime comes from the pinned Debian wasi-libc
+package. `scripts/wasm_runtime.py` uses rust-lld to package the existing archive
+with the Rust toolchain's precompiled scalar arithmetic helpers for binary128.
+Guest C translation units and generated guest code never pass through rust-lld.
+The modules share linear memory and a function table. The reserved ranges live
+in `src/wasm/layout.rs`. The writer follows the [WebAssembly binary format](https://webassembly.github.io/spec/core/binary/modules.html).
+
+Node's WASI preview1 implementation runs the outside suites. The static
+playground supplies output, time, entropy and an empty stdin to the same libc.
+The SQLite adapter calls the browser for time and entropy. The Lua host reports
+an unavailable shell, temporary file service and process CPU clock through the
+respective C interfaces. Python Playwright drives the installed Microsoft Edge
+over loopback. The browser test records every request and expected output.

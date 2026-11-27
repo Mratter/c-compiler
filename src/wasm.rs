@@ -85,6 +85,7 @@ struct Module {
     strings: BTreeMap<Vec<u8>, usize>,
     segments: Vec<(usize, Vec<u8>)>,
     end: usize,
+    jump_tag: Option<usize>,
 }
 impl Module {
     fn symbol(&self, name: &str) -> String {
@@ -178,6 +179,11 @@ impl Module {
         let mut s = vec![1, 0];
         unsigned(layout::LIBC_BASE / 65536 + 64, &mut s);
         section(5, s, &mut file);
+        if let Some(ty) = self.jump_tag {
+            let mut tag = vec![1, 0];
+            unsigned(ty, &mut tag);
+            section(13, tag, &mut file);
+        }
         let mut s = vec![2];
         for mutable in [1, 0] {
             s.extend([I32, mutable, 0x41]);
@@ -251,6 +257,7 @@ pub fn emit(units: &[Unit]) -> Result<Vec<u8>, String> {
         strings: BTreeMap::new(),
         segments: Vec::new(),
         end: 1024,
+        jump_tag: None,
     };
     for (scope, unit) in units.iter().enumerate() {
         m.scope = scope;

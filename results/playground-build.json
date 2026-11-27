@@ -1,0 +1,73 @@
+{
+  "compiler_sha256": "1b67b28112f3f8d4321454720958bd597407364093cd97dbaccd120cb3de41a3",
+  "browser_compiler_sha256": "c5beabed63a552abd45ca2328f810981dae5b00117a0361bc58e3e48c9c1dc37",
+  "demos": {
+    "lua": {
+      "source": {
+        "file": "lua-5.4.7.tar.gz",
+        "url": "https://www.lua.org/ftp/lua-5.4.7.tar.gz",
+        "sha256": "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"
+      },
+      "flags": [
+        "-D_WASI_EMULATED_SIGNAL",
+        "-DLUA_USER_H=\"lua_port.h\""
+      ],
+      "units": [
+        "lapi.c",
+        "lcode.c",
+        "lctype.c",
+        "ldebug.c",
+        "ldo.c",
+        "ldump.c",
+        "lfunc.c",
+        "lgc.c",
+        "llex.c",
+        "lmem.c",
+        "lobject.c",
+        "lopcodes.c",
+        "lparser.c",
+        "lstate.c",
+        "lstring.c",
+        "ltable.c",
+        "ltm.c",
+        "lundump.c",
+        "lvm.c",
+        "lzio.c",
+        "lauxlib.c",
+        "lbaselib.c",
+        "lcorolib.c",
+        "ldblib.c",
+        "liolib.c",
+        "lmathlib.c",
+        "loadlib.c",
+        "loslib.c",
+        "lstrlib.c",
+        "ltablib.c",
+        "lutf8lib.c",
+        "linit.c",
+        "lua.c"
+      ],
+      "sha256": "192b89416d7d88cbe1915823573118776c17b76e2f67dcfc4b9aed6b6438c6d8",
+      "bytes": 789412
+    },
+    "sqlite": {
+      "source": {
+        "file": "sqlite-amalgamation-3460100.zip",
+        "url": "https://www.sqlite.org/2024/sqlite-amalgamation-3460100.zip",
+        "sha256": "77823cb110929c2bcb0f5d48e4833b5c59a8a6e40cdea3936b99e199dbbe5784"
+      },
+      "flags": [
+        "-DSQLITE_OS_OTHER=1",
+        "-DSQLITE_THREADSAFE=0",
+        "-DSQLITE_OMIT_LOAD_EXTENSION",
+        "-DSQLITE_TEMP_STORE=3"
+      ],
+      "units": [
+        "sqlite3.c",
+        "sqlite.c"
+      ],
+      "sha256": "10adfda05d567cf631cf65b2a095102362ceb95ab00edeaacb4069b8774c37df",
+      "bytes": 2980722
+    }
+  }
+}
