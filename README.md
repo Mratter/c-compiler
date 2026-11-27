@@ -1,9 +1,14 @@
 # C compiler in Rust
 
-This compiler translates a subset of C to x86-64 Linux assembly. It builds zlib from the pinned release archive and runs its example and inflate coverage
-programs. The runner also exchanges gzip streams with a reference implementation.
-The compiler supports integer and floating-point arithmetic, function pointers,
-structs, unions and variadic calls. Bit-fields and several GNU extensions remain open. The optimizer and WebAssembly back end are pending.
+The compiler emits x86-64 Linux assembly. It builds zlib and the Lua interpreter,
+including Lua's internal test module. The check runs Lua's official suite, exercises
+zlib in both directions against another gzip implementation, and compares SQLite
+queries against the same amalgamation built with GCC. The checked-in JSON records
+each workload and the outcome of every external compiler test.
+
+The front end handles integer and floating-point arithmetic, aggregates, bit-fields,
+function pointers and variadic calls. Designated initializers, several GNU extensions,
+the SSA optimizer and the WebAssembly back end still need work.
 
 Run `./scripts/check.ps1` from PowerShell with Docker Desktop's Linux engine running.
 The first run downloads the pinned test inputs, Rust target and test image. Later runs

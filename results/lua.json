@@ -1,0 +1,369 @@
+{
+  "sources": [
+    {
+      "file": "lua-5.4.7.tar.gz",
+      "url": "https://www.lua.org/ftp/lua-5.4.7.tar.gz",
+      "sha256": "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"
+    },
+    {
+      "file": "lua-5.4.7-tests.tar.gz",
+      "url": "https://www.lua.org/tests/lua-5.4.7-tests.tar.gz",
+      "sha256": "8a4898ffe4c7613c8009327a0722db7a41ef861d526c77c5b46114e59ebf811e"
+    },
+    {
+      "file": "locales-all_2.36-9+deb12u10_amd64.deb",
+      "url": "https://snapshot.debian.org/file/4e9c89bd65246facd2ee3bfb479b47fc60340335",
+      "sha256": "f2ac3f8002f13868f1051c2f88af5344835a3a6aa32259a03ce5123f61124d8d"
+    }
+  ],
+  "compiler_sha256": "ada547af367a101914da2f711556de146fd974230ac86283f39ee89b69dba39a",
+  "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
+  "builds": [
+    {
+      "driver": "gcc",
+      "defines": [
+        "-DLUA_USE_LINUX",
+        "-DLUA_USE_READLINE",
+        "-DLUA_COMPAT_5_3",
+        "-DLUA_USER_H=\"ltests.h\""
+      ],
+      "objects": [
+        {
+          "source": "lua-5.4.7/src/lapi.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lcode.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lctype.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ldebug.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ldo.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ldump.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lfunc.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lgc.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/llex.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lmem.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lobject.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lopcodes.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lparser.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lstate.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lstring.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ltable.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ltm.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lundump.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lvm.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lzio.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lauxlib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lbaselib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lcorolib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ldblib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/liolib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lmathlib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/loadlib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/loslib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lstrlib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ltablib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lutf8lib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/linit.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lua.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/ltests/ltests.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/libs/lib1.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/libs/lib11.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/libs/lib2.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/libs/lib21.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/libs/lib22.c",
+          "status": "passed"
+        }
+      ],
+      "suite": {
+        "name": "all.lua",
+        "status": "passed",
+        "exit": 0,
+        "omissions": []
+      }
+    },
+    {
+      "driver": "/compiler",
+      "defines": [
+        "-DLUA_USE_LINUX",
+        "-DLUA_USE_READLINE",
+        "-DLUA_COMPAT_5_3",
+        "-DLUA_USER_H=\"ltests.h\""
+      ],
+      "objects": [
+        {
+          "source": "lua-5.4.7/src/lapi.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lcode.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lctype.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ldebug.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ldo.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ldump.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lfunc.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lgc.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/llex.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lmem.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lobject.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lopcodes.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lparser.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lstate.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lstring.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ltable.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ltm.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lundump.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lvm.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lzio.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lauxlib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lbaselib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lcorolib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ldblib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/liolib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lmathlib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/loadlib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/loslib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lstrlib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/ltablib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lutf8lib.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/linit.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7/src/lua.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/ltests/ltests.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/libs/lib1.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/libs/lib11.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/libs/lib2.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/libs/lib21.c",
+          "status": "passed"
+        },
+        {
+          "source": "lua-5.4.7-tests/libs/lib22.c",
+          "status": "passed"
+        }
+      ],
+      "suite": {
+        "name": "all.lua",
+        "status": "passed",
+        "exit": 0,
+        "omissions": []
+      }
+    }
+  ]
+}

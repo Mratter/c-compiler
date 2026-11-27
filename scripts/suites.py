@@ -113,6 +113,9 @@ def main():
                   image=(REPO / "scripts/image.txt").read_text().strip(),
                   sources=[p for p in pins if "suite_path" in p], regressions=regression, suites=suites)
     out = Path("/results/x86-64.json")
+    report["record_abi"] = programs.record_abi(REPO/"tests/abi", include_flags)
+    if any(r["status"] != "passed" for r in report["record_abi"]):
+        raise RuntimeError(report["record_abi"])
     write_json(out, report)
     zlib_pin = next(p for p in pins if p["file"].startswith("zlib-"))
     zlib = dict(source=zlib_pin, compiler_sha256=report["compiler_sha256"], image=report["image"],
@@ -125,6 +128,29 @@ def main():
         print(f"zlib {build['driver']}: {objects}/{len(build['objects'])} objects, {tests}/{len(build['tests'])} workloads")
     if any(t["status"] != "passed" for t in zlib["builds"][0]["tests"]):
         raise RuntimeError("GCC reference build or upstream zlib workload failed")
+    lua_inputs = [p for p in pins if p["file"].startswith("lua-")]
+    source, tests = sorted(lua_inputs, key=lambda p: "-tests" in p["file"])
+    locale_pin = next(p for p in pins if p["file"].startswith("locales-all"))
+    lua = dict(sources=[*lua_inputs, locale_pin], compiler_sha256=report["compiler_sha256"], image=report["image"],
+               builds=[programs.lua(ARCHIVES/source["file"], ARCHIVES/tests["file"], include_flags, d, ARCHIVES/locale_pin["file"])
+                       for d in ("gcc", "/compiler")])
+    write_json(Path("/results/lua.json"), lua)
+    for build in lua["builds"]:
+        count = sum(r["status"] == "passed" for r in build["objects"])
+        print(f"Lua {build['driver']}: {count}/{len(build['objects'])} objects, all.lua {build['suite']['status']}")
+    if lua["builds"][0]["suite"]["status"] != "passed":
+        raise RuntimeError(f"Lua reference failed: {lua['builds'][0]['suite']}")
+    sqlite_pin = next(p for p in pins if p["file"].startswith("sqlite-amalgamation"))
+    sqlite = dict(source=sqlite_pin, compiler_sha256=report["compiler_sha256"], image=report["image"],
+                  builds=[programs.sqlite(ARCHIVES/sqlite_pin["file"], REPO/"tests/sqlite/workload.c",
+                                          include_flags, d) for d in ("gcc", "/compiler")])
+    reference, candidate = (b["workload"] for b in sqlite["builds"])
+    if candidate["status"] == "passed" and candidate["groups"] != reference.get("groups"):
+        candidate["status"] = "reference mismatch"
+    write_json(Path("/results/sqlite.json"), sqlite)
+    if reference["status"] != "passed":
+        raise RuntimeError(f"SQLite reference failed: {reference}")
+    print(f"SQLite workload: GCC {reference['status']}, project {candidate['status']}")
     print("suite            backend       passed / total")
     for suite in [*suites, regression]:
         print(f"{suite['name']:16} x86-64-linux  {suite['passed']:5} / {suite['total']}")

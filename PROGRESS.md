@@ -5,9 +5,9 @@ from PowerShell with the Docker Desktop Linux engine running.
 
 | x86-64 Linux, optimizations off | Passed | Total | Other outcomes |
 | --- | ---: | ---: | --- |
-| c-testsuite single-exec | 190 | 220 | 30 translation rejected |
-| GCC torture execute | 516 | 1779 | 1 execution failed, 1 link failed, 805 translation rejected, 456 unsupported harness |
-| Project execution regressions | 14 | 14 | All passed |
+| c-testsuite single-exec | 193 | 220 | 27 translation rejected |
+| GCC torture execute | 609 | 1779 | 5 execution failed, 1 link failed, 708 translation rejected, 456 unsupported harness |
+| Project execution regressions | 16 | 16 | All passed |
 
 The check builds the compiler, runs its Rust tests and executes the generated programs.
 `results/x86-64.json` identifies the compiler binary by SHA-256, records the input and
@@ -26,25 +26,31 @@ The system assembler and linker turn its output into Linux executables.
 
 ## Resume here
 
-1. Build Lua with its matching official suite, including the internal test module
-   and dynamically loaded test libraries. The full check builds all 18 zlib objects
-   and passes upstream example, infcover, and the two-way minigzip interoperability
-   workload with both the project compiler and GCC. See `results/zlib.json`.
-2. Implement bit-field layout and operations. Defining the target integer limits lets
-   several GCC tests exercise branches they previously skipped.
-3. Extend the initializer and declaration rules using the remaining c-testsuite cases.
-   The x86-64 back end now handles float and double arithmetic, register and stack
-   calls, variadic arguments, switch, goto and compound assignments. Long double
-   declarations have the target layout. Evaluating long double values is unsupported.
+1. Build Git from the pinned archive and run upstream repository and command tests.
+   zlib passes all three workloads. Lua builds all 39 objects and finishes its official
+   all.lua suite, including the internal T module and the dynamic libraries. The run
+   reports no locale omissions. SQLite matches the GCC build in all six query groups.
+   See `results/zlib.json`, `results/lua.json` and `results/sqlite.json`.
+2. Extend initializer and declaration support and inspect the remaining c-testsuite
+   and GCC failures. The current back end handles SysV record arguments and returns,
+   named bit-fields, and x87 long double values. The check links mixed-record callers
+   and providers in both directions with GCC.
+3. Bring the SSA optimizer and differential campaign into the default check. Neither
+   has a measured result yet. The WebAssembly target and browser execution follow.
 
 ## Decisions and failures
 
+- Lua's standalone tests require readline to echo the input prompt. Its file tests
+  require a nonseekable stdin. Running with a pipe and the upstream linux-readline
+  settings makes the GCC reference pass. The pinned Debian locales-all package supplies
+  the Portuguese locale used by the decimal, collation and character tests. It was the
+  only new package download during this work.
 - GCC execute 20031003-1 aborts. It expects a particular result for converting
   2147483648.0f to signed int. This is outside the representable range. The case
   counts as an execution failure. The floating regression covers both adjacent
   representable limits. medce-1 needs an optimizer to eliminate a call to link_error.
 - Git is the larger real-program target. Its release archive and the zlib, Lua,
-  Lua test and SQLite archives are pinned. Lua, SQLite and Git builds and workloads are pending.
+  Lua test and SQLite archives are pinned. The Git build and workloads are pending.
 - A fourth argument went missing because the prologue reused rcx while saving the
   preceding parameters. `tests/fourth_argument.c` reproduces the wrong result.
   A C function named rax exposed an assembler syntax error in the function size

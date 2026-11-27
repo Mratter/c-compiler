@@ -1,6 +1,7 @@
-"""Build the upstream static zlib library and its test executables on Linux."""
+"""Build pinned C programs and run their upstream workloads in the Linux test image."""
 import gzip
 import hashlib
+import os
 import re
 import subprocess
 import tempfile
@@ -17,6 +18,45 @@ def failure(stage, result, work):
     return {"status": stage + " failed", "reason": message.strip()[:800] or f"exit {result.returncode}"}
 
 
+def build_object(driver, source, obj, work, flags, includes, label):
+    if driver == "gcc":
+        command = ["gcc", "-O2", "-fPIC", *flags, "-c", source, "-o", obj]
+    else:
+        translated = invoke([driver, *flags, *includes, source], work)
+        if translated.returncode:
+            return dict(source=label, **failure("translation", translated, work))
+        asm = obj.with_suffix(".s")
+        asm.write_bytes(translated.stdout)
+        command = ["gcc", "-x", "assembler", "-c", asm, "-o", obj]
+    result = invoke(command, work)
+    status = failure("object build", result, work) if result.returncode else {"status": "passed"}
+    return dict(source=label, **status)
+
+
+def record_abi(root, includes):
+    rows = []
+    for caller, provider in (("gcc", "/compiler"), ("/compiler", "gcc")):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            row = dict(caller=caller, provider=provider)
+            rows.append(row)
+            for name, driver in (("caller", caller), ("provider", provider)):
+                obj = build_object(driver, root/(name+".c"), work/(name+".o"), work,
+                                   [], includes, name)
+                if obj["status"] != "passed":
+                    row.update(obj)
+                    break
+            else:
+                linked = invoke(["gcc", "-o", "test", "caller.o", "provider.o"], work)
+                if linked.returncode:
+                    row.update(failure("link", linked, work))
+                else:
+                    ran = invoke(["./test"], work)
+                    row.update(status="passed" if ran.returncode == 0 else "execution failed",
+                               exit=ran.returncode)
+    return rows
+
+
 def zlib(archive, includes, driver):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -30,19 +70,8 @@ def zlib(archive, includes, driver):
         sources.extend(Path("test", name + ".c") for name in drivers)
         flags = ["-DHAVE_UNISTD_H", "-DHAVE_STDARG_H", "-I" + str(root)]
         def build(source):
-            obj = work / source.with_suffix(".o").name
-            if driver == "gcc":
-                command = ["gcc", "-O2", *flags, "-c", root/source, "-o", obj]
-            else:
-                translated = invoke([driver, *flags, *includes, root/source], work)
-                if translated.returncode:
-                    return dict(source=str(source), **failure("translation", translated, work))
-                asm = obj.with_suffix(".s")
-                asm.write_bytes(translated.stdout)
-                command = ["gcc", "-x", "assembler", "-c", asm, "-o", obj]
-            result = invoke(command, work)
-            status = failure("object build", result, work) if result.returncode else {"status": "passed"}
-            return dict(source=str(source), **status)
+            return build_object(driver, root/source, work/source.with_suffix(".o").name,
+                                work, flags, includes, str(source))
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             rows = list(pool.map(build, sources))
@@ -73,3 +102,98 @@ def zlib(archive, includes, driver):
                 result = invoke(["./" + name], work)
                 stage.update(failure("execution", result, work) if result.returncode else {"status": "passed"})
         return dict(driver=driver, defines=flags[:2], objects=rows, tests=tests)
+
+def lua(source_archive, test_archive, includes, driver, locales=None):
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        for archive in (source_archive, test_archive):
+            subprocess.run(["tar", "-xf", archive], cwd=work, check=True)
+        src, = work.glob("*/src")
+        suite, = work.glob("*-tests")
+        internal = suite / "ltests"
+        makefile = (src / "Makefile").read_text()
+        sources = [src / Path(obj).with_suffix(".c")
+                   for key in ("CORE_O", "LIB_O", "LUA_O")
+                   for obj in re.search(rf"^{key}=\s*(.+)$", makefile, re.M)[1].split()]
+        sources.append(internal / "ltests.c")
+        libraries = sorted((suite / "libs").glob("*.c"))
+        defines = ["-DLUA_USE_LINUX", "-DLUA_USE_READLINE", "-DLUA_COMPAT_5_3", '-DLUA_USER_H="ltests.h"']
+        flags = [*defines, "-I" + str(src), "-I" + str(internal)]
+
+        def build(source):
+            return build_object(driver, source, work / (source.stem + ".o"), work, flags,
+                                includes, str(source.relative_to(work)))
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            rows = list(pool.map(build, sources + libraries))
+        result = dict(driver=driver, defines=defines, objects=rows,
+                      suite={"name": "all.lua", "status": "blocked on object build"})
+        if not all(row["status"] == "passed" for row in rows):
+            return result
+
+        binary = work / "lua"
+        linked = invoke(["gcc", "-Wl,-E", "-o", binary, *(s.stem + ".o" for s in sources),
+                         "-lm", "-ldl", "-lreadline"], work)
+        if linked.returncode:
+            result["suite"].update(failure("link", linked, work))
+            return result
+        for lib in libraries:
+            # The suite's makefile gives the alternate version of lib2 this filename.
+            name = "lib2-v2.so" if lib.stem == "lib22" else lib.stem + ".so"
+            linked = invoke(["gcc", "-shared", "-o", suite/"libs"/name, lib.stem + ".o"], work)
+            if linked.returncode:
+                result["suite"].update(failure("link", linked, work))
+                return result
+        (suite / "libs/all").touch()
+        env = os.environ.copy()
+        if locales:
+            locale_root = work / "locales"
+            subprocess.run(["dpkg-deb", "-x", locales, locale_root], check=True)
+            env["LOCPATH"] = str(locale_root/"usr/lib/locale")
+        try:
+            ran = subprocess.run([str(binary), "all.lua"], cwd=suite, timeout=900, env=env,
+                                 input=b"", stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT)
+        except subprocess.TimeoutExpired:
+            result["suite"].update(status="timeout")
+            return result
+        output = ran.stdout.decode(errors="replace").replace(str(work), "<build>")
+        result["suite"].update(status="passed" if ran.returncode == 0 and "final OK !!!" in output
+                               else "execution failed", exit=ran.returncode,
+                               omissions=[line.strip() for line in output.splitlines() if "locale not" in line or line.startswith(("+ +", ">>>")) and "skip" in line.lower()])
+        if result["suite"]["status"] != "passed":
+            result["suite"]["diagnostic"] = output[-2000:]
+        return result
+
+def sqlite(archive, client, includes, driver):
+    import zipfile
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        with zipfile.ZipFile(archive) as z:
+            z.extractall(work)
+        src, = work.glob("sqlite-amalgamation-*")
+        sources = [src/"sqlite3.c", client]
+        rows = [build_object(driver, s, work/(s.stem+".o"), work,
+                             ["-I"+str(src)], includes, s.name) for s in sources]
+        result = dict(driver=driver, objects=rows, workload={"status": "blocked on object build"})
+        if any(r["status"] != "passed" for r in rows):
+            return result
+        linked = invoke(["gcc", "-o", "queries", "sqlite3.o", "workload.o",
+                         "-lm", "-ldl", "-pthread"], work)
+        if linked.returncode:
+            result["workload"] = failure("link", linked, work)
+            return result
+        ran = invoke(["./queries"], work)
+        if ran.returncode:
+            result["workload"] = failure("execution", ran, work)
+            return result
+        groups = re.split(rb"^\[([a-z]+)\]\n", ran.stdout, flags=re.M)
+        expected = ["join", "window", "blob", "index", "reopen", "integrity"]
+        names = [name.decode() for name in groups[1::2]]
+        if groups[0] or names != expected or any(not data for data in groups[2::2]):
+            result["workload"] = {"status": "missing or invalid query output"}
+            return result
+        result["workload"] = dict(status="passed", groups=[
+            dict(query=name, rows=len(data.splitlines()), sha256=hashlib.sha256(data).hexdigest())
+            for name, data in zip(names, groups[2::2])])
+        return result
