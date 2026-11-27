@@ -5,9 +5,9 @@ from PowerShell with the Docker Desktop Linux engine running.
 
 | x86-64 Linux, optimizations off | Passed | Total | Other outcomes |
 | --- | ---: | ---: | --- |
-| c-testsuite single-exec | 110 | 220 | 110 rejected during translation |
-| GCC torture execute | 251 | 1779 | 1072 rejected during translation, 456 require unsupported harness features |
-| Project execution regressions | 12 | 12 | All passed |
+| c-testsuite single-exec | 186 | 220 | 34 rejected during translation |
+| GCC torture execute | 493 | 1779 | 828 rejected during translation, one link failure, one execution failure, 456 require unsupported harness features |
+| Project execution regressions | 14 | 14 | All passed |
 
 The check builds the compiler, runs its Rust tests and executes the generated programs.
 `results/x86-64.json` identifies the compiler binary by SHA-256, records the input and
@@ -26,19 +26,23 @@ The system assembler and linker turn its output into Linux executables.
 
 ## Resume here
 
-1. Implement include_next in the preprocessor. Each of the zlib translation units
-   reaches this directive in the pinned limits.h.
-2. Add floating types and code generation. The stdio.h declarations reach glibc's
-   floating type aliases. The compiler already supports qualified integer types, function
-   pointers, scalar stack arguments and integer/pointer variadic access.
-3. Inspect the remaining suite failures and drive the full zlib build. The check
-   now builds the upstream library and three test drivers from its unmodified archive.
-   The GCC reference builds all 18 objects and passes example, infcover and the
-   minigzip interoperability workload. This compiler builds 0/18 and runs 0/3.
-   The per-file diagnostics and reference results are in `results/zlib.json`.
+1. Finish the zlib translation units. The compiler builds 11/18 objects. Incomplete
+   extern arrays, static locals, qualified character-array initializers and the
+   predefined source location macros account for the first errors. The GCC reference
+   passes all three workloads. The project build has yet to link one.
+2. Implement bit-field layout and operations. Defining the target integer limits lets
+   several GCC tests exercise branches they previously skipped.
+3. Extend the initializer and declaration rules using the remaining c-testsuite cases.
+   The x86-64 back end now handles float and double arithmetic, register and stack
+   calls, variadic arguments, switch, goto and compound assignments. Long double
+   declarations have the target layout. Evaluating long double values is unsupported.
 
 ## Decisions and failures
 
+- GCC execute 20031003-1 aborts. It expects a particular result for converting
+  2147483648.0f to signed int. This is outside the representable range. The case
+  counts as an execution failure. The floating regression covers both adjacent
+  representable limits. medce-1 needs an optimizer to eliminate a call to link_error.
 - Git is the larger real-program target. Its release archive and the zlib, Lua,
   Lua test and SQLite archives are pinned. Their builds and workloads are pending.
 - A fourth argument went missing because the prologue reused rcx while saving the

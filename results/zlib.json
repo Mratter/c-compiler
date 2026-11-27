@@ -4,7 +4,7 @@
     "url": "https://zlib.net/fossils/zlib-1.3.1.tar.gz",
     "sha256": "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
   },
-  "compiler_sha256": "83629e4988750bb2daf19a293c3a2f33ca82e71ffd3c29eec16044863e54051a",
+  "compiler_sha256": "5b80f2bca938950e61f40debaa8f2421c2614af3beaf4d794f06b72f6024850e",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "builds": [
     {
@@ -112,93 +112,82 @@
       "objects": [
         {
           "source": "adler32.c",
-          "status": "translation failed",
-          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "crc32.c",
-          "status": "translation failed",
-          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "deflate.c",
           "status": "translation failed",
-          "reason": "deflate.h: zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "reason": "incomplete file-scope array"
         },
         {
           "source": "infback.c",
           "status": "translation failed",
-          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "reason": "expected an identifier, found 'static'"
         },
         {
           "source": "inffast.c",
-          "status": "translation failed",
-          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "inflate.c",
           "status": "translation failed",
-          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "reason": "expected an identifier, found 'static'"
         },
         {
           "source": "inftrees.c",
           "status": "translation failed",
-          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "reason": "array initializer requires braces or a string"
         },
         {
           "source": "trees.c",
           "status": "translation failed",
-          "reason": "deflate.h: zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "reason": "incomplete file-scope array"
         },
         {
           "source": "zutil.c",
-          "status": "translation failed",
-          "reason": "zutil.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "compress.c",
-          "status": "translation failed",
-          "reason": "zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "uncompr.c",
-          "status": "translation failed",
-          "reason": "zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "gzclose.c",
-          "status": "translation failed",
-          "reason": "gzguts.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "gzlib.c",
-          "status": "translation failed",
-          "reason": "gzguts.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "gzread.c",
-          "status": "translation failed",
-          "reason": "gzguts.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "gzwrite.c",
-          "status": "translation failed",
-          "reason": "gzguts.h: zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "test/example.c",
           "status": "translation failed",
-          "reason": "zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "reason": "array initializer requires braces or a string"
         },
         {
           "source": "test/minigzip.c",
-          "status": "translation failed",
-          "reason": "zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "status": "passed"
         },
         {
           "source": "test/infcover.c",
           "status": "translation failed",
-          "reason": "zlib.h: zconf.h: limits.h: syslimits.h: unsupported preprocessing directive #include_next"
+          "reason": "undeclared object '__FILE__'"
         }
       ],
       "tests": [
