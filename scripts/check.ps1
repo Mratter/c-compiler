@@ -1,0 +1,25 @@
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot
+Push-Location $root
+try {
+    & docker version --format '{{.Server.Version}}'
+    if ($LASTEXITCODE) { throw 'Start the Docker Desktop Linux engine, then rerun this script.' }
+    & "$PSScriptRoot/fetch.ps1"
+    $cargo = (Get-Command cargo -ErrorAction SilentlyContinue).Source
+    if (!$cargo) { $cargo = Join-Path $env:USERPROFILE '.cargo/bin/cargo.exe' }
+    & $cargo test --locked -- --test-threads=4
+    if ($LASTEXITCODE) { throw 'Rust tests failed' }
+    $target = 'x86_64-unknown-linux-musl'
+    & $cargo build --locked --target $target
+    if ($LASTEXITCODE) { throw 'Linux compiler build failed' }
+    $meta = & $cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw 'Cargo metadata failed' }
+    $binary = Join-Path $meta.target_directory "$target/debug/$($meta.packages[0].name)"
+    $image = (Get-Content -Raw "$PSScriptRoot/image.txt").Trim()
+    & docker run --rm --platform linux/amd64 --cpus 4 --memory 4g --memory-swap 4g --network none `
+        --mount "type=bind,source=$root,target=/repo,readonly" `
+        --mount "type=bind,source=$binary,target=/compiler,readonly" `
+        --mount "type=bind,source=$root/results,target=/results" `
+        $image python3 -B /repo/scripts/suites.py
+    if ($LASTEXITCODE) { throw 'Linux suite runner failed' }
+} finally { Pop-Location }
