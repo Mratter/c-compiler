@@ -36,9 +36,15 @@ pub struct Function {
     pub body: Stmt,
 }
 
+#[derive(Clone)]
+enum Binding {
+    Local(Local),
+    Alias(Type),
+}
+
 struct Parser<'a> {
     tokens: &'a [&'a str],
-    scopes: Vec<HashMap<String, Local>>,
+    scopes: Vec<HashMap<String, Binding>>,
     signatures: HashMap<String, (Type, Vec<Type>)>,
     defined: HashSet<String>,
     globals: BTreeMap<String, Object>,
@@ -50,7 +56,7 @@ struct Parser<'a> {
 pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
     let mut p = Parser {
         tokens,
-        scopes: Vec::new(),
+        scopes: vec![HashMap::new()],
         signatures: HashMap::new(),
         defined: HashSet::new(),
         globals: BTreeMap::new(),
@@ -63,6 +69,7 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
         if let Some(function) = p.external_declaration()? {
             functions.push(function);
         }
+        p.scopes.truncate(1);
     }
     Ok(Unit {
         globals: p.globals,
@@ -93,19 +100,30 @@ impl<'a> Parser<'a> {
 
     fn identifier(&mut self) -> Result<String, String> {
         let token = self.peek();
-        const KEYWORDS: &str = "auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while";
+        const KEYWORDS: &str = "auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Alignas _Alignof _Atomic _Bool _Complex _Generic _Imaginary _Noreturn _Static_assert _Thread_local";
         let valid = token.as_bytes()[0].is_ascii_alphabetic() || token.starts_with('_');
-        if !valid
-            || KEYWORDS.split_whitespace().any(|k| k == token)
-            || token.starts_with('_') && token.as_bytes().get(1).is_some_and(u8::is_ascii_uppercase)
-        {
+        if !valid || KEYWORDS.split_whitespace().any(|k| k == token) {
             return Err(format!("expected an identifier, found '{token}'"));
         }
         self.take(token);
         Ok(token.into())
     }
 
+    fn binding(&self, name: &str) -> Option<&Binding> {
+        self.scopes.iter().rev().find_map(|scope| scope.get(name))
+    }
+
+    fn starts_type(&self) -> bool {
+        matches!(self.peek(), "int" | "char" | "void")
+            || matches!(self.binding(self.peek()), Some(Binding::Alias(_)))
+    }
+
     fn base_type(&mut self) -> Result<Type, String> {
+        if let Some(Binding::Alias(ty)) = self.binding(self.peek()) {
+            let ty = ty.clone();
+            self.take(self.peek());
+            return Ok(ty);
+        }
         if self.take("void") {
             Ok(Type::Void)
         } else if self.take("char") {
@@ -138,20 +156,32 @@ impl<'a> Parser<'a> {
             offset: self.frame_size,
             ty,
         };
-        scope.insert(name, local.clone());
+        scope.insert(name, Binding::Local(local.clone()));
         Ok(local)
     }
 
-    fn object_type(&mut self, mut ty: Type) -> Result<Type, String> {
+    fn object_type(&mut self, ty: Type) -> Result<Type, String> {
         if ty == Type::Void {
             return Err("object has void type".into());
         }
+        self.array_suffix(ty)
+    }
+
+    fn array_suffix(&mut self, mut ty: Type) -> Result<Type, String> {
         if self.take("[") {
+            if ty == Type::Void {
+                return Err("array element has void type".into());
+            }
             let text = self.peek();
             let n = integer(text)?;
             self.take(text);
             self.expect("]")?;
-            if n <= 0 || ty.size() * n as usize >= i32::MAX as usize {
+            if n <= 0
+                || ty
+                    .size()
+                    .checked_mul(n as usize)
+                    .is_none_or(|size| size >= i32::MAX as usize)
+            {
                 return Err("unsupported array bound".into());
             }
             ty = Type::Array(Box::new(ty), n as usize);
@@ -159,7 +189,39 @@ impl<'a> Parser<'a> {
         Ok(ty)
     }
 
+    fn typedef(&mut self) -> Result<(), String> {
+        let base = self.base_type()?;
+        loop {
+            let ty = self.pointers(base.clone());
+            let name = self.identifier()?;
+            let ty = self.array_suffix(ty)?;
+            if self.scopes.len() == 1
+                && (self.globals.contains_key(&name) || self.signatures.contains_key(&name))
+            {
+                return Err(format!(
+                    "'{name}' already declared as an object or function"
+                ));
+            }
+            let scope = self.scopes.last_mut().unwrap();
+            if scope
+                .get(&name)
+                .is_some_and(|binding| !matches!(binding,Binding::Alias(prev) if *prev==ty))
+            {
+                return Err(format!("conflicting typedef '{name}'"));
+            }
+            scope.insert(name, Binding::Alias(ty));
+            if !self.take(",") {
+                break;
+            }
+        }
+        self.expect(";")
+    }
+
     fn external_declaration(&mut self) -> Result<Option<Function>, String> {
+        if self.take("typedef") {
+            self.typedef()?;
+            return Ok(None);
+        }
         let external = self.take("extern");
         let internal = self.take("static");
         if external && internal {
@@ -173,6 +235,9 @@ impl<'a> Parser<'a> {
             let mut ty = result;
             loop {
                 let object_type = self.object_type(ty)?;
+                if self.scopes[0].contains_key(&name) {
+                    return Err(format!("'{name}' already declared as typedef"));
+                }
                 if self.signatures.contains_key(&name) {
                     return Err(format!("'{name}' already declared as function"));
                 }
@@ -215,6 +280,12 @@ impl<'a> Parser<'a> {
             self.expect(";")?;
             return Ok(None);
         }
+        if matches!(result, Type::Array(..)) {
+            return Err("function cannot return an array".into());
+        }
+        if self.scopes[0].contains_key(&name) {
+            return Err(format!("'{name}' already declared as typedef"));
+        }
         if self.globals.contains_key(&name) {
             return Err(format!("'{name}' already declared as object"));
         }
@@ -224,26 +295,35 @@ impl<'a> Parser<'a> {
             }
             self.internal.insert(name.clone());
         }
-        self.scopes = vec![HashMap::new()];
+        self.scopes.push(HashMap::new());
         self.frame_size = 0;
         self.result = result.clone();
         let mut types = Vec::new();
         let mut params = Vec::new();
         let old_style = self.peek() == ")";
-        let no_params = self.tokens.starts_with(&["void", ")"]);
-        if no_params {
-            self.take("void");
-        }
-        if !old_style && !no_params {
+        if !old_style {
             loop {
                 let base = self.base_type()?;
-                let ty = self.pointers(base);
+                let mut ty = self.pointers(base);
                 if ty == Type::Void {
+                    if types.is_empty() && self.peek() == ")" {
+                        break;
+                    }
                     return Err("parameter has void type".into());
                 }
-                if self.peek() != "," && self.peek() != ")" {
-                    let param = self.identifier()?;
-                    params.push(self.declare(param, ty.clone())?);
+                let param = if matches!(self.peek(), "," | ")" | "[") {
+                    None
+                } else {
+                    Some(self.identifier()?)
+                };
+                if self.tokens.starts_with(&["[", "]"]) {
+                    self.tokens = &self.tokens[2..];
+                    ty = Type::Pointer(Box::new(ty));
+                } else {
+                    ty = self.array_suffix(ty)?.decay();
+                }
+                if let Some(name) = param {
+                    params.push(self.declare(name, ty.clone())?);
                 }
                 types.push(ty);
                 if !self.take(",") {
@@ -292,7 +372,9 @@ impl<'a> Parser<'a> {
     fn block(&mut self) -> Result<Stmt, String> {
         let mut items = Vec::new();
         while !self.take("}") {
-            if matches!(self.peek(), "int" | "char" | "void") {
+            if self.take("typedef") {
+                self.typedef()?;
+            } else if self.starts_type() {
                 let base = self.base_type()?;
                 loop {
                     let ty = self.pointers(base.clone());
@@ -499,7 +581,13 @@ impl<'a> Parser<'a> {
             return integer(token).map(Expr::Int);
         }
         let name = self.identifier()?;
-        let local = self.scopes.iter().rev().find_map(|s| s.get(&name)).cloned();
+        let local = match self.binding(&name) {
+            Some(Binding::Local(var)) => Some(var.clone()),
+            Some(Binding::Alias(_)) => {
+                return Err(format!("type name '{name}' used as an expression"));
+            }
+            None => None,
+        };
         if self.take("(") {
             if local.is_some() {
                 return Err(format!("called local integer '{name}'"));

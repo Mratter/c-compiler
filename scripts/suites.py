@@ -1,4 +1,5 @@
 """Run the pinned execution suites in the Linux test image."""
+import hashlib
 import json
 import re
 import subprocess
@@ -97,6 +98,7 @@ def main():
         suites = [run_suite("c-testsuite", croot, croot.glob("*.c"), include_flags),
                   run_suite("gcc-execute", groot, gcc_cases, include_flags)]
     report = dict(backend="x86-64-linux", optimization="off", include_dirs=include_dirs,
+                  compiler_sha256=hashlib.sha256(Path("/compiler").read_bytes()).hexdigest(),
                   image=(REPO / "scripts/image.txt").read_text().strip(),
                   sources=[p for p in pins if "suite_path" in p], regressions=regression, suites=suites)
     out = Path("/results/x86-64.json")
@@ -105,7 +107,7 @@ def main():
         f.write("\n")
     Path(f.name).replace(out)
     print("suite            backend       passed / total")
-    for suite in suites:
+    for suite in [*suites, regression]:
         print(f"{suite['name']:16} x86-64-linux  {suite['passed']:5} / {suite['total']}")
 
 

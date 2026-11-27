@@ -351,7 +351,7 @@ impl Emitter {
                 for reg in ARGUMENTS.iter().take(args.len()).rev() {
                     self.pop(reg);
                 }
-                let pad = self.pushed % 2 != 0;
+                let pad = !self.pushed.is_multiple_of(2);
                 if pad {
                     self.line("sub rsp, 8");
                 }

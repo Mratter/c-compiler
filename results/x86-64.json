@@ -6,6 +6,7 @@
     "/usr/include/x86_64-linux-gnu",
     "/usr/include"
   ],
+  "compiler_sha256": "d7ee15d8d3af9c734f404908d0f76f96e787ee523ff4d261f080886d61d84eef",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "sources": [
     {
@@ -23,10 +24,10 @@
   ],
   "regressions": {
     "name": "regressions",
-    "passed": 7,
-    "total": 7,
+    "passed": 8,
+    "total": 8,
     "counts": {
-      "passed": 7
+      "passed": 8
     },
     "cases": [
       {
@@ -56,17 +57,21 @@
       {
         "case": "register_name.c",
         "status": "passed"
+      },
+      {
+        "case": "typedef.c",
+        "status": "passed"
       }
     ]
   },
   "suites": [
     {
       "name": "c-testsuite",
-      "passed": 68,
+      "passed": 69,
       "total": 220,
       "counts": {
-        "passed": 68,
-        "translation rejected": 152
+        "passed": 69,
+        "translation rejected": 151
       },
       "cases": [
         {
@@ -159,8 +164,7 @@
         },
         {
           "case": "00022.c",
-          "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "status": "passed"
         },
         {
           "case": "00023.c",
@@ -169,7 +173,7 @@
         {
           "case": "00024.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "00025.c",
@@ -239,7 +243,7 @@
         {
           "case": "00040.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00041.c",
@@ -268,7 +272,7 @@
         {
           "case": "00046.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "00047.c",
@@ -318,7 +322,7 @@
         {
           "case": "00056.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00057.c",
@@ -407,7 +411,7 @@
         {
           "case": "00077.c",
           "status": "translation rejected",
-          "reason": "expected ')', found '['"
+          "reason": "expected an identifier, found 'sizeof'"
         },
         {
           "case": "00078.c",
@@ -472,7 +476,7 @@
         {
           "case": "00091.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "00092.c",
@@ -509,7 +513,7 @@
         {
           "case": "00099.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "00100.c",
@@ -531,7 +535,7 @@
         {
           "case": "00104.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__INT_LEAST8_TYPE__'"
         },
         {
           "case": "00105.c",
@@ -546,7 +550,7 @@
         {
           "case": "00107.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "unsupported integer constant '('"
         },
         {
           "case": "00108.c",
@@ -631,7 +635,7 @@
         {
           "case": "00125.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00126.c",
@@ -649,7 +653,7 @@
         {
           "case": "00129.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "00130.c",
@@ -659,12 +663,12 @@
         {
           "case": "00131.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00132.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00133.c",
@@ -764,12 +768,12 @@
         {
           "case": "00153.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "00154.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00155.c",
@@ -779,252 +783,252 @@
         {
           "case": "00156.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00157.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00158.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00159.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00160.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00161.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00162.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '['"
+          "reason": "unsupported integer constant 'const'"
         },
         {
           "case": "00163.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00164.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00165.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00166.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00167.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00168.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00169.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00170.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00171.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00172.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00173.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00174.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00175.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00176.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00177.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00178.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00179.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00180.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00181.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00182.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00183.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00184.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00185.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00186.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00187.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00188.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00189.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00190.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00191.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00192.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00193.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00194.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00195.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00196.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00197.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00198.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00199.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00200.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00201.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00202.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00203.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00204.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "00205.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00206.c",
@@ -1034,12 +1038,12 @@
         {
           "case": "00207.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00208.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00209.c",
@@ -1049,7 +1053,7 @@
         {
           "case": "00210.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "00211.c",
@@ -1059,7 +1063,7 @@
         {
           "case": "00212.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00213.c",
@@ -1079,7 +1083,7 @@
         {
           "case": "00216.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "00217.c",
@@ -1094,7 +1098,7 @@
         {
           "case": "00219.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "00220.c",
@@ -1105,18 +1109,18 @@
     },
     {
       "name": "gcc-execute",
-      "passed": 73,
+      "passed": 75,
       "total": 1779,
       "counts": {
-        "passed": 73,
-        "translation rejected": 1250,
+        "passed": 75,
+        "translation rejected": 1248,
         "unsupported harness": 456
       },
       "cases": [
         {
           "case": "20000112-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20000113-1.c",
@@ -1153,7 +1157,7 @@
         {
           "case": "20000227-1.c",
           "status": "translation rejected",
-          "reason": "/tmp/tmpaf1j4779/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
+          "reason": "/tmp/tmppd1p9mmr/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
         },
         {
           "case": "20000313-1.c",
@@ -1168,7 +1172,7 @@
         {
           "case": "20000314-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20000314-3.c",
@@ -1238,7 +1242,7 @@
         {
           "case": "20000519-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "20000519-2.c",
@@ -1263,7 +1267,7 @@
         {
           "case": "20000605-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20000605-2.c",
@@ -1326,7 +1330,7 @@
         {
           "case": "20000717-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20000717-2.c",
@@ -1346,7 +1350,7 @@
         {
           "case": "20000717-5.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20000722-1.c",
@@ -1381,7 +1385,7 @@
         {
           "case": "20000801-3.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20000801-4.c",
@@ -1391,7 +1395,7 @@
         {
           "case": "20000808-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20000815-1.c",
@@ -1416,12 +1420,12 @@
         {
           "case": "20000910-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20000910-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20000914-1.c",
@@ -1431,7 +1435,7 @@
         {
           "case": "20000917-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20001009-1.c",
@@ -1471,7 +1475,7 @@
         {
           "case": "20001026-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20001027-1.c",
@@ -1561,12 +1565,12 @@
         {
           "case": "20010116-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20010118-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20010119-1.c",
@@ -1610,7 +1614,7 @@
         {
           "case": "20010224-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'signed'"
         },
         {
           "case": "20010325-1.c",
@@ -1630,7 +1634,7 @@
         {
           "case": "20010409-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "20010422-1.c",
@@ -1645,7 +1649,7 @@
         {
           "case": "20010518-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20010520-1.c",
@@ -1684,12 +1688,12 @@
         {
           "case": "20010904-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20010904-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20010910-1.c",
@@ -1724,7 +1728,7 @@
         {
           "case": "20011024-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "20011109-1.c",
@@ -1738,12 +1742,11 @@
         {
           "case": "20011113-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "20011114-1.c",
-          "status": "translation rejected",
-          "reason": "expected ')', found '['"
+          "status": "passed"
         },
         {
           "case": "20011115-1.c",
@@ -1828,7 +1831,7 @@
         {
           "case": "20020206-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20020213-1.c",
@@ -1868,7 +1871,7 @@
         {
           "case": "20020227-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__complex__'"
         },
         {
           "case": "20020307-1.c",
@@ -1908,7 +1911,7 @@
         {
           "case": "20020402-3.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20020404-1.c",
@@ -1993,7 +1996,7 @@
         {
           "case": "20020615-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20020619-1.c",
@@ -2028,7 +2031,7 @@
         {
           "case": "20020904-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20020911-1.c",
@@ -2052,7 +2055,7 @@
         {
           "case": "20021010-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20021011-1.c",
@@ -2267,7 +2270,7 @@
         {
           "case": "20030714-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '_Bool'"
         },
         {
           "case": "20030715-1.c",
@@ -2376,12 +2379,12 @@
         {
           "case": "20031201-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20031204-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20031211-1.c",
@@ -2401,7 +2404,7 @@
         {
           "case": "20031215-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20031216-1.c",
@@ -2495,12 +2498,12 @@
         {
           "case": "20040411-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'typedef'"
+          "reason": "unsupported integer constant 'i'"
         },
         {
           "case": "20040423-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20040520-1.c",
@@ -2580,7 +2583,7 @@
         {
           "case": "20040823-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20040831-1.c",
@@ -2595,7 +2598,7 @@
         {
           "case": "20041011-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20041019-1.c",
@@ -2605,12 +2608,12 @@
         {
           "case": "20041112-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "20041113-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "20041114-1.c",
@@ -2630,7 +2633,7 @@
         {
           "case": "20041201-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20041210-1.c",
@@ -2675,7 +2678,7 @@
         {
           "case": "20050107-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'enum'"
         },
         {
           "case": "20050111-1.c",
@@ -2685,12 +2688,12 @@
         {
           "case": "20050119-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'enum'"
         },
         {
           "case": "20050119-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'enum'"
         },
         {
           "case": "20050121-1.c",
@@ -2704,27 +2707,27 @@
         {
           "case": "20050125-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20050131-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20050203-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20050215-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20050218-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "20050224-1.c",
@@ -2759,7 +2762,7 @@
         {
           "case": "20050502-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "20050604-1.c",
@@ -2769,7 +2772,7 @@
         {
           "case": "20050607-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "20050613-1.c",
@@ -2858,7 +2861,7 @@
         {
           "case": "20060420-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'float'"
         },
         {
           "case": "20060905-1.c",
@@ -2970,7 +2973,7 @@
         {
           "case": "20071029-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'union'"
         },
         {
           "case": "20071030-1.c",
@@ -3009,7 +3012,7 @@
         {
           "case": "20071213-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "20071216-1.c",
@@ -3034,12 +3037,12 @@
         {
           "case": "20080117-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20080122-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20080222-1.c",
@@ -3074,7 +3077,7 @@
         {
           "case": "20080519-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20080522-1.c",
@@ -3094,7 +3097,7 @@
         {
           "case": "20080719-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20080813-1.c",
@@ -3124,7 +3127,7 @@
         {
           "case": "20090113-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "20090113-2.c",
@@ -3148,7 +3151,7 @@
         {
           "case": "20090527-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'enum'"
         },
         {
           "case": "20090623-1.c",
@@ -3223,12 +3226,12 @@
         {
           "case": "20110418-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20111208-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "20111212-1.c",
@@ -3248,7 +3251,7 @@
         {
           "case": "20120111-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20120207-1.c",
@@ -3278,7 +3281,7 @@
         {
           "case": "20120817-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20120919-1.c",
@@ -3373,17 +3376,17 @@
         {
           "case": "20180112-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__UINT32_TYPE__'"
         },
         {
           "case": "20180131-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'union'"
         },
         {
           "case": "20180226-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "20180921-1.c",
@@ -3423,7 +3426,7 @@
         {
           "case": "20221006-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "20230509-1.c",
@@ -3537,7 +3540,7 @@
         {
           "case": "920501-6.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "920501-7.c",
@@ -3592,7 +3595,7 @@
         {
           "case": "920625-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "920710-1.c",
@@ -3627,7 +3630,7 @@
         {
           "case": "920726-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "920728-1.c",
@@ -3647,7 +3650,7 @@
         {
           "case": "920810-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "920812-1.c",
@@ -3662,7 +3665,7 @@
         {
           "case": "920908-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "920908-2.c",
@@ -3722,7 +3725,7 @@
         {
           "case": "921029-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "921104-1.c",
@@ -3757,7 +3760,7 @@
         {
           "case": "921123-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "921124-1.c",
@@ -3841,7 +3844,7 @@
         {
           "case": "930408-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'enum'"
         },
         {
           "case": "930429-1.c",
@@ -4006,7 +4009,7 @@
         {
           "case": "931004-10.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "931004-11.c",
@@ -4016,7 +4019,7 @@
         {
           "case": "931004-12.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "931004-13.c",
@@ -4026,12 +4029,12 @@
         {
           "case": "931004-14.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "931004-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "931004-3.c",
@@ -4041,7 +4044,7 @@
         {
           "case": "931004-4.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "931004-5.c",
@@ -4051,7 +4054,7 @@
         {
           "case": "931004-6.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "931004-7.c",
@@ -4061,7 +4064,7 @@
         {
           "case": "931004-8.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "931004-9.c",
@@ -4071,7 +4074,7 @@
         {
           "case": "931005-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "931009-1.c",
@@ -4111,7 +4114,7 @@
         {
           "case": "931110-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "931110-2.c",
@@ -4146,7 +4149,7 @@
         {
           "case": "941014-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "941015-1.c",
@@ -4166,7 +4169,7 @@
         {
           "case": "941031-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "941101-1.c",
@@ -4231,7 +4234,7 @@
         {
           "case": "950607-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "950612-1.c",
@@ -4246,7 +4249,7 @@
         {
           "case": "950628-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "950704-1.c",
@@ -4342,17 +4345,17 @@
         {
           "case": "960311-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "960311-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "960311-3.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "960312-1.c",
@@ -4377,7 +4380,7 @@
         {
           "case": "960327-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "960402-1.c",
@@ -4392,7 +4395,7 @@
         {
           "case": "960416-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "960419-1.c",
@@ -4422,7 +4425,7 @@
         {
           "case": "960608-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "960801-1.c",
@@ -4510,7 +4513,7 @@
         {
           "case": "970217-1.c",
           "status": "translation rejected",
-          "reason": "expected ')', found '['"
+          "reason": "unsupported integer constant 'i'"
         },
         {
           "case": "970923-1.c",
@@ -4520,12 +4523,12 @@
         {
           "case": "980205.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "980223.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "980424-1.c",
@@ -4539,7 +4542,7 @@
         {
           "case": "980505-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "980506-1.c",
@@ -4564,7 +4567,7 @@
         {
           "case": "980526-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "980526-3.c",
@@ -4616,7 +4619,7 @@
         {
           "case": "980707-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "980709-1.c",
@@ -4626,7 +4629,7 @@
         {
           "case": "980716-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "980929-1.c",
@@ -4725,7 +4728,7 @@
         {
           "case": "990513-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "990524-1.c",
@@ -4740,7 +4743,7 @@
         {
           "case": "990525-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "990527-1.c",
@@ -4759,7 +4762,7 @@
         {
           "case": "990628-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "990804-1.c",
@@ -4793,17 +4796,17 @@
         {
           "case": "991014-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "991016-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "991019-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "991023-1.c",
@@ -4851,7 +4854,7 @@
         {
           "case": "991216-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "991216-4.c",
@@ -4905,7 +4908,7 @@
         {
           "case": "align-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "align-2.c",
@@ -5483,7 +5486,7 @@
         {
           "case": "const-addr-expr-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "conversion.c",
@@ -5525,7 +5528,7 @@
         {
           "case": "divconst-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "divconst-2.c",
@@ -5560,7 +5563,7 @@
         {
           "case": "enum-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'enum'"
         },
         {
           "case": "enum-2.c",
@@ -5999,7 +6002,7 @@
         {
           "case": "longlong.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "loop-1.c",
@@ -6115,8 +6118,7 @@
         },
         {
           "case": "loop-9.c",
-          "status": "translation rejected",
-          "reason": "expected ')', found '['"
+          "status": "passed"
         },
         {
           "case": "loop-ivopts-1.c",
@@ -6141,17 +6143,17 @@
         {
           "case": "mayalias-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'short'"
         },
         {
           "case": "mayalias-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "mayalias-3.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "medce-1.c",
@@ -6161,7 +6163,7 @@
         {
           "case": "memchr-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "memcpy-1.c",
@@ -6171,27 +6173,27 @@
         {
           "case": "memcpy-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "memcpy-bi.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "memset-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "memset-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "memset-3.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "memset-4.c",
@@ -6236,7 +6238,7 @@
         {
           "case": "nest-stdar-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "nestfunc-1.c",
@@ -6286,7 +6288,7 @@
         {
           "case": "packed-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "packed-aligned.c",
@@ -6321,7 +6323,7 @@
         {
           "case": "pr102134.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr103052.c",
@@ -6331,7 +6333,7 @@
         {
           "case": "pr103209.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr103255.c",
@@ -6346,7 +6348,7 @@
         {
           "case": "pr103405.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "pr103417.c",
@@ -6426,7 +6428,7 @@
         {
           "case": "pr108292.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr108498-1.c",
@@ -6446,7 +6448,7 @@
         {
           "case": "pr109040.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr109778.c",
@@ -6511,17 +6513,17 @@
         {
           "case": "pr110817-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr110817-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr110817-3.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr110914.c",
@@ -6601,7 +6603,7 @@
         {
           "case": "pr114207.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr114396.c",
@@ -6621,7 +6623,7 @@
         {
           "case": "pr115033.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr15262-1.c",
@@ -6641,7 +6643,7 @@
         {
           "case": "pr15296.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__INTPTR_TYPE__'"
         },
         {
           "case": "pr16790-1.c",
@@ -6681,7 +6683,7 @@
         {
           "case": "pr19515.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'union'"
         },
         {
           "case": "pr19606.c",
@@ -6765,17 +6767,17 @@
         {
           "case": "pr22098-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__UINTPTR_TYPE__'"
         },
         {
           "case": "pr22098-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__UINTPTR_TYPE__'"
         },
         {
           "case": "pr22098-3.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__UINTPTR_TYPE__'"
         },
         {
           "case": "pr22141-1.c",
@@ -6900,7 +6902,7 @@
         {
           "case": "pr28403.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr28651.c",
@@ -6910,7 +6912,7 @@
         {
           "case": "pr28778.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr28865.c",
@@ -6965,7 +6967,7 @@
         {
           "case": "pr30185.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr30314.c",
@@ -6995,7 +6997,7 @@
         {
           "case": "pr31448-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr31448.c",
@@ -7030,12 +7032,12 @@
         {
           "case": "pr33631.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'union'"
         },
         {
           "case": "pr33669.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr33779-1.c",
@@ -7050,12 +7052,12 @@
         {
           "case": "pr33870-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr33870.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr33992.c",
@@ -7093,7 +7095,7 @@
         {
           "case": "pr34176.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "pr34415.c",
@@ -7183,7 +7185,7 @@
         {
           "case": "pr36339.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr36343.c",
@@ -7248,7 +7250,7 @@
         {
           "case": "pr38051.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "pr38151.c",
@@ -7288,7 +7290,7 @@
         {
           "case": "pr39100.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr39120.c",
@@ -7343,7 +7345,7 @@
         {
           "case": "pr40493.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'union'"
         },
         {
           "case": "pr40579.c",
@@ -7388,7 +7390,7 @@
         {
           "case": "pr41463.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr41750.c",
@@ -7433,7 +7435,7 @@
         {
           "case": "pr42248.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr42269-2.c",
@@ -7453,7 +7455,7 @@
         {
           "case": "pr42570.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr42614.c",
@@ -7473,7 +7475,7 @@
         {
           "case": "pr42833.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__INT_LEAST8_TYPE__'"
         },
         {
           "case": "pr43008.c",
@@ -7543,7 +7545,7 @@
         {
           "case": "pr44468.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr44555.c",
@@ -7553,7 +7555,7 @@
         {
           "case": "pr44575.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "pr44683.c",
@@ -7578,7 +7580,7 @@
         {
           "case": "pr44942.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "pr45034.c",
@@ -7728,7 +7730,7 @@
         {
           "case": "pr49218.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr49279.c",
@@ -7887,7 +7889,7 @@
         {
           "case": "pr54985.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr55137.c",
@@ -7912,7 +7914,7 @@
         {
           "case": "pr56205.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "pr56250.c",
@@ -8035,7 +8037,7 @@
         {
           "case": "pr58209.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__INTPTR_TYPE__'"
         },
         {
           "case": "pr58277-1.c",
@@ -8169,7 +8171,7 @@
         {
           "case": "pr59413.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr59643.c",
@@ -8204,7 +8206,7 @@
         {
           "case": "pr60454.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr60822.c",
@@ -8214,17 +8216,17 @@
         {
           "case": "pr60960.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr61306-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr61306-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'short'"
         },
         {
           "case": "pr61306-3.c",
@@ -8234,7 +8236,7 @@
         {
           "case": "pr61375.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr61517.c",
@@ -8328,7 +8330,7 @@
         {
           "case": "pr64979.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "pr65053-1.c",
@@ -8343,7 +8345,7 @@
         {
           "case": "pr65170.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr65215-1.c",
@@ -8378,7 +8380,7 @@
         {
           "case": "pr65369.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__INT_LEAST8_TYPE__'"
         },
         {
           "case": "pr65401.c",
@@ -8398,7 +8400,7 @@
         {
           "case": "pr65427.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr65648.c",
@@ -8553,22 +8555,22 @@
         {
           "case": "pr69320-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr69320-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr69320-3.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr69320-4.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr69403.c",
@@ -8578,7 +8580,7 @@
         {
           "case": "pr69447.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr69691.c",
@@ -8632,7 +8634,7 @@
         {
           "case": "pr70903.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr71083.c",
@@ -8661,7 +8663,7 @@
         {
           "case": "pr71626-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__INTPTR_TYPE__'"
         },
         {
           "case": "pr71626-2.c",
@@ -8696,7 +8698,7 @@
         {
           "case": "pr77767.c",
           "status": "translation rejected",
-          "reason": "expected ')', found '['"
+          "reason": "unsupported integer constant 'a'"
         },
         {
           "case": "pr78170.c",
@@ -8866,7 +8868,7 @@
         {
           "case": "pr81913.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__UINT8_TYPE__'"
         },
         {
           "case": "pr82192.c",
@@ -8910,7 +8912,7 @@
         {
           "case": "pr83362.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__UINT8_TYPE__'"
         },
         {
           "case": "pr83383.c",
@@ -8925,7 +8927,7 @@
         {
           "case": "pr84169.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr84339.c",
@@ -8965,7 +8967,7 @@
         {
           "case": "pr85169.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "pr85331.c",
@@ -8990,12 +8992,12 @@
         {
           "case": "pr85582-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr85582-3.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr85756.c",
@@ -9019,12 +9021,12 @@
         {
           "case": "pr86659-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr86659-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr86714.c",
@@ -9091,7 +9093,7 @@
         {
           "case": "pr89826.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr90025.c",
@@ -9150,12 +9152,12 @@
         {
           "case": "pr92618.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "pr92904.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "pr93213.c",
@@ -9175,7 +9177,7 @@
         {
           "case": "pr93434.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "pr93494.c",
@@ -9190,7 +9192,7 @@
         {
           "case": "pr93744-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected ')', found '|='"
         },
         {
           "case": "pr93744-2.c",
@@ -9225,17 +9227,17 @@
         {
           "case": "pr94412.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr94524-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'signed'"
         },
         {
           "case": "pr94524-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'signed'"
         },
         {
           "case": "pr94567.c",
@@ -9245,7 +9247,7 @@
         {
           "case": "pr94591.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr94724.c",
@@ -9350,7 +9352,7 @@
         {
           "case": "pr98474.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'unsigned'"
         },
         {
           "case": "pr98681.c",
@@ -9438,7 +9440,7 @@
         {
           "case": "return-addr.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__UINTPTR_TYPE__'"
         },
         {
           "case": "scal-to-vec1.c",
@@ -9453,7 +9455,7 @@
         {
           "case": "scal-to-vec3.c",
           "status": "translation rejected",
-          "reason": "expected ')', found '['"
+          "reason": "expected an identifier, found 'sizeof'"
         },
         {
           "case": "scope-1.c",
@@ -9483,12 +9485,12 @@
         {
           "case": "simd-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected ';', found '('"
         },
         {
           "case": "simd-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'short'"
         },
         {
           "case": "simd-4.c",
@@ -9498,7 +9500,7 @@
         {
           "case": "simd-5.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'short'"
         },
         {
           "case": "simd-6.c",
@@ -9513,22 +9515,22 @@
         {
           "case": "stdarg-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "stdarg-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "stdarg-3.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "stdarg-4.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "stkalign.c",
@@ -9538,12 +9540,12 @@
         {
           "case": "strcmp-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "strcpy-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "strcpy-2.c",
@@ -9553,12 +9555,12 @@
         {
           "case": "strct-pack-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "strct-pack-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "strct-pack-3.c",
@@ -9568,22 +9570,22 @@
         {
           "case": "strct-pack-4.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "strct-stdarg-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "strct-varg-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "string-opt-17.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__SIZE_TYPE__'"
         },
         {
           "case": "string-opt-18.c",
@@ -9598,7 +9600,7 @@
         {
           "case": "strlen-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "strlen-2.c",
@@ -9668,12 +9670,12 @@
         {
           "case": "struct-ret-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "struct-ret-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "switch-1.c",
@@ -9708,67 +9710,67 @@
         {
           "case": "va-arg-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-10.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-11.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-12.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-13.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-14.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-15.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-16.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-17.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-18.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-19.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-20.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-21.c",
@@ -9778,37 +9780,37 @@
         {
           "case": "va-arg-22.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-23.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-24.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-26.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-4.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-5.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-6.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-7.c",
@@ -9823,17 +9825,17 @@
         {
           "case": "va-arg-9.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-pack-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "va-arg-trap-1.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found '__builtin_va_list'"
         },
         {
           "case": "vfprintf-1.c",
@@ -9908,7 +9910,7 @@
         {
           "case": "widechar-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'long'"
         },
         {
           "case": "widechar-3.c",
@@ -9923,7 +9925,7 @@
         {
           "case": "zero-struct-2.c",
           "status": "translation rejected",
-          "reason": "expected 'int', found 'typedef'"
+          "reason": "expected 'int', found 'struct'"
         },
         {
           "case": "zerolen-1.c",
