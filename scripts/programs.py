@@ -219,6 +219,9 @@ def git(archive, includes, driver):
             result["stages"].append(stage)
             if run.returncode:
                 stage.update(failure("build", run, work))
+                messages = run.stderr.decode(errors="replace").replace(str(work), "<build>").splitlines()
+                stage["reason"] = "\n".join(line for line in messages if not line.startswith("warning:"))[-1800:]
+                stage["objects_built"] = sum(1 for obj in root.rglob("*.o"))
                 return result
         for row in result["tests"]:
             ran = subprocess.run(["sh", row["script"]], cwd=root/"t", env=env,

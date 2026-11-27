@@ -19,7 +19,7 @@ def main(args):
         return subprocess.run(["gcc", *args]).returncode
 
     source = output = None
-    flags = []
+    flags = ["-fpermissive"]
     inputs = iter(args)
     for arg in inputs:
         if arg == "-o":

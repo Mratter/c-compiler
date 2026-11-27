@@ -31,13 +31,13 @@ def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 33))
             def result(driver, flags):
                 try:
                     if driver == compiler:
-                        translated = run([driver, header, *includes, "sample.c"])
+                        translated = run([driver, "-fpermissive", header, *includes, "sample.c"])
                         if translated.returncode:
                             return diagnostic("translation", translated)
                         (work / "sample.s").write_bytes(translated.stdout)
-                        build = run(["gcc", "-x", "assembler", "sample.s", "-o", "sample"])
+                        build = run(["gcc", "-x", "assembler", "sample.s", "-lm", "-o", "sample"])
                     else:
-                        build = run([driver, *flags, header, "sample.c", "-o", "sample"])
+                        build = run([driver, *flags, header, "sample.c", "-lm", "-o", "sample"])
                     if build.returncode:
                         return diagnostic("build", build)
                     ran = run(["./sample"], timeout=5)
@@ -74,5 +74,5 @@ def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 33))
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             rows = list(pool.map(check, seeds))
-    return dict(generator_options=["--seed", "<seed>"], versions=versions, sources=pins,
+    return dict(project_options=["-fpermissive"], generator_options=["--seed", "<seed>"], versions=versions, sources=pins,
                 total=len(rows), counts=dict(sorted(Counter(r["status"] for r in rows).items())), cases=rows)
