@@ -30,6 +30,11 @@ pub fn process(
         ("__WCHAR_TYPE__", "int"),
         ("__WINT_TYPE__", "unsigned int"),
         ("__CHAR_BIT__", "8"),
+        ("__SCHAR_MAX__", "127"),
+        ("__SHRT_MAX__", "32767"),
+        ("__INT_MAX__", "2147483647"),
+        ("__LONG_MAX__", "9223372036854775807L"),
+        ("__LONG_LONG_MAX__", "9223372036854775807LL"),
         ("__SIZEOF_POINTER__", "8"),
         ("__SIZEOF_LONG__", "8"),
         ("__SIZEOF_INT__", "4"),
@@ -53,7 +58,7 @@ pub fn process(
         pp.next_id += 1;
     }
     let mut output = Vec::new();
-    pp.file(source, path, 0, &mut output)?;
+    pp.file(source, path, 0, 0, &mut output)?;
     Ok(output)
 }
 
@@ -70,6 +75,7 @@ impl Preprocessor<'_> {
         source: &str,
         path: &Path,
         depth: usize,
+        next_include: usize,
         output: &mut Vec<String>,
     ) -> Result<(), String> {
         if depth >= 64 {
@@ -144,7 +150,7 @@ impl Preprocessor<'_> {
                 ["undef", name] if macros::identifier(name) => {
                     self.names.remove(*name);
                 }
-                ["include", words @ ..] => {
+                [kind @ ("include" | "include_next"), words @ ..] => {
                     let literal =
                         matches!(words, [t] if t.starts_with('"')) || words.first() == Some(&"<");
                     let expanded;
@@ -161,17 +167,25 @@ impl Preprocessor<'_> {
                         ["<", parts @ .., ">"] if !parts.is_empty() => (false, parts.concat()),
                         _ => return Err("expected a header name after #include".into()),
                     };
-                    let header = path
+                    let next = *kind == "include_next";
+                    let local = path
                         .parent()
-                        .filter(|_| quoted)
+                        .filter(|_| quoted && !next)
+                        .map(|dir| (dir.join(&name), next_include));
+                    let search = self
+                        .includes
+                        .iter()
+                        .enumerate()
+                        .skip(if next { next_include } else { 0 })
+                        .map(|(i, dir)| (dir.join(&name), i + 1));
+                    let (header, resume) = local
                         .into_iter()
-                        .chain(self.includes.iter().map(PathBuf::as_path))
-                        .map(|dir| dir.join(&name))
-                        .find(|p| p.is_file())
+                        .chain(search)
+                        .find(|(p, _)| p.is_file())
                         .ok_or_else(|| format!("header '{name}' not found"))?;
                     let contents = fs::read_to_string(&header)
                         .map_err(|e| format!("reading '{name}': {e}"))?;
-                    self.file(&contents, &header, depth + 1, output)
+                    self.file(&contents, &header, depth + 1, resume, output)
                         .map_err(|e| format!("{name}: {e}"))?;
                 }
                 [] => (),
