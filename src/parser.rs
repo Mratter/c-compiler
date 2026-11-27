@@ -70,6 +70,7 @@ enum Binding {
     Local(Local),
     Alias(Type),
     Enumerator(i32),
+    Object(String, Type),
 }
 
 struct SwitchLabels {
@@ -137,6 +138,18 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
         }
         p.scopes.truncate(1);
         p.tags.truncate(1);
+    }
+    for (name, obj) in &mut p.globals {
+        if obj.defined && obj.ty.size() == 0 {
+            if let Type::Array(_, n) = &mut obj.ty
+                && *n == 0
+            {
+                *n = 1;
+            }
+            if obj.ty.size() == 0 {
+                return Err(format!("incomplete definition of '{name}'"));
+            }
+        }
     }
     Ok(Unit {
         globals: p.globals,
@@ -501,42 +514,7 @@ impl<'a> Parser<'a> {
                 if self.signatures.contains_key(&name) {
                     return Err(format!("'{name}' already declared as function"));
                 }
-                let value = if self.take("=") {
-                    let entries = self.initializer(&mut object_type)?;
-                    let mut data = Vec::new();
-                    for entry in entries {
-                        data.push(Data {
-                            offset: entry.offset,
-                            width: entry.ty.size(),
-                            value: crate::constant::initializer(&entry.expr)?,
-                        });
-                    }
-                    Some(data)
-                } else {
-                    None
-                };
-                if object_type.size() == 0 {
-                    return Err("incomplete file-scope array".into());
-                }
-                let obj = self.globals.entry(name.clone()).or_insert(Object {
-                    ty: object_type.clone(),
-                    internal,
-                    defined: false,
-                    value: None,
-                });
-                if obj.ty != object_type
-                    || (internal && !obj.internal)
-                    || (!external && !internal && obj.internal)
-                {
-                    return Err(format!("conflicting declarations of '{name}'"));
-                }
-                if value.is_some() && obj.value.is_some() {
-                    return Err(format!("duplicate definition of '{name}'"));
-                }
-                obj.defined |= !external || value.is_some();
-                if value.is_some() {
-                    obj.value = value;
-                }
+                self.global_object(name, &mut object_type, internal, external)?;
             }
             if !self.take(",") {
                 break;
@@ -546,12 +524,66 @@ impl<'a> Parser<'a> {
         Ok(None)
     }
 
+    fn global_object(
+        &mut self,
+        name: String,
+        ty: &mut Type,
+        internal: bool,
+        external: bool,
+    ) -> Result<(), String> {
+        if matches!(ty.bare(), Type::Void) {
+            return Err("object has void type".into());
+        }
+        let obj = self.globals.entry(name.clone()).or_insert_with(|| Object {
+            ty: ty.clone(),
+            internal,
+            defined: false,
+            value: None,
+        });
+        if (internal && !obj.internal) || (!external && !internal && obj.internal) {
+            return Err(format!("conflicting linkage of '{name}'"));
+        }
+        if let (Type::Array(a, n), Type::Array(b, m)) = (&obj.ty, &mut *ty)
+            && a == b
+            && *m == 0
+        {
+            *m = *n;
+        }
+        let completing = matches!((&obj.ty,&*ty),(Type::Array(a,0),Type::Array(b,_)) if a==b);
+        if obj.ty != *ty && !completing {
+            return Err(format!("conflicting type of '{name}'"));
+        }
+        obj.ty = ty.clone();
+        obj.defined |= !external;
+        if self.take("=") {
+            let entries = self.initializer(ty)?;
+            let mut data = Vec::new();
+            for entry in entries {
+                data.push(Data {
+                    offset: entry.offset,
+                    width: entry.ty.size(),
+                    value: crate::constant::initializer(&entry.expr)?,
+                });
+            }
+            let obj = self.globals.get_mut(&name).unwrap();
+            if obj.value.is_some() {
+                return Err(format!("duplicate definition of '{name}'"));
+            }
+            obj.ty = ty.clone();
+            obj.value = Some(data);
+            obj.defined = true;
+        }
+        Ok(())
+    }
+
     fn block(&mut self) -> Result<Stmt, String> {
         let mut items = Vec::new();
         while !self.take("}") {
             if self.take("typedef") {
                 self.typedef()?;
-            } else if self.starts_type() {
+            } else if self.starts_type()
+                || matches!(self.peek(), "static" | "extern" | "register" | "auto")
+            {
                 items.push(self.local_declaration()?);
             } else {
                 items.push(self.statement()?);
@@ -562,6 +594,10 @@ impl<'a> Parser<'a> {
 
     fn local_declaration(&mut self) -> Result<Stmt, String> {
         let mut items = Vec::new();
+        let internal = self.take("static");
+        let external = self.take("extern");
+        self.take("register");
+        self.take("auto");
         let base = self.base_type()?;
         if matches!(base, Type::Record(_) | Type::Enumeration(..)) && self.take(";") {
             return Ok(Stmt::Block(items));
@@ -570,19 +606,39 @@ impl<'a> Parser<'a> {
             let d = self.declarator(base.clone(), false)?;
             let name = d.name.unwrap();
             let mut ty = d.ty;
-            if ty.size() == 0 && !matches!(ty, Type::Array(..)) {
-                return Err("incomplete local object".into());
-            }
-            if ty.size() == 0 {
-                self.expect("=")?;
-                let entries = self.initializer(&mut ty)?;
-                let var = self.declare(name, ty)?;
-                items.push(Stmt::Initialize(var, entries));
+            if internal || external {
+                if self.scopes.last().unwrap().contains_key(&name) {
+                    return Err(format!("duplicate local '{name}'"));
+                }
+                let symbol = if internal {
+                    format!(".Lstatic{}", self.label())
+                } else {
+                    name.clone()
+                };
+                self.scopes
+                    .last_mut()
+                    .unwrap()
+                    .insert(name.clone(), Binding::Object(symbol.clone(), ty.clone()));
+                self.global_object(symbol.clone(), &mut ty, internal, external)?;
+                self.scopes
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, Binding::Object(symbol, ty));
             } else {
-                let var = self.declare(name, ty.clone())?;
-                if self.take("=") {
+                if ty.size() == 0 && !matches!(ty, Type::Array(..)) {
+                    return Err("incomplete local object".into());
+                }
+                if ty.size() == 0 {
+                    self.expect("=")?;
                     let entries = self.initializer(&mut ty)?;
+                    let var = self.declare(name, ty)?;
                     items.push(Stmt::Initialize(var, entries));
+                } else {
+                    let var = self.declare(name, ty.clone())?;
+                    if self.take("=") {
+                        let entries = self.initializer(&mut ty)?;
+                        items.push(Stmt::Initialize(var, entries));
+                    }
                 }
             }
             if !self.take(",") {
@@ -611,7 +667,7 @@ impl<'a> Parser<'a> {
         let braces = self.take("{");
         if let Type::Array(elem, count) = ty {
             if self.peek().starts_with('"')
-                && matches!(**elem,Type::Integer(i) if i.rank==integer::Rank::Char)
+                && matches!(elem.bare(),Type::Integer(i) if i.rank==integer::Rank::Char)
             {
                 let Expr::StringLiteral(mut bytes) = self.primary()? else {
                     unreachable!()
@@ -1175,6 +1231,7 @@ impl<'a> Parser<'a> {
             return Ok(expr);
         }
         let local = match self.binding(&name) {
+            Some(Binding::Object(n, t)) => return Ok(Expr::Global(n.clone(), t.clone())),
             Some(Binding::Enumerator(n)) => return Ok(Expr::Int(*n as i64 as u64, Integer::INT)),
             Some(Binding::Local(var)) => Some(var.clone()),
             Some(Binding::Alias(_)) => {

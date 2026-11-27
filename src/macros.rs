@@ -3,6 +3,7 @@ use std::collections::{HashMap, VecDeque};
 #[derive(Clone, PartialEq)]
 struct Token {
     text: String,
+    line: u32,
     space: bool,
     // A token produced while a macro is disabled keeps that fact during rescanning.
     hidden: Vec<usize>,
@@ -12,6 +13,7 @@ impl Token {
     fn new(text: &str, space: bool) -> Self {
         Self {
             text: text.to_owned(),
+            line: 0,
             space,
             hidden: Vec::new(),
         }
@@ -118,6 +120,22 @@ pub fn expand(
     budget: &mut usize,
 ) -> Result<Vec<String>, String> {
     Ok(rescan(spelled(tokens).into(), names, budget, 0)?
+        .into_iter()
+        .map(|t| t.text)
+        .collect())
+}
+
+pub fn expand_lines(
+    tokens: &[&str],
+    lines: &[u32],
+    names: &HashMap<String, Definition>,
+    budget: &mut usize,
+) -> Result<Vec<String>, String> {
+    let mut tokens = spelled(tokens);
+    for (token, line) in tokens.iter_mut().zip(lines) {
+        token.line = *line;
+    }
+    Ok(rescan(tokens.into(), names, budget, 0)?
         .into_iter()
         .map(|t| t.text)
         .collect())
@@ -266,6 +284,10 @@ fn rescan(
         *budget = budget
             .checked_sub(1)
             .ok_or("macro expansion limit exceeded")?;
+        if token.text == "__LINE__" && token.line != 0 {
+            out.push(Token::new(&token.line.to_string(), token.space));
+            continue;
+        }
         let Some(def) = names.get(&token.text) else {
             out.push(token);
             continue;
@@ -300,6 +322,9 @@ fn rescan(
             first.space = token.space;
         }
         for mut t in replacement.into_iter().rev() {
+            if t.line == 0 {
+                t.line = token.line;
+            }
             for id in &hide {
                 if !t.hidden.contains(id) {
                     t.hidden.push(*id);

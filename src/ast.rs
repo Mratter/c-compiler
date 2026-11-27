@@ -398,7 +398,9 @@ impl Expr {
             let valid = match op {
                 "&&" | "||" => true,
                 "==" | "!=" => left == right || left.accepts(&rhs) || right.accepts(&self),
-                "<" | ">" | "<=" | ">=" => left == right,
+                "<" | ">" | "<=" | ">=" => {
+                    matches!((&left,&right),(Type::Pointer(a),Type::Pointer(b)) if a.bare()==b.bare() && !matches!(a.bare(),Type::Function(_)|Type::Void))
+                }
                 _ => false,
             };
             if !valid {

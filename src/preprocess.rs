@@ -81,7 +81,25 @@ impl Preprocessor<'_> {
         if depth >= 64 {
             return Err("include nesting limit exceeded".into());
         }
-        let source = source.replace("\r\n", "\n").replace("\\\n", "");
+        let normalized = source.replace("\r\n", "\n");
+        let mut source = String::new();
+        let mut starts = vec![0];
+        for line in normalized.split_inclusive('\n') {
+            if let Some(part) = line.strip_suffix("\\\n") {
+                source.push_str(part);
+            } else {
+                source.push_str(line);
+            }
+            if line.ends_with('\n') {
+                starts.push(source.len());
+            }
+        }
+        let previous_file = self.names.remove("__FILE__");
+        let previous_line = self.names.remove("__LINE__");
+        self.location_macro("__FILE__", &quote_file(&path.to_string_lossy()))?;
+        self.location_macro("__LINE__", "1")?;
+        let mut adjust = 0i64;
+        let mut pending_lines = Vec::new();
         let tokens = lexer::tokenize(&source)?;
         let mut pending = Vec::new();
         let mut enabled = true;
@@ -89,12 +107,26 @@ impl Preprocessor<'_> {
         for line in tokens.split(|t| *t == "\n") {
             let Some(directive) = line.strip_prefix(&["#"]) else {
                 if enabled {
+                    for word in line {
+                        let offset = word.as_ptr() as usize - source.as_ptr() as usize;
+                        let physical = starts.partition_point(|start| *start <= offset);
+                        pending_lines.push((physical as i64 + adjust) as u32);
+                    }
                     pending.extend_from_slice(line);
                 }
                 continue;
             };
-            output.extend(macros::expand(&pending, &self.names, &mut self.budget)?);
+            output.extend(macros::expand_lines(
+                &pending,
+                &pending_lines,
+                &self.names,
+                &mut self.budget,
+            )?);
             pending.clear();
+            pending_lines.clear();
+            let offset = line[0].as_ptr() as usize - source.as_ptr() as usize;
+            let physical = starts.partition_point(|start| *start <= offset) as i64;
+            self.location_macro("__LINE__", &(physical + adjust).to_string())?;
             match directive {
                 [kind @ ("if" | "ifdef" | "ifndef"), words @ ..] => {
                     let selected = if !enabled {
@@ -147,6 +179,21 @@ impl Preprocessor<'_> {
                     macros::define(&mut self.names, name, body, self.next_id)?;
                     self.next_id += 1;
                 }
+                ["line", words @ ..] => {
+                    let args = macros::expand(words, &self.names, &mut self.budget)?;
+                    let n = args
+                        .first()
+                        .and_then(|s| s.parse::<u32>().ok())
+                        .filter(|n| *n > 0 && *n <= i32::MAX as u32)
+                        .ok_or("invalid #line number")?;
+                    if let Some(name) = args.get(1) {
+                        if args.len() != 2 || !name.starts_with('"') {
+                            return Err("invalid #line filename".into());
+                        }
+                        self.location_macro("__FILE__", name)?;
+                    }
+                    adjust = i64::from(n) - physical - 1;
+                }
                 ["undef", name] if macros::identifier(name) => {
                     self.names.remove(*name);
                 }
@@ -195,9 +242,31 @@ impl Preprocessor<'_> {
         if !conditions.is_empty() {
             return Err("missing #endif".into());
         }
-        output.extend(macros::expand(&pending, &self.names, &mut self.budget)?);
+        output.extend(macros::expand_lines(
+            &pending,
+            &pending_lines,
+            &self.names,
+            &mut self.budget,
+        )?);
+        self.names.remove("__FILE__");
+        self.names.remove("__LINE__");
+        if let Some(old) = previous_file {
+            self.names.insert("__FILE__".into(), old);
+        }
+        if let Some(old) = previous_line {
+            self.names.insert("__LINE__".into(), old);
+        }
         Ok(())
     }
+    fn location_macro(&mut self, name: &str, value: &str) -> Result<(), String> {
+        self.names.remove(name);
+        macros::define(&mut self.names, name, &[value], self.next_id)?;
+        self.next_id += 1;
+        Ok(())
+    }
+}
+fn quote_file(name: &str) -> String {
+    format!("\"{}\"", name.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
 #[cfg(test)]

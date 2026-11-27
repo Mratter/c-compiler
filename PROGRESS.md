@@ -5,8 +5,8 @@ from PowerShell with the Docker Desktop Linux engine running.
 
 | x86-64 Linux, optimizations off | Passed | Total | Other outcomes |
 | --- | ---: | ---: | --- |
-| c-testsuite single-exec | 186 | 220 | 34 rejected during translation |
-| GCC torture execute | 493 | 1779 | 828 rejected during translation, one link failure, one execution failure, 456 require unsupported harness features |
+| c-testsuite single-exec | 190 | 220 | 30 translation rejected |
+| GCC torture execute | 516 | 1779 | 1 execution failed, 1 link failed, 805 translation rejected, 456 unsupported harness |
 | Project execution regressions | 14 | 14 | All passed |
 
 The check builds the compiler, runs its Rust tests and executes the generated programs.
@@ -26,10 +26,10 @@ The system assembler and linker turn its output into Linux executables.
 
 ## Resume here
 
-1. Finish the zlib translation units. The compiler builds 11/18 objects. Incomplete
-   extern arrays, static locals, qualified character-array initializers and the
-   predefined source location macros account for the first errors. The GCC reference
-   passes all three workloads. The project build has yet to link one.
+1. Build Lua with its matching official suite, including the internal test module
+   and dynamically loaded test libraries. The full check builds all 18 zlib objects
+   and passes upstream example, infcover, and the two-way minigzip interoperability
+   workload with both the project compiler and GCC. See `results/zlib.json`.
 2. Implement bit-field layout and operations. Defining the target integer limits lets
    several GCC tests exercise branches they previously skipped.
 3. Extend the initializer and declaration rules using the remaining c-testsuite cases.
@@ -44,7 +44,7 @@ The system assembler and linker turn its output into Linux executables.
   counts as an execution failure. The floating regression covers both adjacent
   representable limits. medce-1 needs an optimizer to eliminate a call to link_error.
 - Git is the larger real-program target. Its release archive and the zlib, Lua,
-  Lua test and SQLite archives are pinned. Their builds and workloads are pending.
+  Lua test and SQLite archives are pinned. Lua, SQLite and Git builds and workloads are pending.
 - A fourth argument went missing because the prologue reused rcx while saving the
   preceding parameters. `tests/fourth_argument.c` reproduces the wrong result.
   A C function named rax exposed an assembler syntax error in the function size

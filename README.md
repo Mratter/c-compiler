@@ -1,8 +1,9 @@
 # C compiler in Rust
 
-This compiler translates a subset of C to x86-64 Linux assembly. It handles functions,
-pointers, arrays and scoped typedefs. Standard library headers still reach unsupported
-floating types and GNU declarations. The optimizer and WebAssembly back end are pending.
+This compiler translates a subset of C to x86-64 Linux assembly. It builds zlib from the pinned release archive and runs its example and inflate coverage
+programs. The runner also exchanges gzip streams with a reference implementation.
+The compiler supports integer and floating-point arithmetic, function pointers,
+structs, unions and variadic calls. Bit-fields and several GNU extensions remain open. The optimizer and WebAssembly back end are pending.
 
 Run `./scripts/check.ps1` from PowerShell with Docker Desktop's Linux engine running.
 The first run downloads the pinned test inputs, Rust target and test image. Later runs

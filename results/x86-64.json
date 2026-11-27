@@ -6,7 +6,7 @@
     "/usr/include/x86_64-linux-gnu",
     "/usr/include"
   ],
-  "compiler_sha256": "5b80f2bca938950e61f40debaa8f2421c2614af3beaf4d794f06b72f6024850e",
+  "compiler_sha256": "e538046dce0e5416990fb370704e969821491f5ba4498dd11cec721f5af011e2",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "sources": [
     {
@@ -91,11 +91,11 @@
   "suites": [
     {
       "name": "c-testsuite",
-      "passed": 186,
+      "passed": 190,
       "total": 220,
       "counts": {
-        "passed": 186,
-        "translation rejected": 34
+        "passed": 190,
+        "translation rejected": 30
       },
       "cases": [
         {
@@ -720,8 +720,7 @@
         },
         {
           "case": "00152.c",
-          "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #line"
+          "status": "passed"
         },
         {
           "case": "00153.c",
@@ -843,8 +842,7 @@
         },
         {
           "case": "00182.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "00183.c",
@@ -904,8 +902,7 @@
         },
         {
           "case": "00197.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "00198.c",
@@ -953,8 +950,7 @@
         },
         {
           "case": "00208.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "00209.c",
@@ -1016,13 +1012,13 @@
     },
     {
       "name": "gcc-execute",
-      "passed": 493,
+      "passed": 516,
       "total": 1779,
       "counts": {
         "execution failed": 1,
         "link failed": 1,
-        "passed": 493,
-        "translation rejected": 828,
+        "passed": 516,
+        "translation rejected": 805,
         "unsupported harness": 456
       },
       "cases": [
@@ -1064,7 +1060,7 @@
         {
           "case": "20000227-1.c",
           "status": "translation rejected",
-          "reason": "/tmp/tmpakweempn/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
+          "reason": "/tmp/tmpi3h7r4g3/gcc-14.2.0/gcc/testsuite/gcc.c-torture/execute/20000227-1.c: stream did not contain valid UTF-8"
         },
         {
           "case": "20000313-1.c",
@@ -1089,13 +1085,11 @@
         },
         {
           "case": "20000403-1.c",
-          "status": "translation rejected",
-          "reason": "incomplete file-scope array"
+          "status": "passed"
         },
         {
           "case": "20000412-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'register'"
+          "status": "passed"
         },
         {
           "case": "20000412-2.c",
@@ -1255,8 +1249,7 @@
         },
         {
           "case": "20000801-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'register'"
+          "status": "passed"
         },
         {
           "case": "20000801-2.c",
@@ -1296,8 +1289,7 @@
         },
         {
           "case": "20000910-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "20000910-2.c",
@@ -1451,8 +1443,7 @@
         },
         {
           "case": "20010206-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported preprocessing directive #line"
+          "status": "passed"
         },
         {
           "case": "20010209-1.c",
@@ -1478,7 +1469,8 @@
         },
         {
           "case": "20010329-1.c",
-          "status": "passed"
+          "status": "translation rejected",
+          "reason": "unsupported pointer operator '>=' or incompatible types"
         },
         {
           "case": "20010403-1.c",
@@ -1729,8 +1721,7 @@
         },
         {
           "case": "20020402-3.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'register'"
+          "status": "passed"
         },
         {
           "case": "20020404-1.c",
@@ -1805,8 +1796,7 @@
         },
         {
           "case": "20020615-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "20020619-1.c",
@@ -1876,8 +1866,7 @@
         },
         {
           "case": "20021111-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "20021113-1.c",
@@ -1912,7 +1901,7 @@
         {
           "case": "20021120-3.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'register'"
+          "reason": "undeclared object '__builtin_sprintf'"
         },
         {
           "case": "20021127-1.c",
@@ -2159,8 +2148,7 @@
         },
         {
           "case": "20031204-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "20031211-1.c",
@@ -2280,7 +2268,7 @@
         {
           "case": "20040625-1.c",
           "status": "translation rejected",
-          "reason": "incomplete file-scope array"
+          "reason": "expected ';', found 's'"
         },
         {
           "case": "20040629-1.c",
@@ -2415,7 +2403,7 @@
         {
           "case": "20041218-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "reason": "undeclared object '__builtin_memset'"
         },
         {
           "case": "20041218-2.c",
@@ -2708,8 +2696,7 @@
         },
         {
           "case": "20071030-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'register'"
+          "status": "passed"
         },
         {
           "case": "20071108-1.c",
@@ -2962,7 +2949,7 @@
         {
           "case": "20120105-1.c",
           "status": "translation rejected",
-          "reason": "incomplete file-scope array"
+          "reason": "expected ';', found 'S'"
         },
         {
           "case": "20120111-1.c",
@@ -3810,8 +3797,7 @@
         },
         {
           "case": "931110-2.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "931208-1.c",
@@ -3955,8 +3941,7 @@
         },
         {
           "case": "950809-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "950906-1.c",
@@ -4204,8 +4189,7 @@
         },
         {
           "case": "980505-2.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "980506-1.c",
@@ -4278,8 +4262,7 @@
         },
         {
           "case": "980707-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "980709-1.c",
@@ -4300,8 +4283,7 @@
         },
         {
           "case": "981019-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "981130-1.c",
@@ -4363,7 +4345,7 @@
         {
           "case": "990326-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "reason": "expected ';', found ':'"
         },
         {
           "case": "990404-1.c",
@@ -4407,7 +4389,7 @@
         {
           "case": "990628-1.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "reason": "undeclared object '__builtin_memset'"
         },
         {
           "case": "990804-1.c",
@@ -4574,13 +4556,11 @@
         },
         {
           "case": "arith-rand-ll.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "arith-rand.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "ashldi-1.c",
@@ -5726,8 +5706,7 @@
         },
         {
           "case": "loop-ivopts-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "loop-ivopts-2.c",
@@ -5765,7 +5744,7 @@
         {
           "case": "memchr-1.c",
           "status": "translation rejected",
-          "reason": "array initializer requires braces or a string"
+          "reason": "undeclared object '__builtin_printf'"
         },
         {
           "case": "memcpy-1.c",
@@ -6208,7 +6187,7 @@
         {
           "case": "pr114552.c",
           "status": "translation rejected",
-          "reason": "incomplete file-scope array"
+          "reason": "expected ';', found 'S'"
         },
         {
           "case": "pr114965.c",
@@ -6510,7 +6489,7 @@
         {
           "case": "pr29006.c",
           "status": "translation rejected",
-          "reason": "incomplete file-scope array"
+          "reason": "expected ';', found 's'"
         },
         {
           "case": "pr29156.c",
@@ -7300,7 +7279,7 @@
         {
           "case": "pr49768.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "reason": "expected an identifier, found ':'"
         },
         {
           "case": "pr49886.c",
@@ -7511,7 +7490,7 @@
         {
           "case": "pr57344-1.c",
           "status": "translation rejected",
-          "reason": "incomplete file-scope array"
+          "reason": "expected ';', found 'S'"
         },
         {
           "case": "pr57344-2.c",
@@ -7521,12 +7500,12 @@
         {
           "case": "pr57344-3.c",
           "status": "translation rejected",
-          "reason": "incomplete file-scope array"
+          "reason": "expected ';', found 'S'"
         },
         {
           "case": "pr57344-4.c",
           "status": "translation rejected",
-          "reason": "incomplete file-scope array"
+          "reason": "expected ';', found 'S'"
         },
         {
           "case": "pr57568.c",
@@ -7634,8 +7613,7 @@
         },
         {
           "case": "pr58831.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__FILE__'"
+          "status": "passed"
         },
         {
           "case": "pr58943.c",
@@ -8543,7 +8521,7 @@
         {
           "case": "pr86714.c",
           "status": "translation rejected",
-          "reason": "array initializer requires braces or a string"
+          "reason": "string initializer too long"
         },
         {
           "case": "pr86844.c",
@@ -8698,7 +8676,7 @@
         {
           "case": "pr93494.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'register'"
+          "reason": "undeclared object '__builtin_add_overflow'"
         },
         {
           "case": "pr93582.c",
@@ -8975,8 +8953,7 @@
         },
         {
           "case": "scope-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'extern'"
+          "status": "passed"
         },
         {
           "case": "shiftdi-2.c",
@@ -9063,7 +9040,7 @@
         {
           "case": "strcpy-2.c",
           "status": "translation rejected",
-          "reason": "array initializer requires braces or a string"
+          "reason": "expected ';', found '__attribute__'"
         },
         {
           "case": "strct-pack-1.c",
@@ -9097,8 +9074,7 @@
         },
         {
           "case": "string-opt-17.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "string-opt-18.c",
@@ -9115,17 +9091,17 @@
         {
           "case": "strlen-2.c",
           "status": "translation rejected",
-          "reason": "array initializer requires braces or a string"
+          "reason": "undeclared object '__builtin_printf'"
         },
         {
           "case": "strlen-3.c",
           "status": "translation rejected",
-          "reason": "array initializer requires braces or a string"
+          "reason": "undeclared object '__builtin_printf'"
         },
         {
           "case": "strlen-4.c",
           "status": "translation rejected",
-          "reason": "array initializer requires braces or a string"
+          "reason": "undeclared object '__builtin_abort'"
         },
         {
           "case": "strlen-5.c",
@@ -9135,7 +9111,7 @@
         {
           "case": "strlen-6.c",
           "status": "translation rejected",
-          "reason": "array initializer requires braces or a string"
+          "reason": "undeclared object '__builtin_printf'"
         },
         {
           "case": "strlen-7.c",
@@ -9222,8 +9198,7 @@
         },
         {
           "case": "va-arg-10.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "va-arg-11.c",
@@ -9263,8 +9238,7 @@
         },
         {
           "case": "va-arg-2.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "va-arg-20.c",
@@ -9278,7 +9252,7 @@
         {
           "case": "va-arg-22.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "reason": "unsupported array bound"
         },
         {
           "case": "va-arg-23.c",
@@ -9320,8 +9294,7 @@
         },
         {
           "case": "va-arg-9.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "case": "va-arg-pack-1.c",

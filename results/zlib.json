@@ -4,7 +4,7 @@
     "url": "https://zlib.net/fossils/zlib-1.3.1.tar.gz",
     "sha256": "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
   },
-  "compiler_sha256": "5b80f2bca938950e61f40debaa8f2421c2614af3beaf4d794f06b72f6024850e",
+  "compiler_sha256": "e538046dce0e5416990fb370704e969821491f5ba4498dd11cec721f5af011e2",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "builds": [
     {
@@ -120,13 +120,11 @@
         },
         {
           "source": "deflate.c",
-          "status": "translation failed",
-          "reason": "incomplete file-scope array"
+          "status": "passed"
         },
         {
           "source": "infback.c",
-          "status": "translation failed",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "source": "inffast.c",
@@ -134,18 +132,15 @@
         },
         {
           "source": "inflate.c",
-          "status": "translation failed",
-          "reason": "expected an identifier, found 'static'"
+          "status": "passed"
         },
         {
           "source": "inftrees.c",
-          "status": "translation failed",
-          "reason": "array initializer requires braces or a string"
+          "status": "passed"
         },
         {
           "source": "trees.c",
-          "status": "translation failed",
-          "reason": "incomplete file-scope array"
+          "status": "passed"
         },
         {
           "source": "zutil.c",
@@ -177,8 +172,7 @@
         },
         {
           "source": "test/example.c",
-          "status": "translation failed",
-          "reason": "array initializer requires braces or a string"
+          "status": "passed"
         },
         {
           "source": "test/minigzip.c",
@@ -186,22 +180,22 @@
         },
         {
           "source": "test/infcover.c",
-          "status": "translation failed",
-          "reason": "undeclared object '__FILE__'"
+          "status": "passed"
         }
       ],
       "tests": [
         {
           "name": "example",
-          "status": "blocked on object build"
+          "status": "passed"
         },
         {
           "name": "minigzip",
-          "status": "blocked on object build"
+          "status": "passed",
+          "input_sha256": "2bd953aa28c42b900eece6f9f3b5e2a730ef322712ea5b6db2339d63d4d6e1d8"
         },
         {
           "name": "infcover",
-          "status": "blocked on object build"
+          "status": "passed"
         }
       ]
     }
