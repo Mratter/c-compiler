@@ -36,6 +36,8 @@ try {
     & python -B "$PSScriptRoot/build_web.py" (Join-Path $meta.target_directory "debug/$($meta.packages[0].name).exe") `
         (Join-Path $meta.target_directory "wasm32-unknown-unknown/release/$($meta.packages[0].name).wasm") $sysroot
     if ($LASTEXITCODE) { throw 'Playground asset build failed' }
+    & python -B "$PSScriptRoot/tour.py" (Join-Path $meta.target_directory "debug/$($meta.packages[0].name).exe")
+    if ($LASTEXITCODE) { throw 'Pipeline tour verification failed' }
     & python -B "$PSScriptRoot/browser.py"
     if ($LASTEXITCODE) { throw 'Browser playground verification failed' }
     & python "$PSScriptRoot/benchmark_report.py"
