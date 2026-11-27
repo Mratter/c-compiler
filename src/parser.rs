@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use crate::ast::{Expr, Local, Type};
+mod declarator;
+use crate::ast::{Expr, Local, Signature, Type};
 use crate::integer::{self, Integer};
 use crate::record::{Definitions, Record};
 
@@ -62,7 +63,7 @@ struct Parser<'a> {
     records: Definitions,
     tokens: &'a [&'a str],
     scopes: Vec<HashMap<String, Binding>>,
-    signatures: HashMap<String, (Type, Vec<Type>)>,
+    signatures: HashMap<String, Signature>,
     defined: HashSet<String>,
     globals: BTreeMap<String, Object>,
     internal: HashSet<String>,
@@ -135,9 +136,12 @@ impl<'a> Parser<'a> {
     }
 
     fn starts_type(&self) -> bool {
-        matches!(self.peek(), "void" | "struct" | "union")
-            || integer::specifier(self.peek())
-            || matches!(self.binding(self.peek()), Some(Binding::Alias(_)))
+        self.is_type_word(self.peek())
+    }
+    fn is_type_word(&self, word: &str) -> bool {
+        matches!(word, "void" | "struct" | "union")
+            || integer::specifier(word)
+            || matches!(self.binding(word), Some(Binding::Alias(_)))
     }
 
     fn base_type(&mut self) -> Result<Type, String> {
@@ -197,10 +201,8 @@ impl<'a> Parser<'a> {
             while !self.take("}") {
                 let base = self.base_type()?;
                 loop {
-                    let ty = self.pointers(base.clone());
-                    let name = self.identifier()?;
-                    let ty = self.object_type(ty)?;
-                    fields.push((name, ty));
+                    let d = self.declarator(base.clone(), false)?;
+                    fields.push((d.name.unwrap(), d.ty));
                     if !self.take(",") {
                         break;
                     }
@@ -210,13 +212,6 @@ impl<'a> Parser<'a> {
             record.define(fields)?;
         }
         Ok(Type::Record(record))
-    }
-
-    fn pointers(&mut self, mut ty: Type) -> Type {
-        while self.take("*") {
-            ty = Type::Pointer(Box::new(ty));
-        }
-        ty
     }
 
     fn declare(&mut self, name: String, ty: Type) -> Result<Local, String> {
@@ -238,44 +233,12 @@ impl<'a> Parser<'a> {
         Ok(local)
     }
 
-    fn object_type(&mut self, ty: Type) -> Result<Type, String> {
-        if ty.size() == 0 {
-            return Err("object has incomplete type".into());
-        }
-        self.array_suffix(ty)
-    }
-
-    fn array_suffix(&mut self, mut ty: Type) -> Result<Type, String> {
-        if self.take("[") {
-            if ty == Type::Void {
-                return Err("array element has void type".into());
-            }
-            if self.take("]") {
-                return Ok(Type::Array(Box::new(self.array_suffix(ty)?), 0));
-            }
-            let n = crate::constant::integer(&self.expression(1)?)?;
-            self.expect("]")?;
-            ty = self.array_suffix(ty)?;
-            if n == 0
-                || n >= i32::MAX as u64
-                || ty
-                    .size()
-                    .checked_mul(n as usize)
-                    .is_none_or(|size| size >= i32::MAX as usize)
-            {
-                return Err("unsupported array bound".into());
-            }
-            ty = Type::Array(Box::new(ty), n as usize);
-        }
-        Ok(ty)
-    }
-
     fn typedef(&mut self) -> Result<(), String> {
         let base = self.base_type()?;
         loop {
-            let ty = self.pointers(base.clone());
-            let name = self.identifier()?;
-            let ty = self.array_suffix(ty)?;
+            let d = self.declarator(base.clone(), false)?;
+            let name = d.name.unwrap();
+            let ty = d.ty;
             if self.scopes.len() == 1
                 && (self.globals.contains_key(&name) || self.signatures.contains_key(&name))
             {
@@ -312,13 +275,56 @@ impl<'a> Parser<'a> {
         if matches!(base, Type::Record(_)) && self.take(";") {
             return Ok(None);
         }
-        let result = self.pointers(base.clone());
-        let name = self.identifier()?;
-        if !self.take("(") {
-            let mut name = name;
-            let mut ty = result;
-            loop {
-                let mut object_type = self.object_type(ty)?;
+        loop {
+            let d = self.declarator(base.clone(), false)?;
+            let name = d.name.unwrap();
+            if let Type::Function(sig) = d.ty {
+                if self.scopes[0].contains_key(&name) || self.globals.contains_key(&name) {
+                    return Err(format!("conflicting declaration of '{name}'"));
+                }
+                if let Some(old) = self.signatures.get(&name) {
+                    if !old.compatible(&sig) || (internal && !self.internal.contains(&name)) {
+                        return Err(format!("conflicting declarations of '{name}'"));
+                    }
+                }
+                if internal {
+                    self.internal.insert(name.clone());
+                }
+                if sig.prototype || !self.signatures.contains_key(&name) {
+                    self.signatures.insert(name.clone(), sig.clone());
+                }
+                if self.take("{") {
+                    if !self.defined.insert(name.clone()) {
+                        return Err(format!("duplicate function '{name}'"));
+                    }
+                    if matches!(*sig.result, Type::Record(_))
+                        || sig.params.iter().any(|t| !t.scalar())
+                    {
+                        return Err("record parameter or result by value unsupported".into());
+                    }
+                    if self.signatures[&name].params.len() != d.params.len() {
+                        return Err("definition disagrees with prototype".into());
+                    }
+                    self.scopes.push(HashMap::new());
+                    self.tags.push(HashMap::new());
+                    self.frame_size = 0;
+                    self.result = (*sig.result).clone();
+                    let mut params = Vec::new();
+                    for p in d.params {
+                        params.push(self.declare(p.name.ok_or("missing parameter name")?, p.ty)?);
+                    }
+                    let body = self.block()?;
+                    return Ok(Some(Function {
+                        internal: self.internal.contains(&name),
+                        name,
+                        params,
+                        result: *sig.result,
+                        frame_size: self.frame_size,
+                        body,
+                    }));
+                }
+            } else {
+                let mut object_type = d.ty;
                 if self.scopes[0].contains_key(&name) {
                     return Err(format!("'{name}' already declared as typedef"));
                 }
@@ -365,109 +371,13 @@ impl<'a> Parser<'a> {
                 if value.is_some() {
                     obj.value = value;
                 }
-                if !self.take(",") {
-                    break;
-                }
-                ty = self.pointers(base.clone());
-                name = self.identifier()?;
             }
-            self.expect(";")?;
-            return Ok(None);
-        }
-        if matches!(result, Type::Record(_)) {
-            return Err("record returns by value unsupported".into());
-        }
-        if matches!(result, Type::Array(..)) {
-            return Err("function cannot return an array".into());
-        }
-        if self.scopes[0].contains_key(&name) {
-            return Err(format!("'{name}' already declared as typedef"));
-        }
-        if self.globals.contains_key(&name) {
-            return Err(format!("'{name}' already declared as object"));
-        }
-        if internal {
-            if self.signatures.contains_key(&name) && !self.internal.contains(&name) {
-                return Err(format!("conflicting linkage of '{name}'"));
-            }
-            self.internal.insert(name.clone());
-        }
-        self.scopes.push(HashMap::new());
-        self.tags.push(HashMap::new());
-        self.frame_size = 0;
-        self.result = result.clone();
-        let mut types = Vec::new();
-        let mut params = Vec::new();
-        let old_style = self.peek() == ")";
-        if !old_style {
-            loop {
-                let base = self.base_type()?;
-                let mut ty = self.pointers(base);
-                if ty == Type::Void {
-                    if types.is_empty() && self.peek() == ")" {
-                        break;
-                    }
-                    return Err("parameter has void type".into());
-                }
-                let param = if matches!(self.peek(), "," | ")" | "[") {
-                    None
-                } else {
-                    Some(self.identifier()?)
-                };
-                if self.tokens.starts_with(&["[", "]"]) {
-                    self.tokens = &self.tokens[2..];
-                    ty = Type::Pointer(Box::new(ty));
-                } else {
-                    ty = self.array_suffix(ty)?.decay();
-                }
-                if matches!(ty, Type::Record(_)) {
-                    return Err("record parameters by value unsupported".into());
-                }
-                if let Some(name) = param {
-                    params.push(self.declare(name, ty.clone())?);
-                }
-                types.push(ty);
-                if !self.take(",") {
-                    break;
-                }
+            if !self.take(",") {
+                break;
             }
         }
-        self.expect(")")?;
-        if types.len() > 6 {
-            return Err("stack-passed parameters are unsupported".into());
-        }
-        let count = types.len();
-        let signature = (result.clone(), types);
-        if self
-            .signatures
-            .get(&name)
-            .is_some_and(|old| *old != signature)
-        {
-            return Err(format!("conflicting declarations of '{name}'"));
-        }
-        self.signatures.insert(name.clone(), signature);
-        if self.take(";") {
-            if old_style {
-                return Err("non-prototype function declaration is unsupported".into());
-            }
-            return Ok(None);
-        }
-        if params.len() != count {
-            return Err("missing parameter name".into());
-        }
-        if !self.defined.insert(name.clone()) {
-            return Err(format!("duplicate function '{name}'"));
-        }
-        self.expect("{")?;
-        let body = self.block()?;
-        Ok(Some(Function {
-            internal: self.internal.contains(&name),
-            name,
-            params,
-            result,
-            frame_size: self.frame_size,
-            body,
-        }))
+        self.expect(";")?;
+        Ok(None)
     }
 
     fn block(&mut self) -> Result<Stmt, String> {
@@ -481,9 +391,12 @@ impl<'a> Parser<'a> {
                     continue;
                 }
                 loop {
-                    let ty = self.pointers(base.clone());
-                    let name = self.identifier()?;
-                    let mut ty = self.object_type(ty)?;
+                    let d = self.declarator(base.clone(), false)?;
+                    let name = d.name.unwrap();
+                    let mut ty = d.ty;
+                    if ty.size() == 0 && !matches!(ty, Type::Array(..)) {
+                        return Err("incomplete local object".into());
+                    }
                     if ty.size() == 0 {
                         self.expect("=")?;
                         let entries = self.initializer(&mut ty)?;
@@ -737,13 +650,16 @@ impl<'a> Parser<'a> {
         let saved = self.tokens;
         if self.take("(") && self.starts_type() {
             let base = self.base_type()?;
-            let ty = self.pointers(base);
-            let ty = self.array_suffix(ty)?;
+            let d = self.declarator(base, true)?;
+            if d.name.is_some() {
+                return Err("unexpected name in type name".into());
+            }
+            let ty = d.ty;
             self.expect(")")?;
             if sizeof {
                 return Self::size_of(ty);
             }
-            if matches!(ty, Type::Array(..)) {
+            if matches!(ty, Type::Array(..) | Type::Function(_)) {
                 return Err("cast to array type".into());
             }
             let arg = self.prefix()?;
@@ -761,7 +677,9 @@ impl<'a> Parser<'a> {
             let arg = self.prefix()?;
             return match token {
                 "*" => arg.dereference(),
-                "&" if arg.is_lvalue() => Ok(Expr::Address(Box::new(arg))),
+                "&" if arg.is_lvalue() || matches!(arg.ty(), Type::Function(_)) => {
+                    Ok(Expr::Address(Box::new(arg)))
+                }
                 "&" => Err("address-of needs an lvalue".into()),
                 "++" | "--" => arg.update(token, false),
                 "!" if arg.ty().decay().scalar() => Ok(Expr::Unary(token.into(), Box::new(arg))),
@@ -773,7 +691,48 @@ impl<'a> Parser<'a> {
         }
         let mut value = self.primary()?;
         loop {
-            if self.take("[") {
+            if self.take("(") {
+                let Type::Pointer(ty) = value.ty().decay() else {
+                    return Err("called object is not a function".into());
+                };
+                let Type::Function(sig) = *ty else {
+                    return Err("called pointer is not a function pointer".into());
+                };
+                if matches!(*sig.result, Type::Record(_)) {
+                    return Err("record return ABI unsupported".into());
+                }
+                let mut args = Vec::new();
+                if self.peek() != ")" {
+                    loop {
+                        let arg = self.expression(1)?;
+                        let ty = if let Some(t) = sig.params.get(args.len()) {
+                            if !t.accepts(&arg) {
+                                return Err("incompatible function argument".into());
+                            }
+                            t.clone()
+                        } else if sig.variadic || !sig.prototype {
+                            match arg.ty().decay() {
+                                Type::Integer(i) => Type::Integer(i.promoted()),
+                                t => t,
+                            }
+                        } else {
+                            return Err("too many function arguments".into());
+                        };
+                        if !ty.scalar() {
+                            return Err("non-scalar argument ABI unsupported".into());
+                        }
+                        args.push((arg, ty));
+                        if !self.take(",") {
+                            break;
+                        }
+                    }
+                }
+                self.expect(")")?;
+                if args.len() < sig.params.len() {
+                    return Err("too few function arguments".into());
+                }
+                value = Expr::Call(Box::new(value), args, *sig.result);
+            } else if self.take("[") {
                 let index = self.expression(1)?;
                 self.expect("]")?;
                 value = value.binary("+", index)?.dereference()?;
@@ -846,38 +805,17 @@ impl<'a> Parser<'a> {
             }
             None => None,
         };
-        if self.take("(") {
-            if local.is_some() {
-                return Err(format!("called local integer '{name}'"));
-            }
-            let mut args = Vec::new();
-            if self.peek() != ")" {
-                loop {
-                    args.push(self.expression(1)?);
-                    if !self.take(",") {
-                        break;
-                    }
-                }
-            }
-            self.expect(")")?;
-            let (result, types) = self
-                .signatures
-                .get(&name)
-                .ok_or_else(|| format!("undeclared function '{name}'"))?;
-            if args.len() != types.len()
-                || !types.iter().zip(&args).all(|(ty, arg)| ty.accepts(arg))
-            {
-                return Err(format!("incompatible arguments for '{name}'"));
-            }
-            let args = args.into_iter().zip(types.iter().cloned()).collect();
-            return Ok(Expr::Call(name, args, result.clone()));
-        }
         local
             .map(Expr::Local)
             .or_else(|| {
                 self.globals
                     .get(&name)
                     .map(|obj| Expr::Global(name.clone(), obj.ty.clone()))
+            })
+            .or_else(|| {
+                self.signatures
+                    .get(&name)
+                    .map(|s| Expr::Function(name.clone(), s.clone()))
             })
             .ok_or_else(|| format!("undeclared object '{name}'"))
     }

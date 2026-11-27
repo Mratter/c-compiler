@@ -67,13 +67,21 @@ pub fn emit(unit: &Unit) -> String {
         if frame != 0 {
             writeln!(out.asm, "  sub rsp, {frame}").unwrap();
         }
-        for (local, reg) in f.params.iter().zip(ARGUMENTS) {
-            writeln!(
-                out.asm,
-                "  mov rax, {reg}\n  lea r11, [rbp-{}]",
-                local.offset
-            )
-            .unwrap();
+        for (i, local) in f.params.iter().enumerate() {
+            if let Some(reg) = ARGUMENTS.get(i) {
+                writeln!(out.asm, "  mov rax, {reg}").unwrap();
+            } else {
+                writeln!(
+                    out.asm,
+                    "  mov rax, QWORD PTR [rbp+{}]",
+                    16 + 8 * (i - ARGUMENTS.len())
+                )
+                .unwrap();
+            }
+            if matches!(local.ty,Type::Integer(i) if i.rank==Rank::Bool) {
+                out.line("movzx eax, al");
+            }
+            writeln!(out.asm, "  lea r11, [rbp-{}]", local.offset).unwrap();
             out.store(&local.ty);
         }
         out.statement(&f.body);
@@ -205,7 +213,7 @@ impl Emitter {
     fn address(&mut self, expr: &Expr) {
         match expr {
             Expr::Local(var) => writeln!(self.asm, "  lea rax, [rbp-{}]", var.offset).unwrap(),
-            Expr::Global(name, _) => {
+            Expr::Global(name, _) | Expr::Function(name, _) => {
                 writeln!(
                     self.asm,
                     ".att_syntax prefix\n  movq {name}@GOTPCREL(%rip), %rax\n.intel_syntax noprefix"
@@ -238,7 +246,7 @@ impl Emitter {
 
     fn load(&mut self, ty: &Type) {
         let instruction = match ty {
-            Type::Array(..) | Type::Record(_) => return,
+            Type::Function(_) | Type::Array(..) | Type::Record(_) => return,
             Type::Void => unreachable!("void object"),
             Type::Integer(i) => match (i.size(), i.unsigned) {
                 (1, true) => "movzx eax, BYTE PTR [rax]",
@@ -305,6 +313,7 @@ impl Emitter {
                 self.address(expr);
                 self.load(&expr.ty());
             }
+            Expr::Function(..) => self.address(expr),
             Expr::Address(target) => self.address(target),
             Expr::Assign(target, rhs) => {
                 self.address(target);
@@ -428,27 +437,45 @@ impl Emitter {
                 }
                 self.convert(&expr.ty());
             }
-            Expr::Call(name, args, result) => {
-                for (arg, ty) in args {
+            Expr::Call(callee, args, result) => {
+                let start = self.pushed;
+                let direct = if let Expr::Function(name, _) = callee.as_ref() {
+                    Some(name)
+                } else {
+                    None
+                };
+                if direct.is_none() {
+                    self.expr(callee);
+                    self.push();
+                }
+                let stack = args.len().saturating_sub(ARGUMENTS.len());
+                let pad = (self.pushed + stack) % 2;
+                if pad != 0 {
+                    self.line("sub rsp, 8");
+                    self.pushed += 1;
+                }
+                for (arg, ty) in args.iter().rev() {
                     self.expr(arg);
                     self.convert(ty);
                     self.push();
                 }
-                for reg in ARGUMENTS.iter().take(args.len()).rev() {
+                for reg in ARGUMENTS.iter().take(args.len()) {
                     self.pop(reg);
                 }
-                let pad = !self.pushed.is_multiple_of(2);
-                if pad {
-                    self.line("sub rsp, 8");
+                // SysV variadic calls carry the number of vector arguments in al.
+                self.line("xor eax, eax");
+                if let Some(name) = direct {
+                    writeln!(
+                        self.asm,
+                        ".att_syntax prefix\n  call {name}\n.intel_syntax noprefix"
+                    )
+                    .unwrap();
+                } else {
+                    writeln!(self.asm, "  call QWORD PTR [rsp+{}]", (stack + pad) * 8).unwrap();
                 }
-                // AT&T operand syntax disambiguates function names that resemble registers.
-                writeln!(
-                    self.asm,
-                    ".att_syntax prefix\n  call {name}\n.intel_syntax noprefix"
-                )
-                .unwrap();
-                if pad {
-                    self.line("add rsp, 8");
+                if self.pushed != start {
+                    writeln!(self.asm, "  add rsp, {}", (self.pushed - start) * 8).unwrap();
+                    self.pushed = start;
                 }
                 if matches!(result,Type::Integer(i) if i.rank==Rank::Bool) {
                     self.line("movzx eax, al");

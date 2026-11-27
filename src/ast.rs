@@ -1,8 +1,30 @@
 use crate::integer::Integer;
 use crate::record::{Field, Record};
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Signature {
+    pub result: Box<Type>,
+    pub params: Vec<Type>,
+    pub prototype: bool,
+    pub variadic: bool,
+}
+impl Signature {
+    pub fn compatible(&self, other: &Self) -> bool {
+        if self.prototype && other.prototype {
+            return self == other;
+        }
+        let proto = if self.prototype { self } else { other };
+        self.result == other.result
+            && !proto.variadic
+            && proto
+                .params
+                .iter()
+                .all(|ty| !matches!(ty,Type::Integer(i) if i.promoted()!=*i))
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Type {
     Void,
+    Function(Signature),
     Record(Record),
     Integer(Integer),
     Pointer(Box<Type>),
@@ -12,7 +34,7 @@ pub enum Type {
 impl Type {
     pub fn size(&self) -> usize {
         match self {
-            Self::Void => 0,
+            Self::Void | Self::Function(_) => 0,
             Self::Record(r) => r.with_layout(|l| l.size).unwrap_or(0),
             Self::Integer(i) => i.size(),
             Self::Pointer(_) => 8,
@@ -29,6 +51,7 @@ impl Type {
     pub fn decay(self) -> Self {
         match self {
             Self::Array(element, _) => Self::Pointer(element),
+            ty @ Self::Function(_) => Self::Pointer(Box::new(ty)),
             scalar => scalar,
         }
     }
@@ -45,7 +68,7 @@ impl Type {
                 matches!(rhs, Expr::Int(0, _))
                     || matches!(source, Self::Pointer(ref b) if a == b || **a == Self::Void || **b == Self::Void)
             }
-            Self::Void | Self::Array(..) => false,
+            Self::Function(_) | Self::Void | Self::Array(..) => false,
         }
     }
 }
@@ -79,7 +102,8 @@ pub enum Expr {
         index: Box<Expr>,
         subtract: bool,
     },
-    Call(String, Vec<(Expr, Type)>, Type),
+    Function(String, Signature),
+    Call(Box<Expr>, Vec<(Expr, Type)>, Type),
 }
 
 impl Expr {
@@ -90,6 +114,7 @@ impl Expr {
                 Type::Array(Box::new(Type::Integer(Integer::CHAR)), bytes.len())
             }
             Self::Global(_, ty) | Self::Deref(_, ty) | Self::Call(_, _, ty) => ty.clone(),
+            Self::Function(_, sig) => Type::Function(sig.clone()),
             Self::Member(_, f) => f.ty.clone(),
             Self::Address(expr) => Type::Pointer(Box::new(expr.ty())),
             Self::Assign(target, _) | Self::Update { target, .. } => target.ty(),
