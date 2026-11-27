@@ -24,7 +24,9 @@ def main(args):
     for arg in inputs:
         if arg == "-o":
             output = next(inputs)
-        elif arg == "-c" or arg in ("-O0", "-fPIC", "-g", "-pthread"):
+        elif arg in ("-O0","-O2"):
+            flags.append(arg)
+        elif arg == "-c" or arg in ( "-fPIC", "-g", "-pthread"):
             continue
         elif arg in ("-I", "-D"):
             flags.extend([arg, next(inputs)])

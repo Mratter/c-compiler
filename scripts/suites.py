@@ -1,4 +1,5 @@
 """Run the pinned execution suites in the Linux test image."""
+import optimizer
 import benchmarks
 import differential
 import programs
@@ -173,6 +174,8 @@ def main():
     fuzz.update(compiler_sha256=report["compiler_sha256"], image=report["image"])
     write_json(Path("/results/differential.json"), fuzz)
     print("Csmith:", fuzz["counts"], "out of", fuzz["total"])
+    passes = optimizer.measure(REPO,"/compiler",include_flags)
+    write_json(Path("/results/optimizer.json"),dict(passes,compiler_sha256=report["compiler_sha256"],image=report["image"]))
     timings = benchmarks.run(REPO,ARCHIVES,pins,include_flags)
     write_json(Path("/results/benchmarks.json"),dict(compiler_sha256=report["compiler_sha256"],
                image=report["image"],versions=fuzz["versions"],programs=timings))
