@@ -43,7 +43,7 @@ impl Parser<'_> {
             let d = self.derived(abstract_ok, previous)?;
             self.expect(")")?;
             d
-        } else if abstract_ok && matches!(self.peek(), "," | ")" | "[" | "(") {
+        } else if abstract_ok && matches!(self.peek(), "," | ")" | "[" | "(" | ":") {
             (None, Vec::new())
         } else {
             (Some(self.identifier()?), Vec::new())
@@ -68,6 +68,10 @@ impl Parser<'_> {
                     if minimum {
                         return Err("static parameter array needs a bound".into());
                     }
+                    None
+                } else if outer_param && self.peek() == "*" && self.tokens.get(1) == Some(&"]") {
+                    self.expect("*")?;
+                    self.expect("]")?;
                     None
                 } else if outer_param
                     && self.tokens.get(1) == Some(&"]")

@@ -210,12 +210,16 @@ pub enum Expr {
     Int(u64, Integer),
     Float(u64, Float),
     Extended(u16, u64),
+    Alloca(Box<Expr>),
     VaStart(Box<Expr>, Vec<Type>),
     VaEnd(Box<Expr>),
     VaCopy(Box<Expr>, Box<Expr>),
     VaArg(Box<Expr>, Type),
     Cast(Box<Expr>, Type),
     Local(Local),
+    Compound(Local, Vec<crate::parser::InitialValue>),
+    StaticLiteral(String, Type),
+    Statements(Vec<crate::parser::Stmt>, Option<Box<Expr>>),
     Global(String, Type),
     StringLiteral(Vec<u8>, Integer),
     Deref(Box<Expr>, Type),
@@ -245,14 +249,19 @@ pub enum Expr {
 impl Expr {
     pub fn ty(&self) -> Type {
         match self {
-            Self::Local(var) => var.ty.clone(),
+            Self::Local(var) | Self::Compound(var, _) => var.ty.clone(),
+            Self::Alloca(_) => Type::Pointer(Box::new(Type::Void)),
+            Self::Statements(_, result) => result.as_ref().map_or(Type::Void, |r| r.ty().decay()),
             Self::VaStart(..) | Self::VaEnd(_) | Self::VaCopy(..) => Type::Void,
             Self::VaArg(_, ty) => ty.clone(),
             Self::StringLiteral(bytes, element) => Type::Array(
                 Box::new(Type::Integer(*element)),
                 Some(bytes.len() / element.size()),
             ),
-            Self::Global(_, ty) | Self::Deref(_, ty) | Self::Call(_, _, ty, _) => ty.clone(),
+            Self::Global(_, ty)
+            | Self::StaticLiteral(_, ty)
+            | Self::Deref(_, ty)
+            | Self::Call(_, _, ty, _) => ty.clone(),
             Self::Function(_, sig) => Type::Function(sig.clone()),
             Self::BitField(inner, _) => inner.ty(),
             Self::Member(_, f) => f.ty.clone(),
@@ -300,8 +309,13 @@ impl Expr {
         }
     }
     fn integer_promotion(&self, i: Integer) -> Integer {
-        if i.rank <= crate::integer::Rank::Int && self.bits().is_some_and(|b| b.width < 32) {
+        if self
+            .bits()
+            .is_some_and(|b| b.width < 32 || b.width == 32 && !i.unsigned)
+        {
             Integer::INT
+        } else if self.bits().is_some_and(|b| b.width == 32) {
+            Integer::new(crate::integer::Rank::Int, true)
         } else {
             i.promoted()
         }
@@ -320,7 +334,12 @@ impl Expr {
         }
         matches!(
             self,
-            Self::Local(_) | Self::Global(..) | Self::StringLiteral(..) | Self::Deref(..)
+            Self::Local(_)
+                | Self::Compound(..)
+                | Self::StaticLiteral(..)
+                | Self::Global(..)
+                | Self::StringLiteral(..)
+                | Self::Deref(..)
         )
     }
     pub fn assign(self, rhs: Expr) -> Result<Expr, String> {
@@ -374,7 +393,7 @@ impl Expr {
         let Type::Pointer(element) = self.ty().decay() else {
             return Err("dereference needs a pointer".into());
         };
-        if *element == Type::Void {
+        if matches!(element.bare(), Type::Void) {
             return Err("dereference of void pointer".into());
         }
         Ok(Self::Deref(Box::new(self), *element))
@@ -443,7 +462,8 @@ impl Expr {
         if lp || rp {
             let valid = match op {
                 "&&" | "||" => true,
-                "==" | "!=" => left == right || left.accepts(&rhs) || right.accepts(&self),
+                // Like the GNU dialect, compare distinct pointer types by address.
+                "==" | "!=" => lp && rp || left.accepts(&rhs) || right.accepts(&self),
                 "<" | ">" | "<=" | ">=" => {
                     matches!((&left,&right),(Type::Pointer(a),Type::Pointer(b)) if a.bare()==b.bare() && !matches!(a.bare(),Type::Function(_)))
                 }

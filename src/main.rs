@@ -19,7 +19,7 @@ mod real_literal;
 mod record;
 mod x86;
 
-fn compile(owned: &[String]) -> Result<String, String> {
+fn compile(owned: &[String], permissive: bool) -> Result<String, String> {
     let tokens = owned
         .iter()
         .map(|s| match s.as_str() {
@@ -28,7 +28,7 @@ fn compile(owned: &[String]) -> Result<String, String> {
             w => w,
         })
         .collect::<Vec<_>>();
-    let unit = parser::parse(&tokens)?;
+    let unit = parser::parse(&tokens, permissive)?;
     x86::emit(&unit)
 }
 
@@ -36,10 +36,13 @@ fn run() -> Result<(), String> {
     let mut args = env::args_os().skip(1);
     let mut includes = Vec::new();
     let mut path = None;
+    let mut permissive = false;
     let mut preprocess_only = false;
     let mut defines = Vec::new();
     while let Some(arg) = args.next() {
-        if arg == "-E" {
+        if arg == "-fpermissive" {
+            permissive = true;
+        } else if arg == "-E" {
             preprocess_only = true;
         } else if arg == "-D" {
             defines.push(
@@ -67,7 +70,7 @@ fn run() -> Result<(), String> {
     let assembly = if preprocess_only {
         format!("{}\n", tokens.join(" "))
     } else {
-        compile(&tokens)?
+        compile(&tokens, permissive)?
     };
     io::stdout()
         .lock()
@@ -109,7 +112,7 @@ mod tests {
         ] {
             assert!(
                 preprocess::process(source, std::path::Path::new("test.c"), &[], &[])
-                    .and_then(|tokens| compile(&tokens))
+                    .and_then(|tokens| compile(&tokens, false))
                     .is_err(),
                 "{source}"
             );

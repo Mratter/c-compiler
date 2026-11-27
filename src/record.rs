@@ -9,9 +9,24 @@ pub struct Bits {
     pub shift: usize,
     pub width: usize,
 }
+pub struct Fragment {
+    pub byte: usize,
+    pub low: usize,
+    pub source: usize,
+    pub mask: u64,
+}
 impl Bits {
-    pub fn mask(self) -> u64 {
-        u64::MAX >> (64 - self.width)
+    pub fn fragments(self) -> impl Iterator<Item = Fragment> {
+        (0..(self.shift + self.width).div_ceil(8)).map(move |byte| {
+            let start = (byte * 8).max(self.shift);
+            let end = ((byte + 1) * 8).min(self.shift + self.width);
+            Fragment {
+                byte,
+                low: start - byte * 8,
+                source: start - self.shift,
+                mask: (1 << (end - start)) - 1,
+            }
+        })
     }
 }
 #[derive(Debug, Clone)]
@@ -77,12 +92,12 @@ impl Record {
         })
         .flatten()
     }
-    pub fn define(&self, members: Vec<(String, Type, Option<usize>)>) -> Result<(), String> {
+    pub fn define(&self, members: Vec<(String, Type, Option<usize>, usize)>) -> Result<(), String> {
         let mut fields = Vec::new();
         let mut used_bits = 0usize;
         let mut align = 1;
         let count = members.len();
-        for (index, (name, ty, width)) in members.into_iter().enumerate() {
+        for (index, (name, ty, width, pack)) in members.into_iter().enumerate() {
             let flexible = matches!(ty, Type::Array(_, None))
                 && !self.union
                 && index > 0
@@ -93,6 +108,11 @@ impl Record {
             if !name.is_empty() && fields.iter().any(|f: &Field| f.name == name) {
                 return Err(format!("duplicate member '{name}'"));
             }
+            let member_align = if pack == 0 {
+                ty.align()
+            } else {
+                ty.align().min(pack)
+            };
             let cursor = if self.union { 0 } else { used_bits };
             let (offset, bits, end) = if let Some(width) = width {
                 let Type::Integer(i) = ty.bare() else {
@@ -106,23 +126,23 @@ impl Record {
                     return Err("invalid bit-field width".into());
                 }
                 let mut start = cursor;
-                if width == 0 || start % unit + width > unit {
+                if width == 0 || pack == 0 && start % unit + width > unit {
                     start = start.next_multiple_of(unit);
                 }
                 if !name.is_empty() {
-                    align = align.max(ty.align());
+                    align = align.max(member_align);
                 }
                 (
-                    (start / unit) * (unit / 8),
+                    start / 8,
                     Some(Bits {
-                        shift: start % unit,
+                        shift: start % 8,
                         width,
                     }),
                     start + width,
                 )
             } else {
-                align = align.max(ty.align());
-                let offset = cursor.div_ceil(8).next_multiple_of(ty.align());
+                align = align.max(member_align);
+                let offset = cursor.div_ceil(8).next_multiple_of(member_align);
                 (offset, None, (offset + ty.size()) * 8)
             };
             used_bits = used_bits.max(end);

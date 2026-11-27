@@ -17,3 +17,6 @@ struct sse scale(struct sse a) {
 long pressure(long a,long b,long c,long d,long e,long f,struct mixed g,double h) {
     return a+b+c+d+e+f+g.i+(long)(g.f+h);
 }
+
+struct packed increment_packed(struct packed p) { p.value+=2; return p; }
+struct split flip_split(struct split s) { s.value^=0x21ULL; return s; }

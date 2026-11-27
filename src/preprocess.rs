@@ -17,6 +17,9 @@ pub fn process(
     let mut pp = Preprocessor {
         names: HashMap::new(),
         once: HashSet::new(),
+        saved_names: HashMap::new(),
+        pack: 0,
+        pack_stack: Vec::new(),
         includes,
         budget: 2_000_000,
         next_id: 0,
@@ -50,6 +53,9 @@ pub fn process(
         ("__FLT_RADIX__", "2"),
         ("__DBL_MAX__", "1.7976931348623157e308"),
         ("__CHAR_BIT__", "8"),
+        ("__ORDER_LITTLE_ENDIAN__", "1234"),
+        ("__ORDER_BIG_ENDIAN__", "4321"),
+        ("__BYTE_ORDER__", "__ORDER_LITTLE_ENDIAN__"),
         ("__SCHAR_MAX__", "127"),
         ("__SHRT_MAX__", "32767"),
         ("__INT_MAX__", "2147483647"),
@@ -85,6 +91,9 @@ pub fn process(
 struct Preprocessor<'a> {
     names: HashMap<String, Definition>,
     once: HashSet<PathBuf>,
+    saved_names: HashMap<String, Vec<Option<Definition>>>,
+    pack: usize,
+    pack_stack: Vec<usize>,
     includes: &'a [PathBuf],
     budget: usize,
     next_id: usize,
@@ -196,6 +205,46 @@ impl Preprocessor<'_> {
                     ));
                 }
                 _ if !enabled => (),
+                ["pragma", "pack", "(", args @ .., ")"] => {
+                    let n = match args {
+                        [] => 0,
+                        ["push"] => {
+                            self.pack_stack.push(self.pack);
+                            self.pack
+                        }
+                        ["pop"] => self.pack_stack.pop().ok_or("unmatched #pragma pack(pop)")?,
+                        ["push", ",", n] | [n] => {
+                            let n = n
+                                .parse::<usize>()
+                                .ok()
+                                .filter(|v| matches!(v, 1 | 2 | 4 | 8 | 16))
+                                .ok_or("unsupported #pragma pack alignment")?;
+                            if args.len() > 1 {
+                                self.pack_stack.push(self.pack);
+                            }
+                            n
+                        }
+                        _ => return Err("unsupported #pragma pack arguments".into()),
+                    };
+                    self.pack = n;
+                    output.push(format!("\n#pragma pack({n})\n"));
+                }
+                ["pragma", op @ ("push_macro" | "pop_macro"), "(", name, ")"] => {
+                    let name = name
+                        .strip_prefix('"')
+                        .and_then(|s| s.strip_suffix('"'))
+                        .filter(|s| macros::identifier(s))
+                        .ok_or("expected quoted macro name")?;
+                    let stack = self.saved_names.entry(name.into()).or_default();
+                    if *op == "push_macro" {
+                        stack.push(self.names.get(name).cloned());
+                    } else if let Some(old) = stack.pop() {
+                        self.names.remove(name);
+                        if let Some(definition) = old {
+                            self.names.insert(name.into(), definition);
+                        }
+                    }
+                }
                 ["pragma", "once"] => {
                     self.once
                         .insert(fs::canonicalize(path).map_err(|e| e.to_string())?);

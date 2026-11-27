@@ -10,18 +10,32 @@ enum Class {
     Integer,
 }
 
-fn classify(ty: &Type, start: usize, parts: &mut [Class]) {
+fn classify(ty: &Type, start: usize, parts: &mut [Class]) -> bool {
+    if !start.is_multiple_of(ty.align()) {
+        return false;
+    }
     match ty.bare() {
         Type::Record(r) => {
-            r.with_layout(|l| {
-                for f in &l.fields {
-                    classify(&f.ty, start + f.offset, parts);
-                }
-            });
+            return r
+                .with_layout(|l| {
+                    for f in &l.fields {
+                        if let Some(b) = f.bits {
+                            for p in b.fragments() {
+                                parts[(start + f.offset + p.byte) / 8] = Class::Integer;
+                            }
+                        } else if !classify(&f.ty, start + f.offset, parts) {
+                            return false;
+                        }
+                    }
+                    true
+                })
+                .unwrap_or(false);
         }
         Type::Array(elem, n) => {
             for i in 0..n.unwrap_or(0) {
-                classify(elem, start + i * elem.size(), parts);
+                if !classify(elem, start + i * elem.size(), parts) {
+                    return false;
+                }
             }
         }
         Type::Float(Float::Single | Float::Double) => {
@@ -32,6 +46,7 @@ fn classify(ty: &Type, start: usize, parts: &mut [Class]) {
         }
         _ => parts[start / 8] = Class::Integer,
     }
+    true
 }
 
 fn classes(ty: &Type) -> Vec<Class> {
@@ -39,8 +54,11 @@ fn classes(ty: &Type) -> Vec<Class> {
         return Vec::new();
     }
     let mut parts = vec![Class::Empty; ty.size().div_ceil(8)];
-    classify(ty, 0, &mut parts);
-    parts
+    if classify(ty, 0, &mut parts) {
+        parts
+    } else {
+        Vec::new()
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -113,7 +131,7 @@ impl Arguments {
 }
 
 pub(super) fn memory_result(ty: &Type) -> bool {
-    matches!(ty.bare(), Type::Record(_)) && ty.size() > 16
+    matches!(ty.bare(), Type::Record(_)) && classes(ty).is_empty()
 }
 
 impl Emitter {
@@ -203,6 +221,15 @@ impl Emitter {
         } else {
             None
         };
+        if self.external_alloca
+            && direct.is_some_and(|name| name == "alloca")
+            && let [(size, Type::Integer(i))] = args
+            && *i == crate::integer::Integer::SIZE
+            && matches!(result,Type::Pointer(t) if **t == Type::Void)
+        {
+            self.alloca(size);
+            return;
+        }
         if direct.is_none() {
             self.expr(callee);
             self.push();

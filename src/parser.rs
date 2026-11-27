@@ -2,6 +2,7 @@ use crate::float::Float;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 mod declarator;
+mod initializer;
 use crate::ast::{Expr, Local, Qualifiers, Signature, Type};
 use crate::integer::{self, Integer};
 use crate::record::{Bits, Definitions, Record};
@@ -40,6 +41,7 @@ pub struct InitialValue {
     pub ty: Type,
     pub expr: Expr,
 }
+#[derive(Clone)]
 pub struct Data {
     pub offset: usize,
     pub width: usize,
@@ -69,6 +71,7 @@ pub struct Function {
 #[derive(Clone)]
 enum Binding {
     Local(Local),
+    Function(Signature),
     Alias(Type),
     Enumerator(i32),
     Object(String, Type),
@@ -81,6 +84,9 @@ struct SwitchLabels {
 }
 
 struct Parser<'a> {
+    permissive: bool,
+    token_count: usize,
+    packing: BTreeMap<usize, usize>,
     next_label: usize,
     loops: Vec<usize>,
     breaks: Vec<usize>,
@@ -101,20 +107,41 @@ struct Parser<'a> {
     result: Type,
 }
 
-pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
+pub fn parse(tokens: &[&str], permissive: bool) -> Result<Unit, String> {
+    let mut packing = BTreeMap::new();
+    let words: Vec<_> = tokens
+        .iter()
+        .copied()
+        .filter(|word| !word.starts_with("\n#pragma pack("))
+        .collect();
+    let mut index = 0;
+    for word in tokens {
+        if let Some(n) = word
+            .strip_prefix("\n#pragma pack(")
+            .and_then(|s| s.strip_suffix(")\n"))
+        {
+            packing.insert(index, n.parse().map_err(|_| "invalid packing directive")?);
+        } else {
+            index += 1;
+        }
+    }
+    let tokens = words.as_slice();
     let mut records = Definitions::new();
     let va_tag = Record::new(false, &mut records);
     let uint = Type::Integer(Integer::new(integer::Rank::Int, true));
     let ptr = Type::Pointer(Box::new(Type::Void));
     va_tag.define(vec![
-        ("gp_offset".into(), uint.clone(), None),
-        ("fp_offset".into(), uint, None),
-        ("overflow_arg_area".into(), ptr.clone(), None),
-        ("reg_save_area".into(), ptr, None),
+        ("gp_offset".into(), uint.clone(), None, 0),
+        ("fp_offset".into(), uint, None, 0),
+        ("overflow_arg_area".into(), ptr.clone(), None, 0),
+        ("reg_save_area".into(), ptr, None, 0),
     ])?;
     let va_type = Type::Array(Box::new(Type::Record(va_tag)), Some(1));
     let builtins = HashMap::from([("__builtin_va_list".into(), Binding::Alias(va_type.clone()))]);
     let mut p = Parser {
+        permissive,
+        token_count: tokens.len(),
+        packing,
         next_label: 0,
         loops: Vec::new(),
         breaks: Vec::new(),
@@ -170,6 +197,18 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
 }
 
 impl<'a> Parser<'a> {
+    fn pointer_conversion(&self, target: &Type, expr: Expr) -> Expr {
+        if self.permissive
+            && matches!(target.bare(), Type::Pointer(_))
+            && matches!(expr.ty().decay(), Type::Pointer(_))
+            && !target.accepts(&expr)
+        {
+            eprintln!("warning: implicit conversion between incompatible pointer types");
+            return expr.cast(target.clone().unqualified());
+        }
+        expr
+    }
+
     fn peek(&self) -> &'a str {
         self.tokens.first().copied().unwrap_or("<end>")
     }
@@ -444,11 +483,16 @@ impl<'a> Parser<'a> {
         if body {
             let mut fields = Vec::new();
             while !self.take("}") {
+                let pack = self
+                    .packing
+                    .range(..=self.token_count - self.tokens.len())
+                    .next_back()
+                    .map_or(0, |(_, n)| *n);
                 let anonymous =
                     matches!(self.peek(), "struct" | "union") && self.tokens.get(1) == Some(&"{");
                 let base = self.base_type()?;
                 if anonymous && self.take(";") {
-                    fields.push((String::new(), base, None));
+                    fields.push((String::new(), base, None, pack));
                     continue;
                 }
                 loop {
@@ -463,7 +507,7 @@ impl<'a> Parser<'a> {
                     } else {
                         None
                     };
-                    fields.push((name, ty, width));
+                    fields.push((name, ty, width, pack));
                     if !self.take(",") {
                         break;
                     }
@@ -659,33 +703,7 @@ impl<'a> Parser<'a> {
         obj.defined |= !external;
         if self.take("=") {
             let entries = self.initializer(ty)?;
-            let mut data = Vec::new();
-            let mut bytes = BTreeMap::new();
-            for entry in entries {
-                let value = crate::constant::initializer(&entry.expr)?;
-                if let Some(b) = entry.bits {
-                    let packed = (value.bits & b.mask()) << b.shift;
-                    for i in b.shift / 8..(b.shift + b.width).div_ceil(8) {
-                        *bytes.entry(entry.offset + i).or_insert(0u64) |= (packed >> (8 * i)) & 255;
-                    }
-                } else {
-                    data.push(Data {
-                        offset: entry.offset,
-                        width: entry.ty.size(),
-                        value,
-                    });
-                }
-            }
-            data.extend(bytes.into_iter().map(|(offset, bits)| Data {
-                offset,
-                width: 1,
-                value: crate::constant::StaticValue {
-                    high: 0,
-                    bits,
-                    symbol: None,
-                },
-            }));
-            data.sort_by_key(|d| d.offset);
+            let data = self.static_data(&name, entries)?;
             let obj = self.globals.get_mut(&name).unwrap();
             if obj.value.is_some() {
                 return Err(format!("duplicate definition of '{name}'"));
@@ -695,6 +713,68 @@ impl<'a> Parser<'a> {
             obj.defined = true;
         }
         Ok(())
+    }
+
+    fn static_data(&self, name: &str, entries: Vec<InitialValue>) -> Result<Vec<Data>, String> {
+        let mut data = Vec::new();
+        let mut bytes = BTreeMap::new();
+        for entry in entries {
+            if let Expr::StaticLiteral(symbol, _) = &entry.expr
+                && entry.bits.is_none()
+                && !matches!(entry.ty.bare(), Type::Pointer(_))
+            {
+                for mut piece in self.globals[symbol].value.iter().flatten().cloned() {
+                    piece.offset += entry.offset;
+                    data.push(piece);
+                }
+                continue;
+            }
+            let value = crate::constant::initializer(&entry.expr)
+                .map_err(|e| format!("{name} initializer at byte {}: {e}", entry.offset))?;
+            if let Some(b) = entry.bits {
+                for part in b.fragments() {
+                    *bytes.entry(entry.offset + part.byte).or_insert(0u64) |=
+                        ((value.bits >> part.source) & part.mask) << part.low;
+                }
+            } else {
+                data.push(Data {
+                    offset: entry.offset,
+                    width: entry.ty.size(),
+                    value,
+                });
+            }
+        }
+        data.extend(bytes.into_iter().map(|(offset, bits)| Data {
+            offset,
+            width: 1,
+            value: crate::constant::StaticValue {
+                high: 0,
+                bits,
+                symbol: None,
+            },
+        }));
+        data.sort_by_key(|d| d.offset);
+        Ok(data)
+    }
+
+    fn compound_literal(&mut self, mut ty: Type) -> Result<Expr, String> {
+        let entries = self.initializer(&mut ty)?;
+        if self.scopes.len() == 1 {
+            let name = format!(".Lliteral{}", self.label());
+            let data = self.static_data(&name, entries)?;
+            self.globals.insert(
+                name.clone(),
+                Object {
+                    ty: ty.clone(),
+                    internal: true,
+                    defined: true,
+                    value: Some(data),
+                },
+            );
+            Ok(Expr::StaticLiteral(name, ty))
+        } else {
+            Ok(Expr::Compound(self.temporary(ty)?, entries))
+        }
     }
 
     fn block(&mut self) -> Result<Stmt, String> {
@@ -727,7 +807,25 @@ impl<'a> Parser<'a> {
             let d = self.declarator(base.clone(), false)?;
             let name = d.name.unwrap();
             let mut ty = d.ty;
-            if internal || external {
+            if let Type::Function(sig) = ty {
+                if internal
+                    || self.globals.contains_key(&name)
+                    || self
+                        .signatures
+                        .get(&name)
+                        .is_some_and(|old| !old.compatible(&sig))
+                {
+                    return Err(format!("conflicting block declaration of '{name}'"));
+                }
+                let scope = self.scopes.last_mut().unwrap();
+                if scope
+                    .get(&name)
+                    .is_some_and(|old| !matches!(old,Binding::Function(f) if f.compatible(&sig)))
+                {
+                    return Err(format!("conflicting local '{name}'"));
+                }
+                scope.insert(name, Binding::Function(sig));
+            } else if internal || external {
                 if self.scopes.last().unwrap().contains_key(&name) {
                     return Err(format!("duplicate local '{name}'"));
                 }
@@ -768,112 +866,6 @@ impl<'a> Parser<'a> {
         }
         self.expect(";")?;
         Ok(Stmt::Block(items))
-    }
-
-    fn initializer(&mut self, ty: &mut Type) -> Result<Vec<InitialValue>, String> {
-        let mut entries = Vec::new();
-        self.init_at(ty, 0, &mut entries)?;
-        Ok(entries)
-    }
-
-    fn init_at(
-        &mut self,
-        ty: &mut Type,
-        offset: usize,
-        entries: &mut Vec<InitialValue>,
-    ) -> Result<(), String> {
-        if let Type::Qualified(inner, _) = ty {
-            return self.init_at(inner, offset, entries);
-        }
-        let braces = self.take("{");
-        if let Type::Array(elem, count) = ty {
-            if crate::literal::is_string(self.peek()) && matches!(elem.bare(), Type::Integer(_)) {
-                let Expr::StringLiteral(bytes, element) = self.primary()? else {
-                    unreachable!()
-                };
-                if !matches!(elem.bare(), Type::Integer(i) if *i == element || i.rank == integer::Rank::Char && element == Integer::CHAR)
-                {
-                    return Err("incompatible string initializer".into());
-                }
-                let width = element.size();
-                let length = bytes.len() / width;
-                let count = *count.get_or_insert(length);
-                if length - 1 > count {
-                    return Err("string initializer too long".into());
-                }
-                for (i, unit) in bytes.chunks_exact(width).take(count).enumerate() {
-                    let mut bits = [0u8; 8];
-                    bits[..width].copy_from_slice(unit);
-                    entries.push(InitialValue {
-                        bits: None,
-                        offset: offset + i * width,
-                        ty: (**elem).clone(),
-                        expr: Expr::Int(u64::from_le_bytes(bits), element),
-                    });
-                }
-            } else {
-                if !braces {
-                    return Err("array initializer requires braces or a string".into());
-                }
-                let mut i = 0usize;
-                loop {
-                    if count.is_some_and(|n| i >= n) {
-                        return Err("too many array initializers".into());
-                    }
-                    let stride = elem.size();
-                    if stride == 0
-                        || (i + 1)
-                            .checked_mul(stride)
-                            .is_none_or(|size| size >= i32::MAX as usize)
-                    {
-                        return Err("invalid initialized array size".into());
-                    }
-                    self.init_at(&mut elem.clone(), offset + i * stride, entries)?;
-                    i += 1;
-                    if self.peek() != "," || self.tokens.get(1) == Some(&"}") {
-                        break;
-                    }
-                    self.take(",");
-                }
-                count.get_or_insert(i);
-            }
-        } else if let Type::Record(record) = ty
-            && braces
-        {
-            let fields = record
-                .with_layout(|l| l.fields.clone())
-                .ok_or("incomplete record initializer")?;
-            let mut members = fields
-                .into_iter()
-                .take(if record.union { 1 } else { usize::MAX });
-            loop {
-                let mut f = members.next().ok_or("too many record initializers")?;
-                self.init_at(&mut f.ty, offset + f.offset, entries)?;
-                if f.bits.is_some() {
-                    entries.last_mut().unwrap().bits = f.bits;
-                }
-                if self.peek() != "," || self.tokens.get(1) == Some(&"}") {
-                    break;
-                }
-                self.take(",");
-            }
-        } else {
-            let expr = self.expression(1)?;
-            if !ty.accepts(&expr) {
-                return Err("incompatible initializer".into());
-            }
-            entries.push(InitialValue {
-                bits: None,
-                offset,
-                ty: ty.clone(),
-                expr: expr.cast(ty.clone().unqualified()),
-            });
-        }
-        if braces {
-            self.take(",");
-            self.expect("}")?;
-        }
-        Ok(())
     }
 
     fn optional_expr(&mut self, end: &str) -> Result<Option<Expr>, String> {
@@ -1007,6 +999,7 @@ impl<'a> Parser<'a> {
             }
             let expr = self.expression(0)?;
             self.expect(";")?;
+            let expr = self.pointer_conversion(&self.result, expr);
             if !self.result.accepts(&expr) {
                 return Err("incompatible return type".into());
             }
@@ -1122,6 +1115,7 @@ impl<'a> Parser<'a> {
             lhs = if op == "," {
                 Expr::Comma(Box::new(lhs), Box::new(rhs))
             } else if op == "=" {
+                let rhs = self.pointer_conversion(&lhs.ty(), rhs);
                 lhs.assign(rhs)?
             } else if prec == 1 {
                 if !lhs.is_lvalue() {
@@ -1161,6 +1155,15 @@ impl<'a> Parser<'a> {
             }
             let ty = d.ty;
             self.expect(")")?;
+            if self.peek() == "{" {
+                let literal = self.compound_literal(ty)?;
+                let value = self.postfix(literal)?;
+                return if sizeof {
+                    Self::size_of(value.ty())
+                } else {
+                    Ok(value)
+                };
+            }
             if sizeof {
                 return Self::size_of(ty);
             }
@@ -1210,7 +1213,11 @@ impl<'a> Parser<'a> {
                 _ => Err(format!("invalid operand for '{token}'")),
             };
         }
-        let mut value = self.primary()?;
+        let value = self.primary()?;
+        self.postfix(value)
+    }
+
+    fn postfix(&mut self, mut value: Expr) -> Result<Expr, String> {
         loop {
             if self.take("(") {
                 let Type::Pointer(ty) = value.ty().decay() else {
@@ -1225,8 +1232,9 @@ impl<'a> Parser<'a> {
                 let mut args = Vec::new();
                 if self.peek() != ")" {
                     loop {
-                        let arg = self.expression(1)?;
+                        let mut arg = self.expression(1)?;
                         let ty = if let Some(t) = sig.params.get(args.len()) {
+                            arg = self.pointer_conversion(t, arg);
                             if !t.accepts(&arg) {
                                 return Err("incompatible function argument".into());
                             }
@@ -1290,13 +1298,47 @@ impl<'a> Parser<'a> {
     }
 
     fn size_of(ty: Type) -> Result<Expr, String> {
-        if ty.size() == 0 {
+        if ty.size() == 0 && !matches!(ty.bare(), Type::Array(_, Some(0))) {
             return Err("sizeof needs a complete object type".into());
         }
         Ok(Expr::Int(ty.size() as u64, Integer::SIZE))
     }
 
     fn primary(&mut self) -> Result<Expr, String> {
+        if self.take("_Generic") {
+            self.expect("(")?;
+            let ty = self.expression(1)?.ty().decay();
+            let mut types = Vec::new();
+            let mut selected = None;
+            let mut default = None;
+            loop {
+                self.expect(",")?;
+                if self.take("default") {
+                    self.expect(":")?;
+                    if default.replace(self.expression(1)?).is_some() {
+                        return Err("duplicate generic default".into());
+                    }
+                } else {
+                    let base = self.base_type()?;
+                    let d = self.declarator(base, true)?;
+                    if d.name.is_some() || d.ty.size() == 0 || types.contains(&d.ty) {
+                        return Err("invalid generic association type".into());
+                    }
+                    self.expect(":")?;
+                    let expr = self.expression(1)?;
+                    if ty == d.ty {
+                        selected = Some(expr);
+                    }
+                    types.push(d.ty);
+                }
+                if self.take(")") {
+                    break;
+                }
+            }
+            return selected
+                .or(default)
+                .ok_or_else(|| "no matching generic association".into());
+        }
         if self.take("__func__") {
             if self.scopes.len() < 2 {
                 return Err("__func__ outside function".into());
@@ -1335,6 +1377,24 @@ impl<'a> Parser<'a> {
         }
         let token = self.peek();
         if self.take("(") {
+            if self.peek() == "{" {
+                if self.scopes.len() <= 1 {
+                    return Err("statement expression outside function".into());
+                }
+                let Stmt::Block(mut body) = self.statement()? else {
+                    unreachable!()
+                };
+                self.expect(")")?;
+                let result = if matches!(body.last(), Some(Stmt::Eval(_))) {
+                    let Some(Stmt::Eval(value)) = body.pop() else {
+                        unreachable!()
+                    };
+                    Some(Box::new(value))
+                } else {
+                    None
+                };
+                return Ok(Expr::Statements(body, result));
+            }
             let expr = self.expression(0)?;
             self.expect(")")?;
             return Ok(expr);
@@ -1367,6 +1427,17 @@ impl<'a> Parser<'a> {
             return integer::constant(token).map(|(n, i)| Expr::Int(n, i));
         }
         let name = self.identifier()?;
+        if name == "__builtin_alloca" {
+            self.expect("(")?;
+            let size = self.expression(1)?;
+            self.expect(")")?;
+            if !matches!(size.ty().decay(), Type::Integer(_)) {
+                return Err("alloca requires integer size".into());
+            }
+            return Ok(Expr::Alloca(Box::new(
+                size.cast(Type::Integer(Integer::SIZE)),
+            )));
+        }
         if name == "__builtin_expect" {
             self.expect("(")?;
             let tested = self.expression(1)?;
@@ -1467,6 +1538,7 @@ impl<'a> Parser<'a> {
             return Ok(expr);
         }
         let local = match self.binding(&name) {
+            Some(Binding::Function(sig)) => return Ok(Expr::Function(name.clone(), sig.clone())),
             Some(Binding::Object(n, t)) => return Ok(Expr::Global(n.clone(), t.clone())),
             Some(Binding::Enumerator(n)) => return Ok(Expr::Int(*n as i64 as u64, Integer::INT)),
             Some(Binding::Local(var)) => Some(var.clone()),

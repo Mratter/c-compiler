@@ -70,10 +70,12 @@ fn arithmetic(op: &str, a: u64, b: u64, ty: Integer) -> Result<u64, String> {
         _ => unreachable!(),
     })
 }
+#[derive(Clone)]
 pub enum Symbol {
     Object(String),
     String(Vec<u8>),
 }
+#[derive(Clone)]
 pub struct StaticValue {
     pub high: u16,
     pub bits: u64,
@@ -92,11 +94,18 @@ pub fn initializer(expr: &Expr) -> Result<StaticValue, String> {
     let mut symbol = None;
     let bits = match expr {
         Expr::Cast(arg, Type::Pointer(_)) => return initializer(arg),
+        Expr::Cast(arg, Type::Integer(i))
+            if i.size() == 8 && matches!(arg.ty().decay(), Type::Pointer(_)) =>
+        {
+            return initializer(arg);
+        }
         Expr::StringLiteral(bytes, _) => {
             symbol = Some(Symbol::String(bytes.clone()));
             0
         }
-        Expr::Function(name, _) | Expr::Global(name, Type::Array(..)) => {
+        Expr::Function(name, _)
+        | Expr::StaticLiteral(name, Type::Array(..))
+        | Expr::Global(name, Type::Array(..)) => {
             symbol = Some(Symbol::Object(name.clone()));
             0
         }
@@ -133,7 +142,7 @@ pub fn initializer(expr: &Expr) -> Result<StaticValue, String> {
 
 fn address(expr: &Expr) -> Result<StaticValue, String> {
     match expr {
-        Expr::Global(n, _) | Expr::Function(n, _) => Ok(StaticValue {
+        Expr::Global(n, _) | Expr::StaticLiteral(n, _) | Expr::Function(n, _) => Ok(StaticValue {
             high: 0,
             bits: 0,
             symbol: Some(Symbol::Object(n.clone())),

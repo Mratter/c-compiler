@@ -32,6 +32,7 @@ fn spelled(words: &[&str]) -> Vec<Token> {
         .collect()
 }
 
+#[derive(Clone)]
 pub struct Definition {
     params: Option<Vec<String>>,
     variadic: bool,

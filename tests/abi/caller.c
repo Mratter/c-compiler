@@ -10,5 +10,11 @@ int main(void) {
     struct sse v = {0.25f,1.5f,1.75};
     v = scale(v);
     if (v.a!=0.5f || v.b!=6.f || v.c!=14.) return 3;
+    struct packed p = {67,2.5};
+    p = increment_packed(p);
+    if (sizeof(p)!=9 || p.marker!=67 || p.value!=4.5) return 4;
+    struct split t = {93,0x8000000000000200ULL,1};
+    t = flip_split(t);
+    if(sizeof(t)!=9 || t.tag!=93 || t.value!=0x8000000000000221ULL || t.end!=1) return 5;
     return pressure(1,2,3,4,5,6,n,2.25) != 35;
 }

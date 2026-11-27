@@ -14,6 +14,7 @@ pub fn emit(unit: &Unit) -> Result<String, String> {
         labels: 0,
         pushed: 0,
         unsupported: None,
+        external_alloca: !unit.functions.iter().any(|f| f.name == "alloca"),
         sret: 0,
         frame: 0,
         result: Type::Integer(Integer::INT),
@@ -160,6 +161,7 @@ pub fn emit(unit: &Unit) -> Result<String, String> {
 
 struct Emitter {
     unsupported: Option<String>,
+    external_alloca: bool,
     sret: usize,
     frame: usize,
     asm: String,
@@ -223,22 +225,7 @@ impl Emitter {
                 }
             }
             Stmt::Eval(expr) => self.expr(expr),
-            Stmt::Initialize(var, entries) => {
-                if matches!(var.ty.bare(), Type::Array(..) | Type::Record(_)) {
-                    writeln!(
-                        self.asm,
-                        "  lea rdi, [rbp-{}]\n  xor eax, eax\n  mov ecx, {}\n  rep stosb",
-                        var.offset,
-                        var.ty.size()
-                    )
-                    .unwrap();
-                }
-                for entry in entries {
-                    self.expr(&entry.expr);
-                    writeln!(self.asm, "  lea r11, [rbp-{}]", var.offset - entry.offset).unwrap();
-                    self.store_field(&entry.ty, entry.bits);
-                }
-            }
+            Stmt::Initialize(var, entries) => self.initialize(var, entries),
             Stmt::Return(expr) => {
                 if let Some(value) = expr {
                     self.expr(value);
@@ -324,10 +311,31 @@ impl Emitter {
         }
     }
 
+    fn initialize(&mut self, var: &crate::ast::Local, entries: &[crate::parser::InitialValue]) {
+        if matches!(var.ty.bare(), Type::Array(..) | Type::Record(_)) {
+            writeln!(
+                self.asm,
+                "  lea rdi, [rbp-{}]\n  xor eax, eax\n  mov ecx, {}\n  rep stosb",
+                var.offset,
+                var.ty.size()
+            )
+            .unwrap();
+        }
+        for entry in entries {
+            self.expr(&entry.expr);
+            writeln!(self.asm, "  lea r11, [rbp-{}]", var.offset - entry.offset).unwrap();
+            self.store_field(&entry.ty, entry.bits);
+        }
+    }
+
     fn address(&mut self, expr: &Expr) {
         match expr {
             Expr::Local(var) => writeln!(self.asm, "  lea rax, [rbp-{}]", var.offset).unwrap(),
-            Expr::Global(name, _) | Expr::Function(name, _) => {
+            Expr::Compound(var, entries) => {
+                self.initialize(var, entries);
+                writeln!(self.asm, "  lea rax, [rbp-{}]", var.offset).unwrap();
+            }
+            Expr::Global(name, _) | Expr::StaticLiteral(name, _) | Expr::Function(name, _) => {
                 writeln!(
                     self.asm,
                     ".att_syntax prefix\n  movq {name}@GOTPCREL(%rip), %rax\n.intel_syntax noprefix"
@@ -424,44 +432,84 @@ impl Emitter {
         });
     }
 
-    fn extract_bits(&mut self, ty: &Type, b: crate::record::Bits) {
+    fn extend_field(&mut self, ty: &Type, width: usize) {
+        if width == 64 {
+            return;
+        }
         let Type::Integer(i) = ty.bare() else {
             unreachable!()
         };
         let right = if i.unsigned { "shr" } else { "sar" };
-        writeln!(
-            self.asm,
-            "  shl rax, {}\n  {right} rax, {}",
-            64 - b.shift - b.width,
-            64 - b.width
-        )
-        .unwrap();
+        let shift = 64 - width;
+        writeln!(self.asm, "  shl rax, {shift}\n  {right} rax, {shift}").unwrap();
     }
-    fn store_field(&mut self, ty: &Type, bits: Option<crate::record::Bits>) {
-        if let Some(b) = bits {
-            self.convert(ty);
-            writeln!(
-                self.asm,
-                "  mov r10, 0x{:x}\n  and rax, r10\n  shl rax, {}\n  mov r8, rax\n  mov rax, r11",
-                b.mask(),
-                b.shift
-            )
-            .unwrap();
-            self.load(ty);
-            writeln!(
-                self.asm,
-                "  mov r10, 0x{:x}\n  and rax, r10\n  or rax, r8",
-                !(b.mask() << b.shift)
-            )
-            .unwrap();
-            self.store_raw(ty);
-            self.extract_bits(ty, b);
-        } else {
-            self.store(ty);
+
+    // r11 points to the first byte containing the field. A packed field can
+    // straddle an eightbyte or end immediately before an inaccessible page.
+    fn read_field(&mut self, ty: &Type, b: crate::record::Bits) {
+        self.line("xor eax, eax");
+        for p in b.fragments() {
+            writeln!(self.asm, "  movzx r10d, BYTE PTR [r11+{}]", p.byte).unwrap();
+            if p.low != 0 {
+                writeln!(self.asm, "  shr r10d, {}", p.low).unwrap();
+            }
+            if p.mask != 255 {
+                writeln!(self.asm, "  and r10d, {}", p.mask).unwrap();
+            }
+            if p.source != 0 {
+                writeln!(self.asm, "  shl r10, {}", p.source).unwrap();
+            }
+            self.line("or rax, r10");
         }
+        self.extend_field(ty, b.width);
     }
+
+    fn store_field(&mut self, ty: &Type, bits: Option<crate::record::Bits>) {
+        let Some(b) = bits else {
+            self.store(ty);
+            return;
+        };
+        self.convert(ty);
+        for p in b.fragments() {
+            self.line("mov r10, rax");
+            if p.source != 0 {
+                writeln!(self.asm, "  shr r10, {}", p.source).unwrap();
+            }
+            if p.mask != 255 {
+                let keep = 255 ^ (p.mask << p.low);
+                writeln!(self.asm,"  and r10d, {}\n  shl r10d, {}\n  movzx r9d, BYTE PTR [r11+{}]\n  and r9d, {keep}\n  or r10d, r9d",p.mask,p.low,p.byte).unwrap();
+            }
+            writeln!(self.asm, "  mov BYTE PTR [r11+{}], r10b", p.byte).unwrap();
+        }
+        self.extend_field(ty, b.width);
+    }
+    fn alloca(&mut self, size: &Expr) {
+        self.expr(size);
+        self.line("add rax, 15\n  and rax, -16\n  mov rsi, rsp\n  sub rsp, rax");
+        // Move live expression operands and outgoing arguments below the allocation.
+        // Rounding the allocation preserves the call-site alignment.
+        if self.pushed != 0 {
+            writeln!(
+                self.asm,
+                "  mov rdi, rsp\n  mov ecx, {}\n  rep movsq",
+                self.pushed
+            )
+            .unwrap();
+        }
+        writeln!(self.asm, "  lea rax, [rsp+{}]", self.pushed * 8).unwrap();
+    }
+
     fn expr(&mut self, expr: &Expr) {
         match expr {
+            Expr::Alloca(size) => self.alloca(size),
+            Expr::Statements(body, result) => {
+                for stmt in body {
+                    self.statement(stmt);
+                }
+                if let Some(value) = result {
+                    self.expr(value);
+                }
+            }
             Expr::VaStart(ap, named) => {
                 self.expr(ap);
                 let locations = abi::Arguments::named(&self.result, named.iter().cloned());
@@ -529,14 +577,17 @@ impl Emitter {
                 writeln!(self.asm, "  mov rax, 0x{n:x}").unwrap()
             }
             Expr::BitField(base, b) => {
-                self.expr(base);
-                self.extract_bits(&base.ty(), *b);
+                self.address(base);
+                self.line("mov r11, rax");
+                self.read_field(&base.ty(), *b);
             }
             Expr::Cast(arg, ty) => {
                 self.expr(arg);
                 self.scalar_cast(&arg.ty().decay(), ty);
             }
             Expr::Local(_)
+            | Expr::Compound(..)
+            | Expr::StaticLiteral(..)
             | Expr::Member(..)
             | Expr::Deref(..)
             | Expr::Global(..)
@@ -588,9 +639,10 @@ impl Emitter {
                 let ty = target.ty();
                 self.address(target);
                 self.line("mov r11, rax");
-                self.load(&ty);
                 if let Some(b) = target.bits() {
-                    self.extract_bits(&ty, b);
+                    self.read_field(&ty, b);
+                } else {
+                    self.load(&ty);
                 }
                 if *post {
                     self.line("mov rdx, rax");
