@@ -32,12 +32,16 @@ impl Parser<'_> {
             }
             pointers.push(q);
         }
-        let grouped = self.peek() == "("
-            && !(abstract_ok
-                && self
-                    .tokens
-                    .get(1)
-                    .is_some_and(|w| *w == ")" || self.is_type_word(w)));
+        let grouped = if self.peek() == "(" && abstract_ok {
+            let saved = self.tokens;
+            self.expect("(")?;
+            self.attributes()?;
+            let grouped = self.peek() != ")" && !self.starts_type();
+            self.tokens = saved;
+            grouped
+        } else {
+            self.peek() == "("
+        };
         let (name, mut ops) = if grouped {
             self.expect("(")?;
             let d = self.derived(abstract_ok, previous)?;

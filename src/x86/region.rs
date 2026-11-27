@@ -2,7 +2,7 @@ use super::*;
 use crate::ir::{Location, Op, Region};
 
 impl Emitter {
-    fn operand(&mut self, location: Location) -> String {
+    pub(super) fn operand(&mut self, location: Location) -> String {
         match location {
             Location::Register(i) => ["r8", "r9", "r10", "r11", "rsi", "rdi"][i].into(),
             Location::Spill(i) => {

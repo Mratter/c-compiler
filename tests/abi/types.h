@@ -13,3 +13,6 @@ struct split {unsigned tag:7; unsigned long long value:64; unsigned end:1;};
 #pragma pack(pop)
 struct packed increment_packed(struct packed p);
 struct split flip_split(struct split s);
+struct extended { long double value; };
+struct extended change_extended(int first, struct extended v, int last);
+long var_records(int n,...);

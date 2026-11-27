@@ -6,8 +6,22 @@ use std::fmt::Write;
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Class {
     Empty,
+    X87,
+    X87Upper,
+    Memory,
     Sse,
     Integer,
+}
+
+fn merge(a: Class, b: Class) -> Class {
+    use Class::*;
+    match (a, b) {
+        (a, b) if a == b => a,
+        (Empty, c) | (c, Empty) => c,
+        (Memory, _) | (_, Memory) => Memory,
+        (Integer, _) | (_, Integer) => Integer,
+        _ => Memory,
+    }
 }
 
 fn classify(ty: &Type, start: usize, parts: &mut [Class]) -> bool {
@@ -21,7 +35,8 @@ fn classify(ty: &Type, start: usize, parts: &mut [Class]) -> bool {
                     for f in &l.fields {
                         if let Some(b) = f.bits {
                             for p in b.fragments() {
-                                parts[(start + f.offset + p.byte) / 8] = Class::Integer;
+                                let slot = &mut parts[(start + f.offset + p.byte) / 8];
+                                *slot = merge(*slot, Class::Integer);
                             }
                         } else if !classify(&f.ty, start + f.offset, parts) {
                             return false;
@@ -40,11 +55,14 @@ fn classify(ty: &Type, start: usize, parts: &mut [Class]) -> bool {
         }
         Type::Float(Float::Single | Float::Double) => {
             let slot = &mut parts[start / 8];
-            if *slot == Class::Empty {
-                *slot = Class::Sse;
-            }
+            *slot = merge(*slot, Class::Sse);
         }
-        _ => parts[start / 8] = Class::Integer,
+        Type::Float(Float::Extended) => {
+            let i = start / 8;
+            parts[i] = merge(parts[i], Class::X87);
+            parts[i + 1] = merge(parts[i + 1], Class::X87Upper);
+        }
+        _ => parts[start / 8] = merge(parts[start / 8], Class::Integer),
     }
     true
 }
@@ -54,7 +72,10 @@ fn classes(ty: &Type) -> Vec<Class> {
         return Vec::new();
     }
     let mut parts = vec![Class::Empty; ty.size().div_ceil(8)];
-    if classify(ty, 0, &mut parts) {
+    if classify(ty, 0, &mut parts)
+        && !parts.contains(&Class::Memory)
+        && (parts.get(1) != Some(&Class::X87Upper) || parts[0] == Class::X87)
+    {
         parts
     } else {
         Vec::new()
@@ -89,7 +110,11 @@ impl Arguments {
         let parts = classes(ty);
         let gp = parts.iter().filter(|c| **c == Class::Integer).count();
         let sse = parts.iter().filter(|c| **c == Class::Sse).count();
-        if parts.is_empty() || self.gp + gp > gprs.len() || self.sse + sse > 8 {
+        if parts.is_empty()
+            || parts.contains(&Class::X87)
+            || self.gp + gp > gprs.len()
+            || self.sse + sse > 8
+        {
             self.stack = self.stack.next_multiple_of(ty.align().div_ceil(8));
             let word = self.stack;
             self.stack += ty.size().div_ceil(8);
@@ -109,6 +134,7 @@ impl Arguments {
                     reg
                 }
                 Class::Empty => continue,
+                _ => unreachable!(),
             };
             pieces.push(Piece {
                 reg,
@@ -188,6 +214,52 @@ impl Emitter {
             }
         }
     }
+    pub(super) fn va_record(&mut self, ty: &Type) {
+        let stack = self.label();
+        let done = self.label();
+        self.line("mov r11, rax");
+        let parts = classes(ty);
+        if !parts.is_empty() && !parts.contains(&Class::X87) {
+            for (class, offset, limit, stride) in
+                [(Class::Integer, 0, 48, 8), (Class::Sse, 4, 176, 16)]
+            {
+                let count = parts.iter().filter(|c| **c == class).count();
+                if count != 0 {
+                    writeln!(
+                        self.asm,
+                        "  cmp DWORD PTR [r11+{offset}], {}",
+                        limit - count * stride
+                    )
+                    .unwrap();
+                    self.jump("ja", stack);
+                }
+            }
+            self.frame =
+                (self.frame + ty.size().next_multiple_of(8)).next_multiple_of(ty.align().max(8));
+            for (i, class) in parts.iter().enumerate() {
+                let (offset, stride) = match class {
+                    Class::Integer => (0, 8),
+                    Class::Sse => (4, 16),
+                    _ => continue,
+                };
+                writeln!(self.asm,"  mov ecx, [r11+{offset}]\n  add rcx, [r11+16]\n  mov rdx, [rcx]\n  mov [rbp-{}], rdx\n  add DWORD PTR [r11+{offset}], {stride}",self.frame-i*8).unwrap();
+            }
+            writeln!(self.asm, "  lea rax, [rbp-{}]", self.frame).unwrap();
+            self.jump("jmp", done);
+        }
+        self.mark(stack);
+        self.line("mov rax, [r11+8]");
+        if ty.align() > 8 {
+            self.line("add rax, 15\n  and rax, -16");
+        }
+        writeln!(
+            self.asm,
+            "  lea rcx, [rax+{}]\n  mov [r11+8], rcx",
+            ty.size().next_multiple_of(8)
+        )
+        .unwrap();
+        self.mark(done);
+    }
     pub(super) fn return_record(&mut self) {
         self.line("mov r11, rax");
         if self.sret != 0 {
@@ -198,6 +270,8 @@ impl Emitter {
                 self.result.size()
             )
             .unwrap();
+        } else if classes(&self.result) == [Class::X87, Class::X87Upper] {
+            self.line("fld TBYTE PTR [r11]");
         } else if let Arg::Regs(parts) = Arguments::default().place(&self.result, &["rax", "rdx"]) {
             for p in parts {
                 self.read_piece(&p);
@@ -308,7 +382,10 @@ impl Emitter {
         }
         if let Some(local) = dest {
             writeln!(self.asm, "  lea r11, [rbp-{}]", local.offset).unwrap();
-            if !memory && let Arg::Regs(parts) = Arguments::default().place(result, &["rax", "rdx"])
+            if classes(result) == [Class::X87, Class::X87Upper] {
+                self.line("fstp TBYTE PTR [r11]");
+            } else if !memory
+                && let Arg::Regs(parts) = Arguments::default().place(result, &["rax", "rdx"])
             {
                 for p in parts {
                     self.write_piece(&p);

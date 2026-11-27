@@ -22,6 +22,7 @@ mod preprocess;
 mod real_literal;
 mod record;
 mod source_files;
+mod ssa;
 mod target;
 mod wasm;
 mod x86;

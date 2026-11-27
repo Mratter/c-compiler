@@ -1623,8 +1623,11 @@ impl<'a> Parser<'a> {
                     self.expect(",")?;
                     let base = self.base_type()?;
                     let d = self.declarator(base, true)?;
-                    if d.name.is_some() || !d.ty.scalar() {
-                        return Err("va_arg requires a supported scalar type".into());
+                    if d.name.is_some()
+                        || !d.ty.passable()
+                        || matches!(d.ty.bare(), Type::Array(..))
+                    {
+                        return Err("va_arg requires a complete object type".into());
                     }
                     Expr::VaArg(ap, d.ty)
                 }

@@ -20,3 +20,15 @@ long pressure(long a,long b,long c,long d,long e,long f,struct mixed g,double h)
 
 struct packed increment_packed(struct packed p) { p.value+=2; return p; }
 struct split flip_split(struct split s) { s.value^=0x21ULL; return s; }
+#include <stdarg.h>
+struct extended change_extended(int first, struct extended v, int last) {
+    v.value += first-last; return v;
+}
+long var_records(int n,...) {
+    va_list ap; va_start(ap,n);
+    struct mixed m=va_arg(ap,struct mixed);
+    struct extended q=va_arg(ap,struct extended);
+    struct big b=va_arg(ap,struct big);
+    va_end(ap);
+    return m.i+(long)m.f+(long)q.value+b.a[2];
+}

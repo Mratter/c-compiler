@@ -139,16 +139,6 @@ impl Type {
             ty => ty,
         }
     }
-    pub fn contains_extended(&self) -> bool {
-        match self.bare() {
-            Type::Float(Float::Extended) => true,
-            Type::Array(t, _) => t.contains_extended(),
-            Type::Record(r) => r
-                .with_layout(|l| l.fields.iter().any(|f| f.ty.contains_extended()))
-                .unwrap_or(false),
-            _ => false,
-        }
-    }
     fn common_float(&self, other: &Self) -> Float {
         match (self.bare(), other.bare()) {
             (Self::Float(a), Self::Float(b)) => *a.max(b),
@@ -159,10 +149,7 @@ impl Type {
     pub fn passable(&self) -> bool {
         match self.bare() {
             Self::Record(r) => r
-                .with_layout(|l| {
-                    (l.size > 16 || !self.contains_extended())
-                        && l.fields.iter().all(|f| f.ty.passable())
-                })
+                .with_layout(|l| l.size != 0 && l.fields.iter().all(|f| f.ty.passable()))
                 .unwrap_or(false),
             Self::Array(elem, _) => elem.passable(),
             t => t.scalar(),

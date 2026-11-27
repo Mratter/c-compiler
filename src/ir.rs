@@ -17,7 +17,7 @@ pub enum Op<'a> {
 }
 
 impl Op<'_> {
-    fn inputs(&self) -> impl Iterator<Item = Value> {
+    pub fn inputs(&self) -> impl Iterator<Item = Value> {
         let pair = match *self {
             Op::Convert(a) | Op::Unary(_, a) => [Some(a), None],
             Op::Binary(_, _, a, b) => [Some(a), Some(b)],

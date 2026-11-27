@@ -16,5 +16,8 @@ int main(void) {
     struct split t = {93,0x8000000000000200ULL,1};
     t = flip_split(t);
     if(sizeof(t)!=9 || t.tag!=93 || t.value!=0x8000000000000221ULL || t.end!=1) return 5;
+    struct extended q = {3.5L};
+    q = change_extended(7,q,2);
+    if(q.value!=8.5L || var_records(3,n,q,b)!=56) return 6;
     return pressure(1,2,3,4,5,6,n,2.25) != 35;
 }

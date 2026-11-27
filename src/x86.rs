@@ -1,6 +1,7 @@
 mod abi;
 mod floating;
 mod region;
+mod ssa;
 use crate::ast::{Expr, Type};
 use crate::float::Float;
 use crate::integer::{Integer, Rank};
@@ -137,7 +138,11 @@ pub fn emit(unit: &Unit, optimize: bool) -> Result<String, String> {
             writeln!(out.asm, "  mov [rbp-{}], rdi", out.sret).unwrap();
         }
         out.parameters(&f.params);
-        out.statement(&f.body);
+        if optimize && let Some(ir) = crate::ssa::Ssa::build(f) {
+            out.ssa(&ir);
+        } else {
+            out.statement(&f.body);
+        }
         if out.frame >= i32::MAX as usize - 16 {
             return Err("stack frame too large".into());
         }
@@ -603,6 +608,10 @@ impl Emitter {
             }
             Expr::VaArg(ap, ty) => {
                 self.expr(ap);
+                if matches!(ty.bare(), Type::Record(_)) {
+                    self.va_record(ty);
+                    return;
+                }
                 if matches!(ty.bare(), Type::Float(Float::Extended)) {
                     self.line("mov rcx, [rax+8]\n  add rcx, 15\n  and rcx, -16\n  lea rdx, [rcx+16]\n  mov [rax+8], rdx\n  mov rax, rcx");
                     self.load(ty);
