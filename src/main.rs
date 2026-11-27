@@ -8,6 +8,7 @@ use std::{
 mod ast;
 mod condition;
 mod constant;
+mod float;
 mod integer;
 mod lexer;
 mod literal;
@@ -20,7 +21,7 @@ mod x86;
 fn compile(owned: &[String]) -> Result<String, String> {
     let tokens = owned.iter().map(String::as_str).collect::<Vec<_>>();
     let unit = parser::parse(&tokens)?;
-    Ok(x86::emit(&unit))
+    x86::emit(&unit)
 }
 
 fn run() -> Result<(), String> {

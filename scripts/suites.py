@@ -44,7 +44,10 @@ def execute(path, suite, include_flags):
             return status, reason[:300] or f"exit {result.returncode}"
         asm = Path(work, "program.s")
         asm.write_bytes(result.stdout)
-        linked = command(["gcc", "-x", "assembler", "program.s", "-o", "program"], work)
+        assembled = command(["gcc", "-c", "-x", "assembler", "program.s", "-o", "program.o"], work)
+        if assembled.returncode:
+            return "assembly failed", assembled.stderr.decode(errors="replace").strip()[:300]
+        linked = command(["gcc", "program.o", "-lm", "-o", "program"], work)
         if linked.returncode:
             return "link failed", linked.stderr.decode(errors="replace").strip()[:300]
         ran = subprocess.run(["./program"], cwd=work, timeout=5, stdin=subprocess.DEVNULL,

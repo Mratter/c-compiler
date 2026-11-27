@@ -1,3 +1,4 @@
+use crate::float::Float;
 use crate::integer::Integer;
 use crate::record::{Field, Record};
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,15 +16,14 @@ impl Signature {
         let proto = if self.prototype { self } else { other };
         self.result == other.result
             && !proto.variadic
-            && proto
-                .params
-                .iter()
-                .all(|ty| !matches!(ty,Type::Integer(i) if i.promoted()!=*i))
+            && proto.params.iter().all(|ty| *ty == ty.default_argument())
     }
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Type {
     Void,
+    Enumeration(usize, Box<Type>),
+    Float(Float),
     Qualified(Box<Type>, Qualifiers),
     Function(Signature),
     Record(Record),
@@ -59,7 +59,7 @@ impl Qualifiers {
 impl Type {
     pub fn bare(&self) -> &Self {
         match self {
-            Self::Qualified(t, _) => t,
+            Self::Qualified(t, _) | Self::Enumeration(_, t) => t.bare(),
             _ => self,
         }
     }
@@ -100,10 +100,11 @@ impl Type {
 
     pub fn size(&self) -> usize {
         match self {
-            Self::Qualified(t, _) => t.size(),
+            Self::Qualified(t, _) | Self::Enumeration(_, t) => t.size(),
             Self::Void | Self::Function(_) => 0,
             Self::Record(r) => r.with_layout(|l| l.size).unwrap_or(0),
             Self::Integer(i) => i.size(),
+            Self::Float(f) => f.size(),
             Self::Pointer(_) => 8,
             Self::Array(element, len) => element.size() * len,
         }
@@ -119,20 +120,38 @@ impl Type {
     pub fn decay(self) -> Self {
         match self.unqualified() {
             Self::Array(element, _) => Self::Pointer(element),
+            Self::Enumeration(_, t) => *t,
             ty @ Self::Function(_) => Self::Pointer(Box::new(ty)),
             scalar => scalar,
         }
     }
+    pub fn arithmetic(&self) -> bool {
+        matches!(
+            self.bare(),
+            Self::Integer(_) | Self::Float(Float::Single | Float::Double)
+        )
+    }
+    pub fn default_argument(&self) -> Self {
+        match self.clone().decay() {
+            Self::Integer(i) => Self::Integer(i.promoted()),
+            Self::Float(Float::Single) => Self::Float(Float::Double),
+            ty => ty,
+        }
+    }
     pub fn scalar(&self) -> bool {
-        matches!(self.bare(), Self::Integer(_) | Self::Pointer(_))
+        matches!(
+            self.bare(),
+            Self::Integer(_) | Self::Float(Float::Single | Float::Double) | Self::Pointer(_)
+        )
     }
     pub fn accepts(&self, rhs: &Expr) -> bool {
         let source = rhs.ty().decay();
         match self {
-            Self::Qualified(t, _) => t.accepts(rhs),
+            Self::Qualified(t, _) | Self::Enumeration(_, t) => t.accepts(rhs),
             Self::Record(_) => source == *self && self.size() != 0,
             Self::Integer(i) if i.rank == crate::integer::Rank::Bool => source.scalar(),
-            Self::Integer(_) => matches!(source, Self::Integer(_)),
+            Self::Integer(_) | Self::Float(Float::Single | Float::Double) => source.arithmetic(),
+            Self::Float(Float::Extended) => false,
             Self::Pointer(a) => {
                 if crate::constant::integer(rhs) == Ok(0) {
                     return true;
@@ -163,7 +182,8 @@ pub struct Local {
 #[derive(Debug)]
 pub enum Expr {
     Int(u64, Integer),
-    VaStart(Box<Expr>, usize),
+    Float(u64, Float),
+    VaStart(Box<Expr>, Vec<Type>),
     VaEnd(Box<Expr>),
     VaCopy(Box<Expr>, Box<Expr>),
     VaArg(Box<Expr>, Type),
@@ -175,6 +195,9 @@ pub enum Expr {
     Address(Box<Expr>),
     Member(Box<Expr>, Field),
     Assign(Box<Expr>, Box<Expr>),
+    Comma(Box<Expr>, Box<Expr>),
+    Conditional(Box<Expr>, Box<Expr>, Box<Expr>, Type),
+    Distance(Box<Expr>, Box<Expr>, usize),
     Update {
         target: Box<Expr>,
         increment: bool,
@@ -206,7 +229,11 @@ impl Expr {
             Self::Address(expr) => Type::Pointer(Box::new(expr.ty())),
             Self::Assign(target, _) | Self::Update { target, .. } => target.ty(),
             Self::Offset { base, .. } => base.ty().decay(),
+            Self::Comma(_, rhs) => rhs.ty().decay(),
+            Self::Conditional(_, _, _, ty) => ty.clone(),
+            Self::Distance(..) => Type::Integer(Integer::new(crate::integer::Rank::Long, false)),
             Self::Int(_, i) => Type::Integer(*i),
+            Self::Float(_, f) => Type::Float(*f),
             Self::Cast(_, ty) => ty.clone(),
             Self::Unary(op, arg) if op != "!" => arg.ty(),
             Self::Binary(op, lhs, _)
@@ -247,7 +274,50 @@ impl Expr {
         if !self.is_lvalue() || self.ty().contains_const() || !self.ty().accepts(&rhs) {
             return Err("incompatible assignment or invalid lvalue".into());
         }
-        Ok(Self::Assign(Box::new(self), Box::new(rhs)))
+        let ty = self.ty().unqualified();
+        Ok(Self::Assign(Box::new(self), Box::new(rhs.cast(ty))))
+    }
+    pub fn conditional(self, yes: Expr, no: Expr) -> Result<Self, String> {
+        if !self.ty().decay().scalar() {
+            return Err("conditional requires scalar test".into());
+        }
+        let a = yes.ty().decay();
+        let b = no.ty().decay();
+        let ty = match (&a, &b) {
+            (Type::Integer(x), Type::Integer(y)) => Type::Integer(x.common(*y)),
+            _ if a == b => a,
+            _ if a.arithmetic() && b.arithmetic() => {
+                if a == Type::Float(Float::Double) || b == Type::Float(Float::Double) {
+                    Type::Float(Float::Double)
+                } else {
+                    Type::Float(Float::Single)
+                }
+            }
+            (Type::Pointer(x), Type::Pointer(y)) => {
+                let base = if x.bare() == y.bare() {
+                    x.bare().clone()
+                } else if matches!((x.bare(), y.bare()), (Type::Void, _) | (_, Type::Void))
+                    && !matches!(x.bare(), Type::Function(_))
+                    && !matches!(y.bare(), Type::Function(_))
+                {
+                    Type::Void
+                } else {
+                    return Err("incompatible conditional pointer types".into());
+                };
+                Type::Pointer(Box::new(
+                    base.qualified(x.qualifiers().union(y.qualifiers())),
+                ))
+            }
+            (Type::Pointer(_), _) if a.accepts(&no) => a,
+            (_, Type::Pointer(_)) if b.accepts(&yes) => b,
+            _ => return Err("incompatible conditional alternatives".into()),
+        };
+        Ok(Self::Conditional(
+            Box::new(self),
+            Box::new(yes.cast(ty.clone())),
+            Box::new(no.cast(ty.clone())),
+            ty,
+        ))
     }
     pub fn dereference(self) -> Result<Expr, String> {
         let Type::Pointer(element) = self.ty().decay() else {
@@ -280,6 +350,30 @@ impl Expr {
         }
         let lp = matches!(left, Type::Pointer(_));
         let rp = matches!(right, Type::Pointer(_));
+        if (matches!(left, Type::Float(_)) || matches!(right, Type::Float(_)))
+            && !matches!(op, "&&" | "||")
+        {
+            if !left.arithmetic()
+                || !right.arithmetic()
+                || !matches!(
+                    op,
+                    "+" | "-" | "*" | "/" | "==" | "!=" | "<" | ">" | "<=" | ">="
+                )
+            {
+                return Err("invalid floating operator".into());
+            }
+            let common =
+                if left == Type::Float(Float::Double) || right == Type::Float(Float::Double) {
+                    Float::Double
+                } else {
+                    Float::Single
+                };
+            return Ok(Self::Binary(
+                op.into(),
+                Box::new(self.cast(Type::Float(common))),
+                Box::new(rhs.cast(Type::Float(common))),
+            ));
+        }
         if op == "+" && rp && !lp {
             return rhs.binary("+", self);
         }
@@ -292,6 +386,13 @@ impl Expr {
                 index: Box::new(rhs),
                 subtract: op == "-",
             });
+        }
+        if op == "-"
+            && let (Type::Pointer(a), Type::Pointer(b)) = (&left, &right)
+            && a.bare() == b.bare()
+            && a.size() != 0
+        {
+            return Ok(Self::Distance(Box::new(self), Box::new(rhs), a.size()));
         }
         if lp || rp {
             let valid = match op {

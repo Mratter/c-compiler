@@ -1,3 +1,4 @@
+use crate::float::Float;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 mod declarator;
@@ -12,8 +13,19 @@ pub enum Stmt {
     Initialize(Local, Vec<InitialValue>),
     Return(Option<Expr>),
     If(Expr, Box<Stmt>, Option<Box<Stmt>>),
+    Jump(usize),
+    Label(usize, Box<Stmt>),
+    Switch {
+        value: Expr,
+        cases: Vec<(u64, usize)>,
+        default: Option<usize>,
+        end: usize,
+        body: Box<Stmt>,
+    },
     Loop {
-        init: Option<Expr>,
+        end: usize,
+        next: usize,
+        init: Option<Box<Stmt>>,
         cond: Option<Expr>,
         step: Option<Expr>,
         body: Box<Stmt>,
@@ -30,7 +42,7 @@ pub struct InitialValue {
 pub struct Data {
     pub offset: usize,
     pub width: usize,
-    pub bits: u64,
+    pub value: crate::constant::StaticValue,
 }
 pub struct Object {
     pub ty: Type,
@@ -57,12 +69,24 @@ pub struct Function {
 enum Binding {
     Local(Local),
     Alias(Type),
+    Enumerator(i32),
+}
+
+struct SwitchLabels {
+    ty: Integer,
+    cases: Vec<(u64, usize)>,
+    default: Option<usize>,
 }
 
 struct Parser<'a> {
+    next_label: usize,
+    loops: Vec<usize>,
+    breaks: Vec<usize>,
+    switches: Vec<SwitchLabels>,
+    labels: HashMap<String, (usize, bool)>,
     va_type: Type,
-    variadic_params: Option<usize>,
-    tags: Vec<HashMap<String, Record>>,
+    variadic_params: Option<Vec<Type>>,
+    tags: Vec<HashMap<String, Type>>,
     records: Definitions,
     tokens: &'a [&'a str],
     scopes: Vec<HashMap<String, Binding>>,
@@ -88,6 +112,11 @@ pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
     let va_type = Type::Array(Box::new(Type::Record(va_tag)), 1);
     let builtins = HashMap::from([("__builtin_va_list".into(), Binding::Alias(va_type.clone()))]);
     let mut p = Parser {
+        next_label: 0,
+        loops: Vec::new(),
+        breaks: Vec::new(),
+        switches: Vec::new(),
+        labels: HashMap::new(),
         va_type,
         variadic_params: None,
         tokens,
@@ -156,8 +185,10 @@ impl<'a> Parser<'a> {
         self.is_type_word(self.peek())
     }
     fn is_type_word(&self, word: &str) -> bool {
-        matches!(word, "void" | "struct" | "union")
-            || Qualifiers::default().add(word)
+        matches!(
+            word,
+            "void" | "struct" | "union" | "enum" | "float" | "double"
+        ) || Qualifiers::default().add(word)
             || integer::specifier(word)
             || matches!(self.binding(word), Some(Binding::Alias(_)))
     }
@@ -170,12 +201,16 @@ impl<'a> Parser<'a> {
             let word = self.peek();
             if q.add(word) {
                 self.take(word);
-            } else if integer::specifier(word) && base.is_none() {
+            } else if (integer::specifier(word) || matches!(word, "float" | "double"))
+                && base.is_none()
+            {
                 words.push(word);
                 self.take(word);
             } else if words.is_empty() && base.is_none() {
                 if self.take("void") {
                     base = Some(Type::Void);
+                } else if self.take("enum") {
+                    base = Some(self.enum_type()?);
                 } else if matches!(word, "struct" | "union") {
                     base = Some(self.record_type()?);
                 } else if let Some(Binding::Alias(ty)) = self.binding(word) {
@@ -193,9 +228,94 @@ impl<'a> Parser<'a> {
         } else if words.is_empty() {
             return Err(format!("expected type, found '{}'", self.peek()));
         } else {
-            Type::Integer(integer::declared(&words)?)
+            match words.as_slice() {
+                ["float"] => Type::Float(Float::Single),
+                ["double"] => Type::Float(Float::Double),
+                ["long", "double"] | ["double", "long"] => Type::Float(Float::Extended),
+                _ if words.iter().any(|w| matches!(*w, "float" | "double")) => {
+                    return Err("invalid floating type".into());
+                }
+                _ => Type::Integer(integer::declared(&words)?),
+            }
         };
         Ok(ty.qualified(q))
+    }
+
+    fn enum_type(&mut self) -> Result<Type, String> {
+        let tag = if self.peek() == "{" {
+            None
+        } else {
+            Some(self.identifier()?)
+        };
+        if !self.take("{") {
+            let name = tag.unwrap();
+            return self
+                .tags
+                .iter()
+                .rev()
+                .find_map(|s| s.get(&name))
+                .filter(|t| matches!(t, Type::Enumeration(..)))
+                .cloned()
+                .ok_or_else(|| format!("unknown enum tag '{name}'"));
+        }
+        let mut next = Some(0i32);
+        let mut negative = false;
+        loop {
+            let name = self.identifier()?;
+            let value = if self.take("=") {
+                let expr = self.expression(2)?;
+                let n = crate::constant::integer(&expr)?;
+                let Type::Integer(i) = expr.ty().decay() else {
+                    return Err("integer enumerator required".into());
+                };
+                let fits = if i.unsigned {
+                    n <= i32::MAX as u64
+                } else {
+                    i32::try_from(n as i64).is_ok()
+                };
+                if !fits {
+                    return Err("enumerator exceeds int range".into());
+                }
+                n as i32
+            } else {
+                next.ok_or("enumerator exceeds int range")?
+            };
+            negative |= value < 0;
+            if self.scopes.len() == 1
+                && (self.globals.contains_key(&name) || self.signatures.contains_key(&name))
+            {
+                return Err(format!("conflicting enumerator '{name}'"));
+            }
+            if self
+                .scopes
+                .last_mut()
+                .unwrap()
+                .insert(name.clone(), Binding::Enumerator(value))
+                .is_some()
+            {
+                return Err(format!("duplicate enumerator '{name}'"));
+            }
+            next = value.checked_add(1);
+            if !self.take(",") || self.peek() == "}" {
+                break;
+            }
+        }
+        self.expect("}")?;
+        let ty = Type::Enumeration(
+            self.label(),
+            Box::new(Type::Integer(Integer::new(integer::Rank::Int, !negative))),
+        );
+        if let Some(name) = tag
+            && self
+                .tags
+                .last_mut()
+                .unwrap()
+                .insert(name.clone(), ty.clone())
+                .is_some()
+        {
+            return Err(format!("duplicate tag '{name}'"));
+        }
+        Ok(ty)
     }
 
     fn record_type(&mut self) -> Result<Type, String> {
@@ -214,13 +334,19 @@ impl<'a> Parser<'a> {
                 self.tags.iter().rev().find_map(|tags| tags.get(&name))
             };
             if let Some(prev) = previous {
+                let Type::Record(prev) = prev else {
+                    return Err(format!("conflicting tag '{name}'"));
+                };
                 if prev.union != union {
                     return Err(format!("conflicting tag '{name}'"));
                 }
                 prev.clone()
             } else {
                 let new = Record::new(union, &mut self.records);
-                self.tags.last_mut().unwrap().insert(name, new.clone());
+                self.tags
+                    .last_mut()
+                    .unwrap()
+                    .insert(name, Type::Record(new.clone()));
                 new
             }
         } else {
@@ -249,6 +375,14 @@ impl<'a> Parser<'a> {
         if scope.contains_key(&name) {
             return Err(format!("duplicate local '{name}'"));
         }
+        let local = self.temporary(ty)?;
+        self.scopes
+            .last_mut()
+            .unwrap()
+            .insert(name, Binding::Local(local.clone()));
+        Ok(local)
+    }
+    fn temporary(&mut self, ty: Type) -> Result<Local, String> {
         self.frame_size = self
             .frame_size
             .next_multiple_of(ty.align())
@@ -259,7 +393,6 @@ impl<'a> Parser<'a> {
             offset: self.frame_size,
             ty,
         };
-        scope.insert(name, Binding::Local(local.clone()));
         Ok(local)
     }
 
@@ -302,7 +435,7 @@ impl<'a> Parser<'a> {
             return Err("conflicting storage classes".into());
         }
         let base = self.base_type()?;
-        if matches!(base, Type::Record(_)) && self.take(";") {
+        if matches!(base, Type::Record(_) | Type::Enumeration(..)) && self.take(";") {
             return Ok(None);
         }
         loop {
@@ -327,7 +460,7 @@ impl<'a> Parser<'a> {
                     if !self.defined.insert(name.clone()) {
                         return Err(format!("duplicate function '{name}'"));
                     }
-                    if matches!(*sig.result, Type::Record(_))
+                    if !sig.result.scalar() && *sig.result != Type::Void
                         || sig.params.iter().any(|t| !t.scalar())
                     {
                         return Err("record parameter or result by value unsupported".into());
@@ -337,14 +470,19 @@ impl<'a> Parser<'a> {
                     }
                     self.scopes.push(HashMap::new());
                     self.tags.push(HashMap::new());
-                    self.variadic_params = sig.variadic.then_some(sig.params.len());
+                    self.variadic_params = sig.variadic.then(|| sig.params.clone());
                     self.frame_size = if sig.variadic { 176 } else { 0 };
                     self.result = (*sig.result).clone();
                     let mut params = Vec::new();
                     for p in d.params {
                         params.push(self.declare(p.name.ok_or("missing parameter name")?, p.ty)?);
                     }
+                    self.labels.clear();
                     let body = self.block()?;
+                    if let Some((name, _)) = self.labels.iter().find(|(_, (_, defined))| !*defined)
+                    {
+                        return Err(format!("undefined label '{name}'"));
+                    }
                     return Ok(Some(Function {
                         variadic: sig.variadic,
                         internal: self.internal.contains(&name),
@@ -367,14 +505,10 @@ impl<'a> Parser<'a> {
                     let entries = self.initializer(&mut object_type)?;
                     let mut data = Vec::new();
                     for entry in entries {
-                        let n = crate::constant::integer(&entry.expr)?;
                         data.push(Data {
                             offset: entry.offset,
                             width: entry.ty.size(),
-                            bits: match entry.ty.bare() {
-                                Type::Integer(i) => i.convert(n),
-                                _ => n,
-                            },
+                            value: crate::constant::initializer(&entry.expr)?,
                         });
                     }
                     Some(data)
@@ -418,38 +552,44 @@ impl<'a> Parser<'a> {
             if self.take("typedef") {
                 self.typedef()?;
             } else if self.starts_type() {
-                let base = self.base_type()?;
-                if matches!(base, Type::Record(_)) && self.take(";") {
-                    continue;
-                }
-                loop {
-                    let d = self.declarator(base.clone(), false)?;
-                    let name = d.name.unwrap();
-                    let mut ty = d.ty;
-                    if ty.size() == 0 && !matches!(ty, Type::Array(..)) {
-                        return Err("incomplete local object".into());
-                    }
-                    if ty.size() == 0 {
-                        self.expect("=")?;
-                        let entries = self.initializer(&mut ty)?;
-                        let var = self.declare(name, ty)?;
-                        items.push(Stmt::Initialize(var, entries));
-                    } else {
-                        let var = self.declare(name, ty.clone())?;
-                        if self.take("=") {
-                            let entries = self.initializer(&mut ty)?;
-                            items.push(Stmt::Initialize(var, entries));
-                        }
-                    }
-                    if !self.take(",") {
-                        break;
-                    }
-                }
-                self.expect(";")?;
+                items.push(self.local_declaration()?);
             } else {
                 items.push(self.statement()?);
             }
         }
+        Ok(Stmt::Block(items))
+    }
+
+    fn local_declaration(&mut self) -> Result<Stmt, String> {
+        let mut items = Vec::new();
+        let base = self.base_type()?;
+        if matches!(base, Type::Record(_) | Type::Enumeration(..)) && self.take(";") {
+            return Ok(Stmt::Block(items));
+        }
+        loop {
+            let d = self.declarator(base.clone(), false)?;
+            let name = d.name.unwrap();
+            let mut ty = d.ty;
+            if ty.size() == 0 && !matches!(ty, Type::Array(..)) {
+                return Err("incomplete local object".into());
+            }
+            if ty.size() == 0 {
+                self.expect("=")?;
+                let entries = self.initializer(&mut ty)?;
+                let var = self.declare(name, ty)?;
+                items.push(Stmt::Initialize(var, entries));
+            } else {
+                let var = self.declare(name, ty.clone())?;
+                if self.take("=") {
+                    let entries = self.initializer(&mut ty)?;
+                    items.push(Stmt::Initialize(var, entries));
+                }
+            }
+            if !self.take(",") {
+                break;
+            }
+        }
+        self.expect(";")?;
         Ok(Stmt::Block(items))
     }
 
@@ -545,7 +685,7 @@ impl<'a> Parser<'a> {
             entries.push(InitialValue {
                 offset,
                 ty: ty.clone(),
-                expr,
+                expr: expr.cast(ty.clone().unqualified()),
             });
         }
         if braces {
@@ -559,14 +699,14 @@ impl<'a> Parser<'a> {
         if self.take(end) {
             return Ok(None);
         }
-        let expr = self.expression(1)?;
+        let expr = self.expression(0)?;
         self.expect(end)?;
         Ok(Some(expr))
     }
 
     fn condition(&mut self) -> Result<Expr, String> {
         self.expect("(")?;
-        let cond = self.expression(1)?;
+        let cond = self.expression(0)?;
         self.expect(")")?;
         if !cond.ty().decay().scalar() {
             return Err("condition has void type".into());
@@ -574,7 +714,101 @@ impl<'a> Parser<'a> {
         Ok(cond)
     }
 
+    fn label(&mut self) -> usize {
+        self.next_label += 1;
+        self.next_label
+    }
+    fn named_label(&mut self, name: String, definition: bool) -> Result<usize, String> {
+        if let Some((id, defined)) = self.labels.get_mut(&name) {
+            if *defined && definition {
+                return Err(format!("duplicate label '{name}'"));
+            }
+            *defined |= definition;
+            return Ok(*id);
+        }
+        let id = self.label();
+        self.labels.insert(name, (id, definition));
+        Ok(id)
+    }
+    fn loop_body(&mut self, end: usize, next: usize) -> Result<Box<Stmt>, String> {
+        self.breaks.push(end);
+        self.loops.push(next);
+        let body = self.statement()?;
+        self.breaks.pop();
+        self.loops.pop();
+        Ok(Box::new(body))
+    }
+
     fn statement(&mut self) -> Result<Stmt, String> {
+        if matches!(self.peek(), "break" | "continue") {
+            let word = self.peek();
+            self.take(word);
+            self.expect(";")?;
+            let id = if word == "break" {
+                self.breaks.last()
+            } else {
+                self.loops.last()
+            };
+            return Ok(Stmt::Jump(*id.ok_or_else(|| format!("misplaced {word}"))?));
+        }
+        if self.take("switch") {
+            let value = self.condition()?.promote();
+            let Type::Integer(ty) = value.ty().decay() else {
+                return Err("switch requires an integer".into());
+            };
+            let end = self.label();
+            self.breaks.push(end);
+            self.switches.push(SwitchLabels {
+                ty,
+                cases: Vec::new(),
+                default: None,
+            });
+            let body = Box::new(self.statement()?);
+            self.breaks.pop();
+            let labels = self.switches.pop().unwrap();
+            return Ok(Stmt::Switch {
+                value,
+                cases: labels.cases,
+                default: labels.default,
+                end,
+                body,
+            });
+        }
+        if matches!(self.peek(), "case" | "default") {
+            let id = self.label();
+            let n = if self.take("case") {
+                Some(crate::constant::integer(&self.expression(2)?)?)
+            } else {
+                self.expect("default")?;
+                None
+            };
+            let switch = self
+                .switches
+                .last_mut()
+                .ok_or("case or default outside switch")?;
+            if let Some(n) = n {
+                let n = switch.ty.convert(n);
+                if switch.cases.iter().any(|(k, _)| *k == n) {
+                    return Err("duplicate case value".into());
+                }
+                switch.cases.push((n, id));
+            } else if switch.default.replace(id).is_some() {
+                return Err("duplicate default label".into());
+            }
+            self.expect(":")?;
+            return Ok(Stmt::Label(id, Box::new(self.statement()?)));
+        }
+        if self.take("goto") {
+            let name = self.identifier()?;
+            self.expect(";")?;
+            return Ok(Stmt::Jump(self.named_label(name, false)?));
+        }
+        if self.tokens.get(1) == Some(&":") {
+            let name = self.identifier()?;
+            self.expect(":")?;
+            let id = self.named_label(name, true)?;
+            return Ok(Stmt::Label(id, Box::new(self.statement()?)));
+        }
         if self.take("{") {
             self.scopes.push(HashMap::new());
             self.tags.push(HashMap::new());
@@ -590,12 +824,14 @@ impl<'a> Parser<'a> {
                 }
                 return Ok(Stmt::Return(None));
             }
-            let expr = self.expression(1)?;
+            let expr = self.expression(0)?;
             self.expect(";")?;
             if !self.result.accepts(&expr) {
                 return Err("incompatible return type".into());
             }
-            return Ok(Stmt::Return(Some(expr)));
+            return Ok(Stmt::Return(Some(
+                expr.cast(self.result.clone().unqualified()),
+            )));
         }
         if self.take("if") {
             let cond = self.condition()?;
@@ -608,21 +844,29 @@ impl<'a> Parser<'a> {
             return Ok(Stmt::If(cond, yes, no));
         }
         if self.take("while") {
+            let end = self.label();
+            let next = self.label();
             let cond = Some(self.condition()?);
             return Ok(Stmt::Loop {
+                end,
+                next,
                 init: None,
                 cond,
                 step: None,
-                body: Box::new(self.statement()?),
+                body: self.loop_body(end, next)?,
                 post: false,
             });
         }
         if self.take("do") {
-            let body = Box::new(self.statement()?);
+            let end = self.label();
+            let next = self.label();
+            let body = self.loop_body(end, next)?;
             self.expect("while")?;
             let cond = Some(self.condition()?);
             self.expect(";")?;
             return Ok(Stmt::Loop {
+                end,
+                next,
                 init: None,
                 cond,
                 step: None,
@@ -632,24 +876,37 @@ impl<'a> Parser<'a> {
         }
         if self.take("for") {
             self.expect("(")?;
-            let init = self.optional_expr(";")?;
+            self.scopes.push(HashMap::new());
+            self.tags.push(HashMap::new());
+            let end = self.label();
+            let next = self.label();
+            let init = if self.starts_type() {
+                Some(Box::new(self.local_declaration()?))
+            } else {
+                self.optional_expr(";")?.map(|e| Box::new(Stmt::Eval(e)))
+            };
             let cond = self.optional_expr(";")?;
             if cond.as_ref().is_some_and(|e| !e.ty().decay().scalar()) {
                 return Err("condition has void type".into());
             }
             let step = self.optional_expr(")")?;
+            let body = self.loop_body(end, next)?;
+            self.scopes.pop();
+            self.tags.pop();
             return Ok(Stmt::Loop {
+                end,
+                next,
                 init,
                 cond,
                 step,
-                body: Box::new(self.statement()?),
+                body,
                 post: false,
             });
         }
         if self.take(";") {
             return Ok(Stmt::Block(Vec::new()));
         }
-        let value = self.expression(1)?;
+        let value = self.expression(0)?;
         self.expect(";")?;
         Ok(Stmt::Eval(value))
     }
@@ -658,20 +915,44 @@ impl<'a> Parser<'a> {
         let mut lhs = self.prefix()?;
         loop {
             let op = self.peek();
-            let prec = if op == "=" {
-                1
-            } else if let Some(level) = binary_precedence(op) {
-                level
-            } else {
-                break;
+            let prec = match op {
+                "," => 0,
+                "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "^=" | "|=" | "<<=" | ">>=" => 1,
+                "?" => 2,
+                _ => {
+                    if let Some(p) = binary_precedence(op) {
+                        p + 1
+                    } else {
+                        break;
+                    }
+                }
             };
             if prec < min {
                 break;
             }
             self.take(op);
-            let rhs = self.expression(if op == "=" { prec } else { prec + 1 })?;
-            lhs = if op == "=" {
+            if op == "?" {
+                let yes = self.expression(0)?;
+                self.expect(":")?;
+                lhs = lhs.conditional(yes, self.expression(prec)?)?;
+                continue;
+            }
+            let rhs = self.expression(if prec == 1 { prec } else { prec + 1 })?;
+            lhs = if op == "," {
+                Expr::Comma(Box::new(lhs), Box::new(rhs))
+            } else if op == "=" {
                 lhs.assign(rhs)?
+            } else if prec == 1 {
+                if !lhs.is_lvalue() {
+                    return Err("compound assignment requires an lvalue".into());
+                }
+                let address = Expr::Address(Box::new(lhs));
+                let temp = self.temporary(address.ty())?;
+                let save = Expr::Local(temp.clone()).assign(address)?;
+                let read = Expr::Local(temp.clone()).dereference()?;
+                let value = read.binary(op.strip_suffix('=').unwrap(), rhs)?;
+                let write = Expr::Local(temp).dereference()?.assign(value)?;
+                Expr::Comma(Box::new(save), Box::new(write))
             } else {
                 lhs.binary(op, rhs)?
             };
@@ -701,6 +982,13 @@ impl<'a> Parser<'a> {
             if ty != Type::Void && !(ty.scalar() && arg.ty().decay().scalar()) {
                 return Err("cast from void".into());
             }
+            if (matches!(ty.bare(), Type::Float(_)) && !arg.ty().arithmetic())
+                || (matches!(arg.ty().bare(), Type::Float(_))
+                    && !ty.arithmetic()
+                    && ty != Type::Void)
+            {
+                return Err("invalid floating conversion".into());
+            }
             return Ok(Expr::Cast(Box::new(arg), ty));
         }
         self.tokens = saved;
@@ -718,6 +1006,9 @@ impl<'a> Parser<'a> {
                 "&" => Err("address-of needs an lvalue".into()),
                 "++" | "--" => arg.update(token, false),
                 "!" if arg.ty().decay().scalar() => Ok(Expr::Unary(token.into(), Box::new(arg))),
+                "+" | "-" if arg.ty().arithmetic() => {
+                    Ok(Expr::Unary(token.into(), Box::new(arg.promote())))
+                }
                 _ if matches!(arg.ty().decay(), Type::Integer(_)) => {
                     Ok(Expr::Unary(token.into(), Box::new(arg.promote())))
                 }
@@ -733,7 +1024,7 @@ impl<'a> Parser<'a> {
                 let Type::Function(sig) = *ty else {
                     return Err("called pointer is not a function pointer".into());
                 };
-                if matches!(*sig.result, Type::Record(_)) {
+                if !sig.result.scalar() && *sig.result != Type::Void {
                     return Err("record return ABI unsupported".into());
                 }
                 let mut args = Vec::new();
@@ -746,17 +1037,14 @@ impl<'a> Parser<'a> {
                             }
                             t.clone()
                         } else if sig.variadic || !sig.prototype {
-                            match arg.ty().decay() {
-                                Type::Integer(i) => Type::Integer(i.promoted()),
-                                t => t,
-                            }
+                            arg.ty().default_argument()
                         } else {
                             return Err("too many function arguments".into());
                         };
                         if !ty.scalar() {
                             return Err("non-scalar argument ABI unsupported".into());
                         }
-                        args.push((arg, ty));
+                        args.push((arg.cast(ty.clone()), ty));
                         if !self.take(",") {
                             break;
                         }
@@ -768,7 +1056,7 @@ impl<'a> Parser<'a> {
                 }
                 value = Expr::Call(Box::new(value), args, *sig.result);
             } else if self.take("[") {
-                let index = self.expression(1)?;
+                let index = self.expression(0)?;
                 self.expect("]")?;
                 value = value.binary("+", index)?.dereference()?;
             } else if matches!(self.peek(), "." | "->") {
@@ -808,7 +1096,7 @@ impl<'a> Parser<'a> {
     fn primary(&mut self) -> Result<Expr, String> {
         let token = self.peek();
         if self.take("(") {
-            let expr = self.expression(1)?;
+            let expr = self.expression(0)?;
             self.expect(")")?;
             return Ok(expr);
         }
@@ -830,7 +1118,16 @@ impl<'a> Parser<'a> {
             }
             return Ok(Expr::Int(bytes[0] as i8 as i64 as u64, Integer::INT));
         }
-        if token.as_bytes()[0].is_ascii_digit() {
+        if token.as_bytes()[0].is_ascii_digit() || token.starts_with('.') {
+            let hex = token.starts_with("0x") || token.starts_with("0X");
+            if token.contains('.')
+                || (!hex && token.contains(['e', 'E']))
+                || (hex && token.contains(['p', 'P']))
+            {
+                self.take(token);
+                let (bits, f) = crate::float::literal(token)?;
+                return Ok(Expr::Float(bits, f));
+            }
             self.take(token);
             return integer::constant(token).map(|(n, i)| Expr::Int(n, i));
         }
@@ -852,6 +1149,7 @@ impl<'a> Parser<'a> {
                     Expr::VaStart(
                         ap,
                         self.variadic_params
+                            .clone()
                             .ok_or("va_start outside variadic function")?,
                     )
                 }
@@ -877,6 +1175,7 @@ impl<'a> Parser<'a> {
             return Ok(expr);
         }
         let local = match self.binding(&name) {
+            Some(Binding::Enumerator(n)) => return Ok(Expr::Int(*n as i64 as u64, Integer::INT)),
             Some(Binding::Local(var)) => Some(var.clone()),
             Some(Binding::Alias(_)) => {
                 return Err(format!("type name '{name}' used as an expression"));

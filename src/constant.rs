@@ -5,7 +5,8 @@ use crate::integer::Integer;
 pub fn integer(expr: &Expr) -> Result<u64, String> {
     let value = match expr {
         Expr::Int(n, _) => *n,
-        Expr::Cast(arg, Type::Integer(_)) => integer(arg)?,
+        Expr::Conditional(cond, yes, no, _) => integer(if integer(cond)? != 0 { yes } else { no })?,
+        Expr::Cast(arg, ty) if matches!(ty.bare(), Type::Integer(_)) => integer(arg)?,
         Expr::Unary(op, arg) => {
             let n = integer(arg)?;
             match op.as_str() {
@@ -67,5 +68,136 @@ fn arithmetic(op: &str, a: u64, b: u64, ty: Integer) -> Result<u64, String> {
         ">=" => u64::from(order.is_ge()),
         "&&" | "||" => u64::from(b != 0),
         _ => unreachable!(),
+    })
+}
+pub enum Symbol {
+    Object(String),
+    String(Vec<u8>),
+}
+pub struct StaticValue {
+    pub bits: u64,
+    pub symbol: Option<Symbol>,
+}
+
+pub fn initializer(expr: &Expr) -> Result<StaticValue, String> {
+    let mut symbol = None;
+    let bits = match expr {
+        Expr::Cast(arg, Type::Pointer(_)) => return initializer(arg),
+        Expr::StringLiteral(bytes) => {
+            symbol = Some(Symbol::String(bytes.clone()));
+            0
+        }
+        Expr::Function(name, _) | Expr::Global(name, Type::Array(..)) => {
+            symbol = Some(Symbol::Object(name.clone()));
+            0
+        }
+        Expr::Address(lvalue) => return address(lvalue),
+        Expr::Offset {
+            base,
+            index,
+            subtract,
+        } => {
+            let mut address = initializer(base)?;
+            let Type::Pointer(elem) = base.ty().decay() else {
+                unreachable!()
+            };
+            let offset = integer(index)?.wrapping_mul(elem.size() as u64);
+            address.bits = if *subtract {
+                address.bits.wrapping_sub(offset)
+            } else {
+                address.bits.wrapping_add(offset)
+            };
+            return Ok(address);
+        }
+        _ if matches!(expr.ty().bare(), Type::Float(_)) => float_bits(expr)?,
+        _ => integer(expr)?,
+    };
+    Ok(StaticValue { bits, symbol })
+}
+
+fn address(expr: &Expr) -> Result<StaticValue, String> {
+    match expr {
+        Expr::Global(n, _) | Expr::Function(n, _) => Ok(StaticValue {
+            bits: 0,
+            symbol: Some(Symbol::Object(n.clone())),
+        }),
+        Expr::StringLiteral(_) => initializer(expr),
+        Expr::Deref(p, _) => initializer(p),
+        Expr::Member(base, f) => {
+            let mut a = address(base)?;
+            a.bits += f.offset as u64;
+            Ok(a)
+        }
+        _ => Err("expected static address".into()),
+    }
+}
+
+fn float_bits(expr: &Expr) -> Result<u64, String> {
+    use crate::float::Float;
+    let num = |arg: &Expr| -> Result<f64, String> {
+        if let Type::Float(f) = arg.ty().bare() {
+            let bits = float_bits(arg)?;
+            Ok(if *f == Float::Single {
+                f32::from_bits(bits as u32) as f64
+            } else {
+                f64::from_bits(bits)
+            })
+        } else {
+            Err("expected floating constant".into())
+        }
+    };
+    let Type::Float(f) = expr.ty().unqualified() else {
+        return Err("expected floating type".into());
+    };
+    let value = match expr {
+        Expr::Float(bits, _) => return Ok(*bits),
+        Expr::Unary(op, arg) if op == "+" => num(arg)?,
+        Expr::Unary(op, arg) if op == "-" => -num(arg)?,
+        Expr::Cast(arg, _) => {
+            if let Type::Integer(i) = arg.ty().bare() {
+                let n = integer(arg)?;
+                if f == Float::Single {
+                    return Ok(if i.unsigned {
+                        (n as f32).to_bits()
+                    } else {
+                        (n as i64 as f32).to_bits()
+                    } as u64);
+                }
+                if i.unsigned {
+                    n as f64
+                } else {
+                    n as i64 as f64
+                }
+            } else {
+                num(arg)?
+            }
+        }
+        Expr::Binary(op, l, r) => {
+            let (a, b) = (num(l)?, num(r)?);
+            if f == Float::Single {
+                let (a, b) = (a as f32, b as f32);
+                let n = match op.as_str() {
+                    "+" => a + b,
+                    "-" => a - b,
+                    "*" => a * b,
+                    "/" => a / b,
+                    _ => return Err("invalid floating initializer".into()),
+                };
+                return Ok(n.to_bits() as u64);
+            }
+            match op.as_str() {
+                "+" => a + b,
+                "-" => a - b,
+                "*" => a * b,
+                "/" => a / b,
+                _ => return Err("invalid floating initializer".into()),
+            }
+        }
+        _ => return Err("expected floating constant expression".into()),
+    };
+    Ok(if f == Float::Single {
+        (value as f32).to_bits() as u64
+    } else {
+        value.to_bits()
     })
 }

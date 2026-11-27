@@ -22,7 +22,23 @@ pub fn tokenize(source: &str) -> Result<Vec<&str>, String> {
             continue;
         }
         // Keep a preprocessing number or identifier intact so 1U can't become 1.
-        let len = if bytes[0].is_ascii_alphanumeric() || bytes[0] == b'_' {
+        let len = if bytes[0].is_ascii_digit()
+            || (bytes[0] == b'.' && bytes.get(1).is_some_and(u8::is_ascii_digit))
+        {
+            let mut i = 1;
+            while let Some(&b) = bytes.get(i) {
+                if b.is_ascii_alphanumeric()
+                    || matches!(b, b'_' | b'.')
+                    || (matches!(b, b'+' | b'-')
+                        && matches!(bytes[i - 1], b'e' | b'E' | b'p' | b'P'))
+                {
+                    i += 1;
+                } else {
+                    break;
+                }
+            }
+            i
+        } else if bytes[0].is_ascii_alphabetic() || bytes[0] == b'_' {
             bytes
                 .iter()
                 .take_while(|b| b.is_ascii_alphanumeric() || **b == b'_')
