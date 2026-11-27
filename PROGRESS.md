@@ -3,13 +3,14 @@
 M0 runs end to end. M1 compiles signed int and char functions, nested calls, expressions,
 loops, scoped locals, pointers and single-dimension local arrays. The preprocessor
 handles comments, line splicing, object macros and conditional inclusion with ifdef.
+File-scope objects, extern declarations, void functions and narrow string literals also work.
 The latest complete measurements are in `results/x86-64.json` from `scripts/check.ps1`.
 
 | x86-64 Linux, default settings | Passed | Total |
 | --- | ---: | ---: |
-| c-testsuite single-exec | 36 | 220 |
-| GCC torture execute | 0 | 1779 |
-| Project execution regressions | 3 | 3 |
+| c-testsuite single-exec | 51 | 220 |
+| GCC torture execute | 56 | 1779 |
+| Project execution regressions | 4 | 4 |
 
 The suite exposed no output mismatches in the accepted external cases. A local ABI
 test caught an overwritten fourth argument. The prologue used rcx as a scratch register
@@ -17,8 +18,8 @@ before saving the incoming rcx. The minimized reproducer is `tests/fourth_argume
 
 ## Resume here
 
-1. Add file-scope objects and declarations of external and void functions.
-2. Implement source inclusion and function-like macros, then measure which headers parse.
+1. Implement source inclusion with shared macro definitions.
+2. Support function-like macros and integer preprocessing conditions.
 3. Extend declarators and initializers for aggregates.
 
 Git is the larger real-program target. Source archives are cached and verified. The large

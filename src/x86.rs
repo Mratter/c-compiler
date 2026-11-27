@@ -1,21 +1,41 @@
 use crate::ast::{Expr, Type};
-use crate::parser::{Function, Stmt};
+use crate::parser::{Stmt, Unit};
 use std::fmt::Write;
 
 const ARGUMENTS: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
-pub fn emit(functions: &[Function]) -> String {
+pub fn emit(unit: &Unit) -> String {
     let mut out = Emitter {
         asm: ".intel_syntax noprefix\n.text\n".into(),
         labels: 0,
         pushed: 0,
         result: Type::Int,
     };
-    for f in functions {
+    for (name, obj) in &unit.globals {
+        if !obj.defined {
+            continue;
+        }
+        let section = if obj.value.unwrap_or(0) == 0 {
+            ".bss"
+        } else {
+            ".data"
+        };
+        let linkage = if obj.internal { ".local" } else { ".globl" };
+        writeln!(out.asm,".att_syntax prefix\n{section}\n{linkage} {name}\n.type {name}, @object\n.balign {}\n{name}:",obj.ty.align()).unwrap();
+        match (&obj.ty, obj.value) {
+            (Type::Int, Some(v)) => writeln!(out.asm, "  .long {v}").unwrap(),
+            (Type::Char, Some(v)) => writeln!(out.asm, "  .byte {}", v as i8).unwrap(),
+            _ => writeln!(out.asm, "  .zero {}", obj.ty.size()).unwrap(),
+        }
+        writeln!(out.asm, ".size {name}, .-{name}").unwrap();
+    }
+    out.asm.push_str(".text\n.intel_syntax noprefix\n");
+    for f in &unit.functions {
         out.result = f.result.clone();
+        let linkage = if f.internal { ".local" } else { ".globl" };
         writeln!(
             out.asm,
-            ".globl \"{0}\"\n.type \"{0}\", @function\n\"{0}\":",
+            "{linkage} \"{0}\"\n.type \"{0}\", @function\n\"{0}\":",
             f.name
         )
         .unwrap();
@@ -81,7 +101,9 @@ impl Emitter {
             }
             Stmt::Eval(expr) => self.expr(expr),
             Stmt::Return(expr) => {
-                self.expr(expr);
+                if let Some(value) = expr {
+                    self.expr(value);
+                }
                 if self.result == Type::Char {
                     self.line("movsx eax, al");
                 }
@@ -145,6 +167,28 @@ impl Emitter {
     fn address(&mut self, expr: &Expr) {
         match expr {
             Expr::Local(var) => writeln!(self.asm, "  lea rax, [rbp-{}]", var.offset).unwrap(),
+            Expr::Global(name, _) => {
+                writeln!(
+                    self.asm,
+                    ".att_syntax prefix\n  movq {name}@GOTPCREL(%rip), %rax\n.intel_syntax noprefix"
+                )
+                .unwrap();
+            }
+            Expr::StringLiteral(bytes) => {
+                let label = self.label();
+                self.line(".pushsection .rodata");
+                self.mark(label);
+                for chunk in bytes.chunks(16) {
+                    let values = chunk
+                        .iter()
+                        .map(u8::to_string)
+                        .collect::<Vec<_>>()
+                        .join(",");
+                    writeln!(self.asm, "  .byte {values}").unwrap();
+                }
+                self.line(".popsection");
+                writeln!(self.asm, "  lea rax, [rip+.L{label}]").unwrap();
+            }
             Expr::Deref(addr, _) => self.expr(addr),
             _ => unreachable!("parser checked lvalue"),
         }
@@ -155,6 +199,7 @@ impl Emitter {
             Type::Int => self.line("mov eax, DWORD PTR [rax]"),
             Type::Char => self.line("movsx eax, BYTE PTR [rax]"),
             Type::Pointer(_) => self.line("mov rax, QWORD PTR [rax]"),
+            Type::Void => unreachable!("void object"),
             Type::Array(..) => (),
         }
     }
@@ -164,14 +209,14 @@ impl Emitter {
             Type::Int => "mov DWORD PTR [r11], eax",
             Type::Char => "mov BYTE PTR [r11], al\n  movsx eax, al",
             Type::Pointer(_) => "mov QWORD PTR [r11], rax",
-            Type::Array(..) => unreachable!("array assignment"),
+            Type::Void | Type::Array(..) => unreachable!("invalid assignment"),
         });
     }
 
     fn expr(&mut self, expr: &Expr) {
         match expr {
             Expr::Int(n) => writeln!(self.asm, "  mov eax, {n}").unwrap(),
-            Expr::Local(_) | Expr::Deref(..) => {
+            Expr::Local(_) | Expr::Deref(..) | Expr::Global(..) | Expr::StringLiteral(..) => {
                 self.address(expr);
                 self.load(&expr.ty());
             }

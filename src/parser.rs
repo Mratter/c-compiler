@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::ast::{Expr, Local, Type};
 
@@ -6,7 +6,7 @@ use crate::ast::{Expr, Local, Type};
 pub enum Stmt {
     Block(Vec<Stmt>),
     Eval(Expr),
-    Return(Expr),
+    Return(Option<Expr>),
     If(Expr, Box<Stmt>, Option<Box<Stmt>>),
     Loop {
         init: Option<Expr>,
@@ -17,7 +17,18 @@ pub enum Stmt {
     },
 }
 
+pub struct Object {
+    pub ty: Type,
+    pub internal: bool,
+    pub defined: bool,
+    pub value: Option<i32>,
+}
+pub struct Unit {
+    pub globals: BTreeMap<String, Object>,
+    pub functions: Vec<Function>,
+}
 pub struct Function {
+    pub internal: bool,
     pub name: String,
     pub params: Vec<Local>,
     pub frame_size: usize,
@@ -30,26 +41,33 @@ struct Parser<'a> {
     scopes: Vec<HashMap<String, Local>>,
     signatures: HashMap<String, (Type, Vec<Type>)>,
     defined: HashSet<String>,
+    globals: BTreeMap<String, Object>,
+    internal: HashSet<String>,
     frame_size: usize,
     result: Type,
 }
 
-pub fn parse(tokens: &[&str]) -> Result<Vec<Function>, String> {
+pub fn parse(tokens: &[&str]) -> Result<Unit, String> {
     let mut p = Parser {
         tokens,
         scopes: Vec::new(),
         signatures: HashMap::new(),
         defined: HashSet::new(),
+        globals: BTreeMap::new(),
+        internal: HashSet::new(),
         frame_size: 0,
         result: Type::Int,
     };
     let mut functions = Vec::new();
     while !p.tokens.is_empty() {
-        if let Some(function) = p.function()? {
+        if let Some(function) = p.external_declaration()? {
             functions.push(function);
         }
     }
-    Ok(functions)
+    Ok(Unit {
+        globals: p.globals,
+        functions,
+    })
 }
 
 impl<'a> Parser<'a> {
@@ -88,7 +106,9 @@ impl<'a> Parser<'a> {
     }
 
     fn base_type(&mut self) -> Result<Type, String> {
-        if self.take("char") {
+        if self.take("void") {
+            Ok(Type::Void)
+        } else if self.take("char") {
             Ok(Type::Char)
         } else {
             self.expect("int")?;
@@ -122,21 +142,105 @@ impl<'a> Parser<'a> {
         Ok(local)
     }
 
-    fn function(&mut self) -> Result<Option<Function>, String> {
+    fn object_type(&mut self, mut ty: Type) -> Result<Type, String> {
+        if ty == Type::Void {
+            return Err("object has void type".into());
+        }
+        if self.take("[") {
+            let text = self.peek();
+            let n = integer(text)?;
+            self.take(text);
+            self.expect("]")?;
+            if n <= 0 || ty.size() * n as usize >= i32::MAX as usize {
+                return Err("unsupported array bound".into());
+            }
+            ty = Type::Array(Box::new(ty), n as usize);
+        }
+        Ok(ty)
+    }
+
+    fn external_declaration(&mut self) -> Result<Option<Function>, String> {
+        let external = self.take("extern");
+        let internal = self.take("static");
+        if external && internal {
+            return Err("conflicting storage classes".into());
+        }
         let base = self.base_type()?;
-        let result = self.pointers(base);
+        let result = self.pointers(base.clone());
         let name = self.identifier()?;
-        self.expect("(")?;
+        if !self.take("(") {
+            let mut name = name;
+            let mut ty = result;
+            loop {
+                let object_type = self.object_type(ty)?;
+                if self.signatures.contains_key(&name) {
+                    return Err(format!("'{name}' already declared as function"));
+                }
+                let value = if self.take("=") {
+                    let negative = self.take("-");
+                    let token = self.peek();
+                    let n = integer(token)?;
+                    self.take(token);
+                    let n = if negative { -n } else { n };
+                    if !object_type.accepts(&Expr::Int(n)) {
+                        return Err("incompatible file-scope initializer".into());
+                    }
+                    Some(n)
+                } else {
+                    None
+                };
+                let obj = self.globals.entry(name.clone()).or_insert(Object {
+                    ty: object_type.clone(),
+                    internal,
+                    defined: false,
+                    value: None,
+                });
+                if obj.ty != object_type
+                    || (internal && !obj.internal)
+                    || (!external && !internal && obj.internal)
+                {
+                    return Err(format!("conflicting declarations of '{name}'"));
+                }
+                if value.is_some() && obj.value.is_some() {
+                    return Err(format!("duplicate definition of '{name}'"));
+                }
+                obj.defined |= !external || value.is_some();
+                obj.value = value.or(obj.value);
+                if !self.take(",") {
+                    break;
+                }
+                ty = self.pointers(base.clone());
+                name = self.identifier()?;
+            }
+            self.expect(";")?;
+            return Ok(None);
+        }
+        if self.globals.contains_key(&name) {
+            return Err(format!("'{name}' already declared as object"));
+        }
+        if internal {
+            if self.signatures.contains_key(&name) && !self.internal.contains(&name) {
+                return Err(format!("conflicting linkage of '{name}'"));
+            }
+            self.internal.insert(name.clone());
+        }
         self.scopes = vec![HashMap::new()];
         self.frame_size = 0;
         self.result = result.clone();
         let mut types = Vec::new();
         let mut params = Vec::new();
         let old_style = self.peek() == ")";
-        if !old_style && !self.take("void") {
+        let no_params = self.tokens.starts_with(&["void", ")"]);
+        if no_params {
+            self.take("void");
+        }
+        if !old_style && !no_params {
             loop {
                 let base = self.base_type()?;
                 let ty = self.pointers(base);
+                if ty == Type::Void {
+                    return Err("parameter has void type".into());
+                }
                 if self.peek() != "," && self.peek() != ")" {
                     let param = self.identifier()?;
                     params.push(self.declare(param, ty.clone())?);
@@ -176,6 +280,7 @@ impl<'a> Parser<'a> {
         self.expect("{")?;
         let body = self.block()?;
         Ok(Some(Function {
+            internal: self.internal.contains(&name),
             name,
             params,
             result,
@@ -187,21 +292,12 @@ impl<'a> Parser<'a> {
     fn block(&mut self) -> Result<Stmt, String> {
         let mut items = Vec::new();
         while !self.take("}") {
-            if matches!(self.peek(), "int" | "char") {
+            if matches!(self.peek(), "int" | "char" | "void") {
                 let base = self.base_type()?;
                 loop {
-                    let mut ty = self.pointers(base.clone());
+                    let ty = self.pointers(base.clone());
                     let name = self.identifier()?;
-                    if self.take("[") {
-                        let text = self.peek();
-                        let n = integer(text)?;
-                        self.take(text);
-                        self.expect("]")?;
-                        if n <= 0 || ty.size() * n as usize >= i32::MAX as usize {
-                            return Err("unsupported array bound".into());
-                        }
-                        ty = Type::Array(Box::new(ty), n as usize);
-                    }
+                    let ty = self.object_type(ty)?;
                     let var = self.declare(name, ty)?;
                     if self.take("=") {
                         items.push(Stmt::Eval(Expr::Local(var).assign(self.expression(1)?)?));
@@ -231,6 +327,9 @@ impl<'a> Parser<'a> {
         self.expect("(")?;
         let cond = self.expression(1)?;
         self.expect(")")?;
+        if cond.ty() == Type::Void {
+            return Err("condition has void type".into());
+        }
         Ok(cond)
     }
 
@@ -242,12 +341,18 @@ impl<'a> Parser<'a> {
             return Ok(body);
         }
         if self.take("return") {
+            if self.take(";") {
+                if self.result != Type::Void {
+                    return Err("missing return value".into());
+                }
+                return Ok(Stmt::Return(None));
+            }
             let expr = self.expression(1)?;
             self.expect(";")?;
             if !self.result.accepts(&expr) {
                 return Err("incompatible return type".into());
             }
-            return Ok(Stmt::Return(expr));
+            return Ok(Stmt::Return(Some(expr)));
         }
         if self.take("if") {
             let cond = self.condition()?;
@@ -286,6 +391,9 @@ impl<'a> Parser<'a> {
             self.expect("(")?;
             let init = self.optional_expr(";")?;
             let cond = self.optional_expr(";")?;
+            if cond.as_ref().is_some_and(|e| e.ty() == Type::Void) {
+                return Err("condition has void type".into());
+            }
             let step = self.optional_expr(")")?;
             return Ok(Stmt::Loop {
                 init,
@@ -345,7 +453,7 @@ impl<'a> Parser<'a> {
                 "&" if arg.is_lvalue() => Ok(Expr::Address(Box::new(arg))),
                 "&" => Err("address-of needs an lvalue".into()),
                 "++" | "--" => arg.update(token, false),
-                "!" => Ok(Expr::Unary(token.into(), Box::new(arg))),
+                "!" if arg.ty() != Type::Void => Ok(Expr::Unary(token.into(), Box::new(arg))),
                 _ if matches!(arg.ty().decay(), Type::Int | Type::Char) => {
                     Ok(Expr::Unary(token.into(), Box::new(arg)))
                 }
@@ -374,6 +482,24 @@ impl<'a> Parser<'a> {
             let expr = self.expression(1)?;
             self.expect(")")?;
             return Ok(expr);
+        }
+        if token.starts_with('"') {
+            let mut bytes = Vec::new();
+            while self.peek().starts_with('"') {
+                let part = self.peek();
+                bytes.extend(crate::literal::bytes(part)?);
+                self.take(part);
+            }
+            bytes.push(0);
+            return Ok(Expr::StringLiteral(bytes));
+        }
+        if token.starts_with('\'') {
+            self.take(token);
+            let bytes = crate::literal::bytes(token)?;
+            if bytes.len() != 1 {
+                return Err("unsupported character constant".into());
+            }
+            return Ok(Expr::Int(i32::from(bytes[0] as i8)));
         }
         if token.as_bytes()[0].is_ascii_digit() {
             self.take(token);
@@ -409,7 +535,12 @@ impl<'a> Parser<'a> {
         }
         local
             .map(Expr::Local)
-            .ok_or_else(|| format!("undeclared local '{name}'"))
+            .or_else(|| {
+                self.globals
+                    .get(&name)
+                    .map(|obj| Expr::Global(name.clone(), obj.ty.clone()))
+            })
+            .ok_or_else(|| format!("undeclared object '{name}'"))
     }
 }
 

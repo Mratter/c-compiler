@@ -6,6 +6,7 @@ use std::{
 
 mod ast;
 mod lexer;
+mod literal;
 mod parser;
 mod preprocess;
 mod x86;
@@ -14,8 +15,8 @@ fn compile(source: &str) -> Result<String, String> {
     let source = source.replace("\r\n", "\n").replace("\\\n", "");
     let tokens = lexer::tokenize(&source)?;
     let tokens = preprocess::process(&tokens)?;
-    let functions = parser::parse(&tokens)?;
-    Ok(x86::emit(&functions))
+    let unit = parser::parse(&tokens)?;
+    Ok(x86::emit(&unit))
 }
 
 fn run() -> Result<(), String> {
