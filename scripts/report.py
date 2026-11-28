@@ -129,9 +129,9 @@ def buckets_table(folder=""):
 def fill(path, tables):
     text = path.read_text(encoding="utf-8")
     for name, body in tables.items():
-        pattern = re.compile(rf"(<!-- {name} -->\n).*?(\n<!-- /{name} -->)", re.S)
+        pattern = re.compile(rf"(<!-- {name} -->)\r?\n(?:.*?\r?\n)?(<!-- /{name} -->)", re.S)
         if pattern.search(text):
-            text = pattern.sub(lambda m: m.group(1) + body + m.group(2), text)
+            text = pattern.sub(lambda m: m.group(1) + "\n" + body + "\n" + m.group(2), text)
     path.write_text(text, encoding="utf-8")
 
 
