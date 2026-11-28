@@ -91,6 +91,12 @@ def fuzz_table():
         rows.append(f"| {label}, seeds {min(seeds)}-{max(seeds)} | {len(lines)} | {c.get('matched', 0)} | {c.get('mismatch', 0)} | "
                     f"{c.get('no oracle checksum', 0)} | {c.get('oracle disagreement', 0)} | {other} | "
                     f"[{name}.jsonl](results/fuzz/{name}.jsonl) |")
+    ilp32 = load("fuzz/wasm-ilp32.json")
+    if ilp32:
+        rows.append("")
+        rows.append(f"Of the {ilp32['total']} wasm32 differences, {ilp32['explained']} disappear when GCC rebuilds the "
+                    "program with Csmith's `L` suffixes removed, which gives each constant its wasm32 type "
+                    "([wasm-ilp32.json](results/fuzz/wasm-ilp32.json), `scripts/fuzz_ilp32.py`).")
     return "\n".join(rows)
 
 

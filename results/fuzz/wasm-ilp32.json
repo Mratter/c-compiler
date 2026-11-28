@@ -1,0 +1,104 @@
+{
+  "description": "Csmith writes constants with L and UL suffixes for the LP64 host. On wasm32, where long has 32 bits, such a constant above 2^31 has an unsigned type, which changes later conversions and comparisons. With the single L suffixes removed, GCC on x86-64 gives each constant the type it has on wasm32. When that build prints the wasm32 checksum, the difference comes from the program's target dependence, not from the compiler. This is an approximation: other LP64 assumptions in a program are not removed.",
+  "compiler_sha256": "c2b7b3c1766608626453f1b9f1ec17bd3daab993562286cee1be99bc7b807fab",
+  "cases": [
+    {
+      "seed": 100614,
+      "ilp32_typed_gcc": "checksum = CE9C465D",
+      "wasm32": "checksum = CE9C465D",
+      "explained": true
+    },
+    {
+      "seed": 100751,
+      "ilp32_typed_gcc": "checksum = 4E611125",
+      "wasm32": "checksum = 4E611125",
+      "explained": true
+    },
+    {
+      "seed": 100796,
+      "ilp32_typed_gcc": "checksum = B4024F02",
+      "wasm32": "checksum = B4024F02",
+      "explained": true
+    },
+    {
+      "seed": 101269,
+      "ilp32_typed_gcc": "checksum = 6C98271",
+      "wasm32": "checksum = 6C98271",
+      "explained": true
+    },
+    {
+      "seed": 101621,
+      "ilp32_typed_gcc": "checksum = 1B73B345",
+      "wasm32": "checksum = 1B73B345",
+      "explained": true
+    },
+    {
+      "seed": 102140,
+      "ilp32_typed_gcc": "checksum = 51E8811E",
+      "wasm32": "checksum = 5E5B9725",
+      "explained": false
+    },
+    {
+      "seed": 102149,
+      "ilp32_typed_gcc": "checksum = 3D1EA60C",
+      "wasm32": "checksum = 3D1EA60C",
+      "explained": true
+    },
+    {
+      "seed": 102336,
+      "ilp32_typed_gcc": "checksum = 55FC4ECD",
+      "wasm32": "checksum = 55FC4ECD",
+      "explained": true
+    },
+    {
+      "seed": 102463,
+      "ilp32_typed_gcc": "checksum = 9526FDE4",
+      "wasm32": "checksum = 9526FDE4",
+      "explained": true
+    },
+    {
+      "seed": 102469,
+      "ilp32_typed_gcc": "checksum = D5E144CC",
+      "wasm32": "checksum = D5E144CC",
+      "explained": true
+    },
+    {
+      "seed": 102477,
+      "ilp32_typed_gcc": "checksum = B87AD071",
+      "wasm32": "checksum = B87AD071",
+      "explained": true
+    },
+    {
+      "seed": 102688,
+      "ilp32_typed_gcc": "checksum = 30C15A91",
+      "wasm32": "checksum = 30C15A91",
+      "explained": true
+    },
+    {
+      "seed": 102696,
+      "ilp32_typed_gcc": "checksum = 7718BB8E",
+      "wasm32": "checksum = 7718BB8E",
+      "explained": true
+    },
+    {
+      "seed": 102984,
+      "ilp32_typed_gcc": "checksum = D87BA65D",
+      "wasm32": "checksum = D87BA65D",
+      "explained": true
+    },
+    {
+      "seed": 103301,
+      "ilp32_typed_gcc": "checksum = 33817FC7",
+      "wasm32": "checksum = 33817FC7",
+      "explained": true
+    },
+    {
+      "seed": 103473,
+      "ilp32_typed_gcc": "checksum = F22A1C46",
+      "wasm32": "checksum = F22A1C46",
+      "explained": true
+    }
+  ],
+  "explained": 15,
+  "total": 16
+}

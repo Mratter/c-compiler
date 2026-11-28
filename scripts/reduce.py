@@ -1,8 +1,9 @@
 """Line-based test case reduction for -O2 miscompiles, inside the test image.
 
-Usage: python3 reduce.py <input.c> <output.c> [include dir]
+Usage: python3 reduce.py <input.c> <output.c> [include dir] [any]
 Keeps a candidate when GCC -O0 and this compiler at -O0 agree and this
-compiler at -O2 disagrees with them. Deleting lines can introduce undefined
+compiler at -O2 disagrees with them; with `any`, when this compiler at -O0
+disagrees with GCC. Deleting lines can introduce undefined
 behaviour, so the reduced program is a debugging aid, not a regression test.
 """
 import subprocess
@@ -11,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 INCLUDES = []
+MODE = "levels"
 
 
 def output(cmd, cwd):
@@ -29,6 +31,12 @@ def interesting(text):
             ref = output(["timeout", "2", "./ref"], work)
             if ref[0]:
                 return False
+            # A candidate with undefined behaviour proves nothing about the compiler.
+            if subprocess.run(["gcc", "-O0", "-w", "-fsanitize=undefined", "-fno-sanitize-recover", *INCLUDES,
+                               "s.c", "-lm", "-o", "ub"], cwd=work, capture_output=True).returncode:
+                return False
+            if output(["timeout", "2", "./ub"], work)[0]:
+                return False
             runs = []
             for level in ("-O0", "-O2"):
                 t = subprocess.run(["/compiler", level, "-fpermissive", *INCLUDES, "s.c"], cwd=work,
@@ -42,11 +50,14 @@ def interesting(text):
                 runs.append(output(["timeout", "2", "./p"], work))
         except subprocess.TimeoutExpired:
             return False
+        if MODE == "any":
+            return runs[0] != ref
         return runs[0] == ref and runs[1] != ref
 
 
-def main(src, dst, include=None):
-    global INCLUDES
+def main(src, dst, include=None, mode="levels"):
+    global INCLUDES, MODE
+    MODE = mode
     gcc_headers = subprocess.check_output(["gcc", "-print-file-name=include"], text=True).strip()
     INCLUDES = [f"-I{d}" for d in ([include] if include else []) + [gcc_headers, "/usr/include/x86_64-linux-gnu", "/usr/include"]]
     lines = Path(src).read_text().splitlines()
