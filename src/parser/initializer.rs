@@ -220,7 +220,10 @@ impl Parser<'_> {
         } else if braces && self.peek() == "{" {
             self.initialize_object(root, values)?
         } else {
-            let expr = self.expression(1)?;
+            let mut expr = self.expression(1)?;
+            if self.complex_of(&root.ty).is_some() || self.complex_of(&expr.ty()).is_some() {
+                expr = self.complex_convert(expr, &root.ty.clone().unqualified())?;
+            }
             let expr = self.pointer_conversion(&root.ty, expr);
             if !root.ty.accepts(&expr) {
                 return Err("incompatible initializer".into());

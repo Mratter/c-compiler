@@ -534,6 +534,20 @@ impl Parser<'_> {
         let Some(short) = name.strip_prefix("__builtin_") else {
             return Ok(None);
         };
+        let part = |name: &str, base: &str| ["", "f", "l"].iter().any(|s| name == format!("{base}{s}"));
+        if part(short, "creal") || part(short, "cimag") || part(short, "conj") {
+            let args = self.call_arguments()?;
+            Self::arity(&args, 1, name)?;
+            let arg = args.into_iter().next().unwrap();
+            let f = self.complex_of(&arg.ty()).unwrap_or(Float::Double);
+            let ty = self.complex_type(f)?;
+            let arg = self.complex_convert(arg, &ty)?;
+            return Ok(Some(if short.starts_with("conj") {
+                self.complex_unary("~", arg)?
+            } else {
+                self.complex_part(short.starts_with("cimag"), arg)?
+            }));
+        }
         match short {
             "unreachable" | "trap" => {
                 self.call_arguments()?;

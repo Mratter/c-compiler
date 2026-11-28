@@ -157,7 +157,21 @@ impl Arguments {
 }
 
 pub(super) fn memory_result(ty: &Type) -> bool {
-    matches!(ty.bare(), Type::Record(_)) && classes(ty).is_empty()
+    matches!(ty.bare(), Type::Record(_)) && classes(ty).is_empty() && !complex_x87(ty)
+}
+
+// complex long double has class COMPLEX_X87: it returns in st0 (real part)
+// and st1 (imaginary part), although a record of its size would use memory.
+// The parser's complex records are the only ones with these member names.
+pub(super) fn complex_x87(ty: &Type) -> bool {
+    let Type::Record(r) = ty.bare() else { return false };
+    r.with_layout(|l| {
+        l.fields.len() == 2
+            && l.fields[0].name == "__real"
+            && l.fields[1].name == "__imag"
+            && l.fields.iter().all(|f| matches!(f.ty.bare(), Type::Float(Float::Extended)))
+    })
+    .unwrap_or(false)
 }
 
 impl Emitter {
@@ -272,6 +286,8 @@ impl Emitter {
             .unwrap();
         } else if classes(&self.result) == [Class::X87, Class::X87Upper] {
             self.line("fld TBYTE PTR [r11]");
+        } else if complex_x87(&self.result) {
+            self.line("fld TBYTE PTR [r11+16]\n  fld TBYTE PTR [r11]");
         } else if let Arg::Regs(parts) = Arguments::default().place(&self.result, &["rax", "rdx"]) {
             for p in parts {
                 self.read_piece(&p);
@@ -384,6 +400,8 @@ impl Emitter {
             writeln!(self.asm, "  lea r11, [rbp-{}]", local.offset).unwrap();
             if classes(result) == [Class::X87, Class::X87Upper] {
                 self.line("fstp TBYTE PTR [r11]");
+            } else if complex_x87(result) {
+                self.line("fstp TBYTE PTR [r11]\n  fstp TBYTE PTR [r11+16]");
             } else if !memory
                 && let Arg::Regs(parts) = Arguments::default().place(result, &["rax", "rdx"])
             {

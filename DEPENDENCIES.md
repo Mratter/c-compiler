@@ -60,3 +60,14 @@ The SQLite adapter calls the browser for time and entropy. The Lua host reports
 an unavailable shell, temporary file service and process CPU clock through the
 respective C interfaces. Python Playwright drives the installed Microsoft Edge
 over loopback. The browser test records every request and expected output.
+
+## Fuzzing and benchmarks
+
+`scripts/fuzz.py` runs inside the same pinned image as the suites, with Csmith, GCC
+and the pinned Debian Clang 14 as oracles; `scripts/fuzz_wasm.py` runs the kept
+programs through the wasm32 back end with Node on the host. Both use release builds
+of the compiler, recorded by hash in `results/fuzz/campaign.json`. `scripts/reduce.py`
+deletes lines from a mismatching program to make it smaller for debugging. The
+benchmarks time a release build of the compiler; the suites use the debug build,
+whose integer overflow checks turn some compiler bugs into visible failures.
+No other tools or downloads were added in this session.

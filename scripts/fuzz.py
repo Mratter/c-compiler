@@ -3,8 +3,9 @@
 Usage inside the test image:
   python3 fuzz.py <first seed> <last seed> <out dir> [jobs]
 
-Each seed's Csmith program is compiled by GCC and Clang at -O0 and -O2 and by
-this compiler at -O0 and -O2. One JSON line per seed is appended to
+Each seed's Csmith program is compiled by GCC at -O0 and -O2, by Clang at -O2
+and by this compiler at -O0 and -O2. A program without a GCC -O0 checksum (most
+often one that runs past the time limit) is not built by the other compilers. One JSON line per seed is appended to
 <out dir>/native.jsonl, so an interrupted run continues where it stopped. The
 generated source and the oracle checksum are kept in <out dir>/programs/ so the
 WebAssembly back end can be checked against the same programs outside the
@@ -75,8 +76,14 @@ def main(first, last, out, jobs=4):
                 generated = run(["csmith", "--seed", str(seed), *FLAGS])
                 generated.check_returncode()
                 (work / "sample.c").write_bytes(generated.stdout)
-                runs = {f"{d} {l}": result(d, l) for d in ("gcc", "clang-14", "project") for l in ("-O0", "-O2")}
-                oracles = [runs[k] for k in ("gcc -O0", "gcc -O2", "clang-14 -O0", "clang-14 -O2")]
+                runs = {"gcc -O0": result("gcc", "-O0")}
+                first = runs["gcc -O0"]
+                checksum = first["stage"] == "executed" and not first["exit"] and re.fullmatch(
+                    r"checksum = [0-9A-Fa-f]+\n", first["stdout"])
+                names = [("gcc", "-O2"), ("clang-14", "-O2"), ("project", "-O0"), ("project", "-O2")]
+                for d, l in names if checksum else []:
+                    runs[f"{d} {l}"] = result(d, l)
+                oracles = [runs[k] for k in ("gcc -O0", "gcc -O2", "clang-14 -O2") if k in runs]
                 ref = oracles[0]
                 if any(r != ref for r in oracles):
                     status = "oracle disagreement"
@@ -93,8 +100,9 @@ def main(first, last, out, jobs=4):
                         shutil.copy(work / "sample.c", out / "mismatches" / f"{seed}.c")
                 row = dict(seed=seed, status=status, generator_flags=FLAGS,
                            source_sha256=hashlib.sha256(generated.stdout).hexdigest(),
+                           oracles=[k for k in runs if not k.startswith("project")],
                            project={k[8:]: {"stage": runs[k]["stage"], "matches": runs[k] == ref}
-                                    for k in ("project -O0", "project -O2")})
+                                    for k in ("project -O0", "project -O2") if k in runs})
                 with lock:
                     with log.open("a") as f:
                         f.write(json.dumps(row) + "\n")

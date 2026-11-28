@@ -5,10 +5,14 @@ import sys
 from collections import Counter
 
 RULES = [
-    ("GNU inline assembly", r"'asm'|__asm|asm statement"),
+    ("assembly input or .x target script", r"assembly input or target-specific harness"),
+    ("GNU inline assembly", r"'asm'|__asm|asm statement|inline assembly"),
     ("GNU vector types", r"vector_size|__vector"),
     ("complex numbers", r"_Complex|__complex|__real|__imag|conj"),
-    ("nested functions or trampolines", r"trampolines|nested function"),
+    ("nested functions or trampolines", r"trampolines|nested function|expected ';', found '\{'"),
+    ("variably modified types beyond block-scope arrays", r"variably modified"),
+    ("GCC features not implemented (__builtin_apply, return address, decimal float)",
+     r"requires (untyped_assembly|return_address|unwrapped|dfp)|__builtin_longjmp|__builtin_setjmp"),
     ("computed goto (label values)", r"label_values|indirect_jumps|'&&'"),
     ("gnu89 dialect / implicit declarations", r"gnu89|implicit"),
     ("__builtin functions", r"__builtin_|builtin"),
@@ -21,7 +25,7 @@ RULES = [
     ("constant expressions", r"constant expression"),
     ("WebAssembly lowering gaps", r"wasm|WebAssembly"),
     ("needs optimizer (link_error / folded builtins)", r"link_error|link_failure|undefined reference"),
-    ("target-specific or assembly harness", r"assembly input|target-specific|dg-skip-if|dg-xfail-if|-m\w|dg-require|dg-add-options|dg-options|dg-additional-options|dg-prune"),
+    ("directive or option this harness does not accept", r"dg-skip-if|dg-xfail-if|dg-require|dg-add-options|dg-options|dg-additional-options|dg-prune|skipped:|expected to fail:|requires "),
 ]
 
 

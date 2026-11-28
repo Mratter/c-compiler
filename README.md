@@ -1,35 +1,98 @@
 # C compiler in Rust
 
-The compiler emits x86-64 Linux assembly and WebAssembly binaries. It builds zlib and the Lua interpreter,
-including Lua's internal test module. The check runs Lua's official suite, exercises
-zlib in both directions against another gzip implementation, builds Git with its upstream Makefile, and compares SQLite
-queries against the same amalgamation built with GCC. The checked-in JSON records
-each workload and the outcome of every external compiler test.
+A C compiler written from scratch: its own preprocessor, parser and type checker, an SSA
+optimizer with a linear-scan register allocator, an x86-64 back end that emits GNU assembly
+for Linux, and a WebAssembly back end that writes binary modules. The compiler itself also
+builds to WebAssembly and runs in a browser playground. GCC and Clang are used only as
+reference compilers in the tests, and the system assembler and linker finish native programs.
 
-The front end handles integer and floating-point arithmetic, aggregates, bit-fields,
-function pointers, variadic calls, designated initializers and packed records. At -O2,
-the back end lowers side-effect-free integer expressions to SSA values, folds constants,
-reuses computations and allocates registers. Control flow and calls still use the direct
-emitter. The Wasm back end uses a block dispatcher for C control flow and writes its own binary sections.
+Every number below is regenerated from the files under `results/` by `scripts/report.py`
+when `./scripts/check.ps1` runs. Nothing in these tables is typed by hand.
 
-Run `./scripts/check.ps1` from PowerShell with Docker Desktop's Linux engine running.
-The check uses the pinned GCC image already present in Docker. It verifies the cached
-source archives and test tools, fetches missing inputs, and writes each report under
-`results/`. Csmith supplies seeded programs for comparison against GCC and Clang.
+## Outside test suites
 
-The result file contains every case, its outcome, and a diagnostic for each failure or
-unsupported test. c-testsuite requires exit zero and matching stdout plus stderr.
-The GCC execute score counts each test program once at the compiler's default settings.
-Cases with unsupported DejaGnu directives or sub-suite harnesses stay in the denominator.
+c-testsuite and the GCC torture `execute` directory are pinned in `scripts/sources.json`.
+A case passes only when it compiles, links, runs and (for c-testsuite) prints the expected
+output. Every case stays in the denominator: a test whose DejaGnu directives cannot be
+honoured for the target, or that needs a feature this compiler lacks, counts as not passed
+and is listed with its reason in the report.
 
-To inspect the compiler's assembly for a small program, run
-`cargo run --locked -- tests/pointers.c`. Pass `-I directory` to add a header search
-path. The check script supplies Linux headers from the pinned image.
+<!-- suites -->
+<!-- /suites -->
 
-[Progress](PROGRESS.md) records the current compiler subset and next work.
-[Dependencies](DEPENDENCIES.md) explains which tools participate in each build.
+At -O2 the compiler defines `__OPTIMIZE__`, and some torture tests then expect GCC's
+folding of string builtins, dead-code elimination of a call to an undefined `link_error`,
+or inlining. Those cases pass at -O0 and fail at -O2; the table of causes below lists them
+apart from other failures.
 
-To use the playground after a check, run `python -m http.server 8000 --bind 127.0.0.1 --directory web`
-and open `http://127.0.0.1:8000`. The C tab runs the Rust compiler in a worker.
-The other tabs run Lua and SQLite compiled from the same releases used in the Linux
-tests. Each run starts a fresh process. The SQLite database lives in memory.
+<!-- buckets -->
+<!-- /buckets -->
+
+## Real programs
+
+Each program is built from its pinned upstream source with GCC as a reference and with this
+compiler at -O0 and -O2, then run through its own tests: zlib's example, coverage and gzip
+interoperability tests, Lua 5.4's official suite with its internal test module, a SQLite
+query workload whose results must match the GCC build, and Git's Makefile build with 17 of
+its upstream test scripts.
+
+<!-- programs -->
+<!-- /programs -->
+
+## Differential fuzzing
+
+Csmith generates programs with fixed-width integer types and a checksum of their final
+state. A program counts only when the GCC and Clang builds agree on its checksum. A mismatch
+from this compiler at either level is a miscompile; each one found is minimized and kept as
+a regression test (see [PROGRESS.md](PROGRESS.md)). The WebAssembly campaign compares the same
+programs against the x86-64 oracle checksum.
+
+<!-- fuzz -->
+<!-- /fuzz -->
+
+## Performance
+
+[BENCHMARKS.md](BENCHMARKS.md) is generated from `results/benchmarks.json`. It gives compile
+time, code size and run time for zlib, Lua, SQLite and Git next to GCC and Clang at -O0 and
+-O2, and the effect of disabling each SSA pass on each program. This compiler's -O2 code is
+smaller and faster than its -O0 code, and several times slower than GCC -O0.
+
+## Limits
+
+- Not supported: `_Complex` and `__complex__`, GNU vector types, nested functions,
+  `__int128`, `scalar_storage_order`, inline assembly with instructions (empty templates
+  with operands are accepted), `__builtin_apply` and `__builtin_return_address`, decimal
+  floating point, aligned typedefs and alignments above 16 for automatic objects,
+  variably modified types other than block-scope arrays, and records by value on wasm32
+  in some positions.
+- The optimizer does not inline, does not move code out of loops, and has no alias
+  analysis: loads are never reused across stores or calls. Floating values are kept as
+  bits in general registers, so each floating operation moves through an SSE register.
+- On wasm32, calls, `long double` and record values run through the direct code generator
+  inside optimized functions, and C control flow uses a dispatch loop rather than
+  structured blocks.
+- Functions that are variadic, call `setjmp`, use `alloca` or variable length arrays,
+  contain statement expressions or take label addresses are not optimized.
+- A variable length array declared in a loop is freed when its declaration runs again,
+  not at the end of its scope.
+- The compiler uses the system assembler and linker for native output.
+- The fuzzing oracles are GCC and Clang on x86-64. There is no wasm32 oracle, so a wasm32
+  difference from the x86-64 checksum needs a manual check before it counts as a bug.
+
+## Running it
+
+Run `./scripts/check.ps1` from PowerShell with Docker Desktop's Linux engine running. It
+builds the compiler, runs the suites in the pinned GCC image with networking disabled,
+runs the WebAssembly suites with Node, builds the playground, runs the browser test,
+regenerates every file under `results/`, BENCHMARKS.md and the tables above.
+
+To see the compiler's output for one file: `cargo run --locked -- -O2 tests/pointers.c`
+(add `--target=wasm32` for a module, `--dump-ssa` for the optimizer's view, `-E` for
+preprocessed tokens). [docs/TOUR.md](docs/TOUR.md) walks one function through every stage
+and answers 25 questions about the design. [DEPENDENCIES.md](DEPENDENCIES.md) lists every
+tool and what it is used for. [PROGRESS.md](PROGRESS.md) records the state and next steps.
+
+To use the playground after a check, run
+`python -m http.server 8000 --bind 127.0.0.1 --directory web` and open
+`http://127.0.0.1:8000`. The C tab compiles in a worker with the compiler built to
+WebAssembly; the Lua and SQLite tabs run programs this compiler built.

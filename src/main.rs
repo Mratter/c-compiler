@@ -38,6 +38,9 @@ fn parse_unit(owned: &[String], dialect: parser::Dialect) -> Result<parser::Unit
             "__typeof" | "__typeof__" => "typeof",
             "__alignof" => "__alignof__",
             "__FUNCTION__" | "__PRETTY_FUNCTION__" => "__func__",
+            "__complex__" | "__complex" => "_Complex",
+            "__real" => "__real__",
+            "__imag" => "__imag__",
             w => w,
         })
         .collect::<Vec<_>>();

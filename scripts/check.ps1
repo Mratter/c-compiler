@@ -46,6 +46,8 @@ try {
     if ($LASTEXITCODE) { throw 'Browser playground verification failed' }
     & python "$PSScriptRoot/benchmark_report.py"
     if ($LASTEXITCODE) { throw 'Benchmark report generation failed' }
+    & python -B "$PSScriptRoot/report.py"
+    if ($LASTEXITCODE) { throw 'README and PROGRESS table generation failed' }
 } finally {
     $env:CARGO_HOME = $previousCargoHome
     Pop-Location

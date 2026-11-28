@@ -2,6 +2,7 @@ use crate::float::Float;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 mod builtins;
+mod complex;
 mod declarator;
 mod initializer;
 use crate::ast::{Expr, Local, Qualifiers, Signature, Type};
@@ -129,6 +130,8 @@ struct Attrs {
 
 struct Parser<'a> {
     attrs: Attrs,
+    // The record standing for each complex type, created on first use.
+    complex: Vec<(Float, Type)>,
     label_values: bool,
     vla_bound: Option<Expr>,
     // Stack pointer saves of this function's variable length arrays, in source order.
@@ -204,6 +207,7 @@ pub fn parse(tokens: &[&str], dialect: Dialect) -> Result<Unit, String> {
     let builtins = HashMap::from([("__builtin_va_list".into(), Binding::Alias(va_type.clone()))]);
     let mut p = Parser {
         attrs: Attrs::default(),
+        complex: Vec::new(),
         label_values: false,
         vla_bound: None,
         vla_saves: Vec::new(),
@@ -432,13 +436,14 @@ impl<'a> Parser<'a> {
         }
         matches!(
             word,
-            "void" | "struct" | "union" | "enum" | "float" | "double" | "typeof" | "_Alignas"
+            "void" | "struct" | "union" | "enum" | "float" | "double" | "typeof" | "_Alignas" | "_Complex"
         ) || Qualifiers::default().add(word)
             || integer::specifier(word)
             || matches!(self.binding(word), Some(Binding::Alias(_)))
     }
 
     fn base_type(&mut self) -> Result<Type, String> {
+        let mut complex = false;
         let mut q = Qualifiers::default();
         let mut words = Vec::new();
         let mut base = None;
@@ -469,6 +474,9 @@ impl<'a> Parser<'a> {
                 };
                 self.expect(")")?;
                 base = Some(ty);
+            } else if word == "_Complex" {
+                self.take(word);
+                complex = true;
             } else if matches!(word, "inline" | "_Noreturn") {
                 self.saw_inline |= word == "inline";
                 self.take(word);
@@ -493,6 +501,15 @@ impl<'a> Parser<'a> {
             } else {
                 break;
             }
+        }
+        if complex {
+            let f = match words.as_slice() {
+                [] | ["double"] => Float::Double,
+                ["float"] => Float::Single,
+                ["long", "double"] | ["double", "long"] => Float::Extended,
+                _ => return Err("complex integer types unsupported".into()),
+            };
+            return Ok(self.complex_type(f)?.qualified(q));
         }
         let ty = if let Some(t) = base {
             t
@@ -1437,8 +1454,11 @@ impl<'a> Parser<'a> {
 
     fn condition(&mut self) -> Result<Expr, String> {
         self.expect("(")?;
-        let cond = self.expression(0)?;
+        let mut cond = self.expression(0)?;
         self.expect(")")?;
+        if self.complex_of(&cond.ty()).is_some() {
+            cond = self.complex_truth(cond)?;
+        }
         if !cond.ty().decay().scalar() {
             return Err("condition has void type".into());
         }
@@ -1566,8 +1586,11 @@ impl<'a> Parser<'a> {
                 }
                 return Ok(Stmt::Return(None));
             }
-            let expr = self.expression(0)?;
+            let mut expr = self.expression(0)?;
             self.expect(";")?;
+            if self.complex_of(&self.result).is_some() || self.complex_of(&expr.ty()).is_some() {
+                expr = self.complex_convert(expr, &self.result.clone())?;
+            }
             let expr = self.pointer_conversion(&self.result, expr);
             if !self.result.accepts(&expr) {
                 return Err("incompatible return type".into());
@@ -1694,7 +1717,25 @@ impl<'a> Parser<'a> {
                 lhs = lhs.conditional(yes, self.expression(prec)?)?;
                 continue;
             }
-            let rhs = self.expression(if prec == 1 { prec } else { prec + 1 })?;
+            let mut rhs = self.expression(if prec == 1 { prec } else { prec + 1 })?;
+            let complex = self.complex_of(&lhs.ty()).is_some() || self.complex_of(&rhs.ty()).is_some();
+            if complex && op == "=" {
+                rhs = self.complex_convert(rhs, &lhs.ty().unqualified())?;
+            } else if complex && prec == 1 {
+                // Compound assignment on a complex object named directly.
+                let again = match &lhs {
+                    Expr::Local(l) => Expr::Local(l.clone()),
+                    Expr::Global(n, t) => Expr::Global(n.clone(), t.clone()),
+                    _ => return Err("compound assignment to this complex lvalue unsupported".into()),
+                };
+                let value = self.complex_binary(op.trim_end_matches('='), again, rhs)?;
+                let value = self.complex_convert(value, &lhs.ty().unqualified())?;
+                lhs = lhs.assign(value)?;
+                continue;
+            } else if complex && op != "," {
+                lhs = self.complex_binary(op, lhs, rhs)?;
+                continue;
+            }
             lhs = if op == "," {
                 Expr::Comma(Box::new(lhs), Box::new(rhs))
             } else if op == "=" {
@@ -1782,6 +1823,9 @@ impl<'a> Parser<'a> {
                 return Err("cast to array type".into());
             }
             let arg = self.prefix()?;
+            if self.complex_of(&ty).is_some() || self.complex_of(&arg.ty()).is_some() {
+                return self.complex_convert(arg, &ty);
+            }
             if matches!(ty.bare(), Type::Record(_)) && ty.bare() == arg.ty().bare() {
                 // GNU C: a cast to the operand's own record type yields its value.
                 let nothing = Expr::Cast(Box::new(Expr::Int(0, Integer::INT)), Type::Void);
@@ -1819,9 +1863,17 @@ impl<'a> Parser<'a> {
             self.label_values = true;
             return Ok(Expr::LabelAddress(self.named_label(name, false)?));
         }
+        if matches!(token, "__real__" | "__imag__") {
+            self.take(token);
+            let arg = self.prefix()?;
+            return self.complex_part(token == "__imag__", arg);
+        }
         if matches!(token, "+" | "-" | "!" | "~" | "&" | "*" | "++" | "--") {
             self.take(token);
             let arg = self.prefix()?;
+            if matches!(token, "+" | "-" | "!" | "~") && self.complex_of(&arg.ty()).is_some() {
+                return self.complex_unary(token, arg);
+            }
             return match token {
                 "*" => arg.dereference(),
                 "&" if (arg.is_lvalue() && arg.bits().is_none())
@@ -1862,6 +1914,9 @@ impl<'a> Parser<'a> {
                     loop {
                         let mut arg = self.expression(1)?;
                         let ty = if let Some(t) = sig.params.get(args.len()) {
+                            if self.complex_of(t).is_some() || self.complex_of(&arg.ty()).is_some() {
+                                arg = self.complex_convert(arg, t)?;
+                            }
                             arg = self.pointer_conversion(t, arg);
                             if !t.accepts(&arg) {
                                 return Err("incompatible function argument".into());
@@ -2049,6 +2104,28 @@ impl<'a> Parser<'a> {
         }
         if token.as_bytes()[0].is_ascii_digit() || token.starts_with('.') {
             let hex = token.starts_with("0x") || token.starts_with("0X");
+            // GNU imaginary constants: an i or j among the suffix letters.
+            let suffix_start = token.rfind(|c: char| c.is_ascii_digit() || c == '.').map_or(0, |i| i + 1);
+            let (digits, suffix) = token.split_at(suffix_start);
+            if !hex && suffix.contains(['i', 'j', 'I', 'J']) {
+                self.take(token);
+                let rest: String = suffix.chars().filter(|c| !matches!(c, 'i' | 'j' | 'I' | 'J')).collect();
+                let real = if digits.contains(['.', 'e', 'E']) || rest.contains(['f', 'F', 'l', 'L']) {
+                    crate::float::literal(&format!("{digits}{rest}"))?
+                } else {
+                    integer::constant(&format!("{digits}{rest}")).map(|(n, i)| Expr::Int(n, i))?
+                };
+                let f = match real.ty() {
+                    Type::Float(f) => f,
+                    _ => Float::Double,
+                };
+                let zero = match f {
+                    Float::Extended if crate::target::Target::current() == crate::target::Target::Wasm => Expr::Quad(0, 0),
+                    Float::Extended => Expr::Extended(0, 0),
+                    f => Expr::Float(0, f),
+                };
+                return self.make_complex(f, zero, real);
+            }
             if token.contains('.')
                 || (!hex && token.contains(['e', 'E']))
                 || (hex && token.contains(['p', 'P']))
