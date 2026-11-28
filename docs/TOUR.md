@@ -54,6 +54,8 @@ Records carry a shared layout with byte offsets and bit ranges. Layout attribute
 
 GNU builtins that are not library calls are rewritten into ordinary C expressions by the parser ([builtins.rs](../src/parser/builtins.rs)): `__builtin_popcount` becomes the usual mask-and-add sequence, `__builtin_add_overflow` computes the exact result as two 64-bit limbs and checks that it survives a round trip through the result type, `__builtin_isnan(x)` becomes `x != x` on a temporary. Neither back end has a builtin instruction, so both get every builtin at once and the optimizer sees plain arithmetic.
 
+Complex types and GNU vector types are records: two floating members for `_Complex`, one array of lanes for `vector_size`. The parser lowers each complex or vector operator to scalar operations on the members ([complex.rs](../src/parser/complex.rs), [vector.rs](../src/parser/vector.rs)), holding operands in temporaries where a part is read twice, so the back ends and the optimizer never see a complex or vector type. The record of two `double` members classifies for System V calls exactly like `double _Complex`, which is why calls into libm work; `long double _Complex` is the exception and returns in two x87 registers ([abi.rs](../src/x86/abi.rs)).
+
 Variable length arrays become a pointer local filled by `alloca` and a size local that `sizeof` reads. Each declaration saves the stack pointer the first time it runs and restores it when it runs again, so a loop or a backward `goto` does not grow the stack. Label values (`&&label`) are code addresses on x86-64 and block numbers on wasm32.
 
 ## 3. Control flow

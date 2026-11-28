@@ -265,3 +265,85 @@ impl Ssa<'_> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn unit(source: &str) -> crate::parser::Unit {
+        let tokens = crate::preprocess::process(source, std::path::Path::new("t.c"), &[], &[]).unwrap();
+        let tokens: Vec<&str> = tokens.iter().map(String::as_str).collect();
+        crate::parser::parse(&tokens, Default::default()).unwrap()
+    }
+    // The returned value of the only return block, after aliases.
+    fn returned(ir: &Ssa<'_>, a: &Analysis) -> Vec<Value> {
+        ir.blocks
+            .iter()
+            .enumerate()
+            .filter(|(b, _)| a.reachable[*b])
+            .filter_map(|(_, block)| match block.exit {
+                Some(Exit::Return(Some(v))) => Some(a.alias[v]),
+                _ => None,
+            })
+            .collect()
+    }
+    fn ops<'a>(ir: &'a Ssa<'a>, a: &Analysis) -> Vec<&'a Op<'a>> {
+        a.live
+            .iter()
+            .filter_map(|&v| match &ir.defs[v] {
+                Def::Inst(i) => Some(&i.op),
+                Def::Phi(_) => None,
+            })
+            .collect()
+    }
+
+    // A branch on a constant leaves one edge executable, so the join's phi
+    // sees a single constant and the whole function folds.
+    #[test]
+    fn constants_flow_through_branches_that_cannot_be_taken() {
+        let u = unit("int f(int x) { int a = 3; if (a > 2) a = a * 2; else a = x; return a + 1; }");
+        let ir = Ssa::build(&u.functions[0]).unwrap();
+        let a = ir.analyze(Disabled::None);
+        let [r] = returned(&ir, &a)[..] else { panic!() };
+        assert!(matches!(a.facts[r], Fact::Constant(7)));
+        let off = ir.analyze(Disabled::Constants);
+        let [r] = returned(&ir, &off)[..] else { panic!() };
+        assert!(matches!(off.facts[r], Fact::Varying));
+    }
+
+    // Straight-line blocks create phis with one operand; copy propagation
+    // removes them so the parameter itself is returned.
+    #[test]
+    fn copies_and_single_operand_phis_disappear() {
+        let u = unit("int f(int x) { int y = x; int z = y; { int w = z; return w; } }");
+        let ir = Ssa::build(&u.functions[0]).unwrap();
+        let a = ir.analyze(Disabled::None);
+        let [r] = returned(&ir, &a)[..] else { panic!() };
+        assert!(matches!(&ir.defs[r], Def::Inst(Instruction { op: Op::Local(_), .. })));
+    }
+
+    // A computation is reused when an equal one dominates it, never from a
+    // sibling branch.
+    #[test]
+    fn numbering_reuses_only_dominating_computations() {
+        let u = unit("int f(int x, int y) { int a = x * y; int b = 0; if (x) b = x * y; else b = x * y + 1; return a + b + x * y; }");
+        let ir = Ssa::build(&u.functions[0]).unwrap();
+        let a = ir.analyze(Disabled::None);
+        let products = ops(&ir, &a).iter().filter(|op| matches!(op, Op::Binary("*", ..))).count();
+        assert_eq!(products, 1);
+        let b = ir.analyze(Disabled::Numbering);
+        assert!(ops(&ir, &b).iter().filter(|op| matches!(op, Op::Binary("*", ..))).count() > 1);
+    }
+
+    // Unused arithmetic is dropped, but stores and calls are kept.
+    #[test]
+    fn dead_code_keeps_effects() {
+        let u = unit("int g(int); int f(int *p, int x) { int unused = x * 5; *p = x; g(x); return 0; }");
+        let ir = Ssa::build(&u.functions[0]).unwrap();
+        let a = ir.analyze(Disabled::None);
+        let live = ops(&ir, &a);
+        assert!(!live.iter().any(|op| matches!(op, Op::Binary("*", ..))));
+        assert!(live.iter().any(|op| matches!(op, Op::Store(..))));
+        assert!(live.iter().any(|op| matches!(op, Op::Call(_) | Op::Opaque(_))));
+    }
+}
