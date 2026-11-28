@@ -1,4 +1,5 @@
 """Run the pinned execution suites in the Linux test image."""
+import os
 import optimizer
 import benchmarks
 import differential
@@ -33,7 +34,7 @@ def verdict(returncode, output, expected):
 def execute(path, suite, include_flags, level):
     sources, flags = [path], []
     if suite == "gcc-execute":
-        sources,flags,reason=torture.setup(path)
+        sources,flags,reason=torture.setup(path,"x86-64",level)
         if reason:
             return "unsupported harness",reason
     expected = Path(str(path) + ".expected").read_bytes() if suite == "c-testsuite" else None
@@ -71,7 +72,7 @@ def run_suite(name, root, paths, include_flags, level="-O0"):
             row["reason"] = reason
         return row
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("JOBS", "4"))) as pool:
         rows = list(pool.map(check, sorted(paths)))
     if not rows:
         raise RuntimeError(f"No cases found in {root}")

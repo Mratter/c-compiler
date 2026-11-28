@@ -1,6 +1,7 @@
 use crate::float::Float;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+mod builtins;
 mod declarator;
 mod initializer;
 use crate::ast::{Expr, Local, Qualifiers, Signature, Type};
@@ -15,6 +16,8 @@ pub enum Stmt {
     Return(Option<Expr>),
     If(Expr, Box<Stmt>, Option<Box<Stmt>>),
     Jump(usize),
+    // GNU computed goto through a label value.
+    IndirectJump(Expr),
     Label(usize, Box<Stmt>),
     Switch {
         value: Expr,
@@ -34,6 +37,18 @@ pub enum Stmt {
     },
 }
 
+impl Stmt {
+    pub fn has_label(&self) -> bool {
+        match self {
+            Stmt::Label(..) => true,
+            Stmt::Block(items) => items.iter().any(Stmt::has_label),
+            Stmt::If(_, a, b) => a.has_label() || b.as_ref().is_some_and(|b| b.has_label()),
+            Stmt::Switch { body, .. } | Stmt::Loop { body, .. } => body.has_label(),
+            _ => false,
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct InitialValue {
     pub bits: Option<Bits>,
@@ -48,12 +63,16 @@ pub struct Data {
     pub value: crate::constant::StaticValue,
 }
 pub struct Object {
+    pub align: usize,
     pub ty: Type,
     pub internal: bool,
     pub defined: bool,
     pub value: Option<Vec<Data>>,
 }
 pub struct Unit {
+    pub weak: HashSet<String>,
+    // Symbols defined as another symbol of the same unit.
+    pub aliases: Vec<(String, String)>,
     pub signatures: HashMap<String, Signature>,
     _records: Definitions,
     pub globals: BTreeMap<String, Object>,
@@ -72,6 +91,8 @@ pub struct Function {
 #[derive(Clone)]
 enum Binding {
     Local(Local),
+    // A variable length array: the pointer to its storage and its element type.
+    Vla(Local, Type),
     Function(Signature),
     Alias(Type),
     Enumerator(i32),
@@ -84,7 +105,36 @@ struct SwitchLabels {
     default: Option<usize>,
 }
 
+#[derive(Default, Clone, Copy)]
+pub struct Dialect {
+    // GNU C without prototypes: implicit int and implicit function declarations.
+    pub permissive: bool,
+    // GNU89 inline semantics: extern inline definitions only serve inlining.
+    pub gnu89_inline: bool,
+}
+
+#[derive(Default, Clone)]
+struct Attrs {
+    packed: bool,
+    aligned: usize,
+    mode: Option<usize>,
+    weak: bool,
+    alias: Option<String>,
+    gnu_inline: bool,
+}
+
 struct Parser<'a> {
+    attrs: Attrs,
+    vla_bound: Option<Expr>,
+    // Stack pointer saves of this function's variable length arrays, in source order.
+    vla_saves: Vec<Local>,
+    vla_sizes: HashMap<usize, Local>,
+    weak: HashSet<String>,
+    aliases: Vec<(String, String)>,
+    saw_inline: bool,
+    gnu89_inline: bool,
+    inline_only: HashSet<String>,
+    external_declared: HashSet<String>,
     permissive: bool,
     token_count: usize,
     packing: BTreeMap<usize, usize>,
@@ -108,7 +158,8 @@ struct Parser<'a> {
     result: Type,
 }
 
-pub fn parse(tokens: &[&str], permissive: bool) -> Result<Unit, String> {
+pub fn parse(tokens: &[&str], dialect: Dialect) -> Result<Unit, String> {
+    let permissive = dialect.permissive;
     let mut packing = BTreeMap::new();
     let words: Vec<_> = tokens
         .iter()
@@ -131,12 +182,15 @@ pub fn parse(tokens: &[&str], permissive: bool) -> Result<Unit, String> {
     let va_tag = Record::new(false, &mut records);
     let uint = Type::Integer(Integer::new(integer::Rank::Int, true));
     let ptr = Type::Pointer(Box::new(Type::Void));
-    va_tag.define(vec![
-        ("gp_offset".into(), uint.clone(), None, 0),
-        ("fp_offset".into(), uint, None, 0),
-        ("overflow_arg_area".into(), ptr.clone(), None, 0),
-        ("reg_save_area".into(), ptr, None, 0),
-    ])?;
+    va_tag.define(
+        vec![
+            ("gp_offset".into(), uint.clone(), None, 0, 0),
+            ("fp_offset".into(), uint, None, 0, 0),
+            ("overflow_arg_area".into(), ptr.clone(), None, 0, 0),
+            ("reg_save_area".into(), ptr, None, 0, 0),
+        ],
+        0,
+    )?;
     let va_type = if crate::target::Target::current() == crate::target::Target::Wasm {
         Type::Pointer(Box::new(Type::Void))
     } else {
@@ -144,6 +198,16 @@ pub fn parse(tokens: &[&str], permissive: bool) -> Result<Unit, String> {
     };
     let builtins = HashMap::from([("__builtin_va_list".into(), Binding::Alias(va_type.clone()))]);
     let mut p = Parser {
+        attrs: Attrs::default(),
+        vla_bound: None,
+        vla_saves: Vec::new(),
+        vla_sizes: HashMap::new(),
+        weak: HashSet::new(),
+        aliases: Vec::new(),
+        saw_inline: false,
+        gnu89_inline: dialect.gnu89_inline,
+        inline_only: HashSet::new(),
+        external_declared: HashSet::new(),
         permissive,
         token_count: tokens.len(),
         packing,
@@ -183,18 +247,28 @@ pub fn parse(tokens: &[&str], permissive: bool) -> Result<Unit, String> {
         p.tags.truncate(1);
     }
     for (name, obj) in &mut p.globals {
-        if obj.defined && obj.ty.size() == 0 {
+        if obj.defined && !obj.ty.complete() {
             if let Type::Array(_, n) = &mut obj.ty
                 && n.is_none()
             {
                 *n = Some(1);
             }
-            if obj.ty.size() == 0 && !matches!(obj.ty, Type::Array(_, Some(0))) {
+            if !obj.ty.complete() {
                 return Err(format!("incomplete definition of '{name}'"));
             }
         }
     }
+    // A C99 inline definition with no external declaration in this unit only
+    // provides a body for inlining. Emitting it with internal linkage keeps the
+    // unit's calls on that body without defining the external symbol.
+    for f in &mut functions {
+        if p.inline_only.contains(&f.name) && !p.external_declared.contains(&f.name) {
+            f.internal = true;
+        }
+    }
     Ok(Unit {
+        weak: p.weak,
+        aliases: p.aliases,
         signatures: p.signatures,
         globals: p.globals,
         _records: p.records,
@@ -251,11 +325,6 @@ impl<'a> Parser<'a> {
     }
 
     fn attributes(&mut self) -> Result<(), String> {
-        self.read_attributes(false).map(|_| ())
-    }
-
-    fn read_attributes(&mut self, record: bool) -> Result<bool, String> {
-        let mut packed = false;
         while matches!(self.peek(), "__attribute__" | "__attribute") {
             self.take(self.peek());
             self.expect("(")?;
@@ -268,54 +337,77 @@ impl<'a> Parser<'a> {
                     continue;
                 }
                 let word = self.peek();
-                if record && word.trim_matches('_') == "packed" {
-                    self.take(word);
-                    packed = true;
-                    continue;
-                }
-                if !matches!(
-                    word.trim_matches('_'),
-                    "unused"
-                        | "used"
-                        | "noinline"
-                        | "always_inline"
-                        | "noclone"
-                        | "noipa"
-                        | "nothrow"
-                        | "pure"
-                        | "const"
-                        | "noreturn"
-                        | "format"
-                        | "format_arg"
-                        | "malloc"
-                        | "alloc_size"
-                        | "nonnull"
-                        | "warn_unused_result"
-                        | "cold"
-                        | "hot"
-                        | "leaf"
-                        | "deprecated"
-                        | "fallthrough"
-                        | "returns_nonnull"
-                        | "stdcall"
-                        | "access"
-                ) {
-                    return Err(format!("unsupported declaration attribute '{word}'"));
-                }
+                let name = word.trim_matches('_');
                 self.take(word);
+                let mut args: Vec<&'a str> = Vec::new();
                 if self.take("(") {
                     let mut depth = 1;
-                    while depth != 0 {
+                    loop {
                         if self.tokens.is_empty() {
                             return Err("unterminated attribute".into());
                         }
-                        match self.peek() {
-                            "(" => depth += 1,
-                            ")" => depth -= 1,
-                            _ => (),
+                        let t = self.peek();
+                        depth += (t == "(") as i32 - (t == ")") as i32;
+                        self.take(t);
+                        if depth == 0 {
+                            break;
                         }
-                        self.take(self.peek());
+                        args.push(t);
                     }
+                }
+                match name {
+                    "packed" => self.attrs.packed = true,
+                    "aligned" => {
+                        let n = if args.is_empty() {
+                            16
+                        } else {
+                            let saved = self.tokens;
+                            let mut owned = args.clone();
+                            owned.push(")");
+                            self.tokens = owned.leak();
+                            let n = crate::constant::integer(&self.expression(1)?)?;
+                            self.tokens = saved;
+                            n as usize
+                        };
+                        if !n.is_power_of_two() {
+                            return Err("requested alignment is not a power of two".into());
+                        }
+                        self.attrs.aligned = self.attrs.aligned.max(n);
+                    }
+                    "mode" => {
+                        let width = match args.as_slice().first().map(|m| m.trim_matches('_')) {
+                            Some("QI" | "byte") => 1,
+                            Some("HI") => 2,
+                            Some("SI") => 4,
+                            Some("DI") => 8,
+                            Some("word" | "pointer") => crate::target::Target::current().word(),
+                            _ => return Err(format!("unsupported machine mode {args:?}")),
+                        };
+                        self.attrs.mode = Some(width);
+                    }
+                    "weak" => self.attrs.weak = true,
+                    "alias" => {
+                        let target = args
+                            .first()
+                            .filter(|a| crate::literal::is_string(a))
+                            .ok_or("alias needs a string")?;
+                        let (bytes, _) = crate::literal::string(&[target])?;
+                        self.attrs.alias =
+                            Some(String::from_utf8_lossy(&bytes[..bytes.len() - 1]).into_owned());
+                    }
+                    "gnu_inline" => self.attrs.gnu_inline = true,
+                    // Aliasing, optimization and diagnostic hints do not change the
+                    // meaning of a well-defined program for this compiler.
+                    "unused" | "used" | "noinline" | "always_inline" | "noclone" | "noipa"
+                    | "nothrow" | "pure" | "const" | "noreturn" | "format" | "format_arg"
+                    | "malloc" | "alloc_size" | "nonnull" | "warn_unused_result" | "cold"
+                    | "hot" | "leaf" | "deprecated" | "fallthrough" | "returns_nonnull"
+                    | "stdcall" | "access" | "may_alias" | "optimize" | "unavailable"
+                    | "artificial" | "externally_visible" | "no_icf" | "no_reorder"
+                    | "returns_twice" | "warning" | "error" | "sentinel" | "flatten"
+                    | "no_instrument_function" | "visibility" | "noplt" | "nonstring"
+                    | "may_be_unused" => {}
+                    _ => return Err(format!("unsupported declaration attribute '{word}'")),
                 }
                 if self.peek() != ")" {
                     self.expect(",")?;
@@ -323,7 +415,7 @@ impl<'a> Parser<'a> {
             }
             self.expect(")")?;
         }
-        Ok(packed)
+        Ok(())
     }
     fn starts_type(&self) -> bool {
         self.is_type_word(self.peek())
@@ -334,7 +426,7 @@ impl<'a> Parser<'a> {
         }
         matches!(
             word,
-            "void" | "struct" | "union" | "enum" | "float" | "double"
+            "void" | "struct" | "union" | "enum" | "float" | "double" | "typeof" | "_Alignas"
         ) || Qualifiers::default().add(word)
             || integer::specifier(word)
             || matches!(self.binding(word), Some(Binding::Alias(_)))
@@ -348,6 +440,31 @@ impl<'a> Parser<'a> {
             self.attributes()?;
             let word = self.peek();
             if q.add(word) {
+                self.take(word);
+            } else if word == "_Alignas" {
+                self.take(word);
+                self.expect("(")?;
+                let n = if self.starts_type() {
+                    let base = self.base_type()?;
+                    self.declarator(base, true)?.ty.align()
+                } else {
+                    crate::constant::integer(&self.expression(1)?)? as usize
+                };
+                self.expect(")")?;
+                self.attrs.aligned = self.attrs.aligned.max(n);
+            } else if word == "typeof" && words.is_empty() && base.is_none() {
+                self.take(word);
+                self.expect("(")?;
+                let ty = if self.starts_type() {
+                    let inner = self.base_type()?;
+                    self.declarator(inner, true)?.ty
+                } else {
+                    self.expression(0)?.ty()
+                };
+                self.expect(")")?;
+                base = Some(ty);
+            } else if matches!(word, "inline" | "_Noreturn") {
+                self.saw_inline |= word == "inline";
                 self.take(word);
             } else if (integer::specifier(word) || matches!(word, "float" | "double"))
                 && base.is_none()
@@ -475,7 +592,8 @@ impl<'a> Parser<'a> {
     fn record_type(&mut self) -> Result<Type, String> {
         let union = self.peek() == "union";
         self.take(self.peek());
-        let packed = self.read_attributes(true)?;
+        let outer = std::mem::take(&mut self.attrs);
+        self.attributes()?;
         let tag = if self.peek() == "{" {
             None
         } else {
@@ -507,6 +625,7 @@ impl<'a> Parser<'a> {
         } else {
             Record::new(union, &mut self.records)
         };
+        let lead = std::mem::replace(&mut self.attrs, outer);
         if body {
             let mut fields = Vec::new();
             while !self.take("}") {
@@ -521,11 +640,14 @@ impl<'a> Parser<'a> {
                     .map_or(0, |(_, n)| *n);
                 let anonymous =
                     matches!(self.peek(), "struct" | "union") && self.tokens.get(1) == Some(&"{");
+                let saved = std::mem::take(&mut self.attrs);
                 let base = self.base_type()?;
                 if anonymous && self.take(";") {
-                    fields.push((String::new(), base, None, pack));
+                    fields.push((String::new(), base, None, pack, 0));
+                    self.attrs = saved;
                     continue;
                 }
+                let shared = self.attrs.clone();
                 loop {
                     let (name, ty) = if self.peek() == ":" {
                         (String::new(), base.clone())
@@ -538,22 +660,58 @@ impl<'a> Parser<'a> {
                     } else {
                         None
                     };
-                    fields.push((name, ty, width, pack));
+                    self.attributes()?;
+                    if self.vla_bound.take().is_some() {
+                        return Err("variably modified member".into());
+                    }
+                    let ty = self.apply_mode(ty)?;
+                    let pack = if self.attrs.packed { 1 } else { pack };
+                    fields.push((name, ty, width, pack, self.attrs.aligned));
+                    self.attrs = shared.clone();
                     if !self.take(",") {
                         break;
                     }
                 }
+                self.attrs = saved;
                 self.expect(";")?;
             }
-            let tail_packed = self.read_attributes(true)?;
-            if packed || tail_packed {
+            let outer = std::mem::take(&mut self.attrs);
+            self.attributes()?;
+            let tail = std::mem::replace(&mut self.attrs, outer);
+            if lead.packed || tail.packed {
                 for f in &mut fields {
                     f.3 = 1;
                 }
             }
-            record.define(fields)?;
+            record.define(fields, lead.aligned.max(tail.aligned))?;
         }
         Ok(Type::Record(record))
+    }
+
+    fn symbol_attributes(&mut self, name: &str) {
+        if self.attrs.weak {
+            self.weak.insert(name.to_owned());
+        }
+        if let Some(target) = self.attrs.alias.take() {
+            self.aliases.push((name.to_owned(), target));
+        }
+    }
+
+    // A machine mode attribute replaces an integer type by one of the given width.
+    fn apply_mode(&mut self, ty: Type) -> Result<Type, String> {
+        let Some(width) = self.attrs.mode.take() else {
+            return Ok(ty);
+        };
+        let Type::Integer(i) = ty.clone().decay() else {
+            return Err("mode attribute on a non-integer type".into());
+        };
+        let rank = match width {
+            1 => integer::Rank::Char,
+            2 => integer::Rank::Short,
+            4 => integer::Rank::Int,
+            _ => integer::Rank::LongLong,
+        };
+        Ok(Type::Integer(Integer::new(rank, i.unsigned)).qualified(ty.qualifiers()))
     }
 
     fn declare(&mut self, name: String, ty: Type) -> Result<Local, String> {
@@ -561,7 +719,7 @@ impl<'a> Parser<'a> {
         if scope.contains_key(&name) {
             return Err(format!("duplicate local '{name}'"));
         }
-        let local = self.temporary(ty)?;
+        let local = self.aligned_temporary(ty, self.attrs.aligned)?;
         self.scopes
             .last_mut()
             .unwrap()
@@ -569,10 +727,19 @@ impl<'a> Parser<'a> {
         Ok(local)
     }
     fn temporary(&mut self, ty: Type) -> Result<Local, String> {
+        self.aligned_temporary(ty, 0)
+    }
+    // Objects sit at frame pointer minus offset, and the frame pointer is
+    // 16-byte aligned, so an offset that is a multiple of the alignment works.
+    fn aligned_temporary(&mut self, ty: Type, aligned: usize) -> Result<Local, String> {
+        let align = ty.align().max(aligned).max(1);
+        if align > 16 {
+            return Err("automatic object alignment above 16 unsupported".into());
+        }
         self.frame_size = self
             .frame_size
-            .next_multiple_of(ty.align())
             .checked_add(ty.size())
+            .map(|end| end.next_multiple_of(align))
             .filter(|size| *size < i32::MAX as usize - 16)
             .ok_or("stack frame too large")?;
         let local = Local {
@@ -583,11 +750,20 @@ impl<'a> Parser<'a> {
     }
 
     fn typedef(&mut self) -> Result<(), String> {
+        self.attrs = Attrs::default();
         let base = self.base_type()?;
+        let shared = self.attrs.clone();
         loop {
             let d = self.declarator(base.clone(), false)?;
             let name = d.name.unwrap();
-            let ty = d.ty;
+            let ty = self.apply_mode(d.ty)?;
+            if self.vla_bound.take().is_some() {
+                return Err("variably modified typedef unsupported".into());
+            }
+            if self.attrs.aligned != 0 {
+                return Err("aligned attribute on a typedef unsupported".into());
+            }
+            self.attrs = shared.clone();
             if self.scopes.len() == 1
                 && (self.globals.contains_key(&name) || self.signatures.contains_key(&name))
             {
@@ -638,30 +814,45 @@ impl<'a> Parser<'a> {
             self.static_assert()?;
             return Ok(None);
         }
+        self.attrs = Attrs::default();
         self.attributes()?;
         if self.take(";") {
+            return Ok(None);
+        }
+        if self.peek() == "asm" {
+            let Stmt::Block(items) = self.asm_statement()? else {
+                unreachable!()
+            };
+            if !items.is_empty() {
+                return Err("file-scope asm operands".into());
+            }
             return Ok(None);
         }
         if self.take("typedef") {
             self.typedef()?;
             return Ok(None);
         }
-        if crate::target::Target::current() == crate::target::Target::Wasm {
-            self.take("_Thread_local");
-        }
-        let inline_before = self.take("inline");
-        let external = self.take("extern");
-        let internal = self.take("static");
-        if crate::target::Target::current() == crate::target::Target::Wasm {
-            self.take("_Thread_local");
-        }
-        let inline = self.take("inline") || inline_before;
-        if inline && !internal {
-            return Err("external inline definitions unsupported".into());
+        let (mut inline, mut external, mut internal) = (false, false, false);
+        loop {
+            if self.take("inline") {
+                inline = true;
+            } else if self.take("extern") {
+                external = true;
+            } else if self.take("static") {
+                internal = true;
+            } else if crate::target::Target::current() == crate::target::Target::Wasm
+                && self.take("_Thread_local")
+            {
+            } else if matches!(self.peek(), "__attribute__" | "__attribute") {
+                self.attributes()?;
+            } else {
+                break;
+            }
         }
         if external && internal {
             return Err("conflicting storage classes".into());
         }
+        self.saw_inline = false;
         let base = if !self.starts_type()
             && crate::macros::identifier(self.peek())
             && self.tokens.get(1) == Some(&"(")
@@ -670,11 +861,16 @@ impl<'a> Parser<'a> {
         } else {
             self.base_type()?
         };
+        let inline = inline || self.saw_inline;
         if matches!(base, Type::Record(_) | Type::Enumeration(..)) && self.take(";") {
             return Ok(None);
         }
+        let shared = self.attrs.clone();
         loop {
             let mut d = self.declarator(base.clone(), false)?;
+            if !matches!(d.ty, Type::Function(_)) {
+                d.ty = self.apply_mode(d.ty)?;
+            }
             let name = d.name.unwrap();
             if let Type::Function(mut sig) = d.ty {
                 let old_style = !sig.prototype && !d.params.is_empty();
@@ -723,9 +919,18 @@ impl<'a> Parser<'a> {
                 {
                     self.signatures.insert(name.clone(), sig.clone());
                 }
+                self.symbol_attributes(&name);
+                let gnu_inline = self.gnu89_inline || self.attrs.gnu_inline;
+                if !internal && (!inline || external) {
+                    self.external_declared.insert(name.clone());
+                }
+                let discarded = inline && external && gnu_inline && self.peek() == "{";
                 if self.take("{") {
-                    if !self.defined.insert(name.clone()) {
+                    if !discarded && !self.defined.insert(name.clone()) {
                         return Err(format!("duplicate function '{name}'"));
+                    }
+                    if inline && !internal && !external && !gnu_inline {
+                        self.inline_only.insert(name.clone());
                     }
                     if !sig.result.passable() && *sig.result != Type::Void
                         || sig.params.iter().any(|t| !t.passable())
@@ -742,6 +947,7 @@ impl<'a> Parser<'a> {
                     self.result = (*sig.result).clone();
                     let mut params = Vec::new();
                     let mut prologue = Vec::new();
+                    self.attrs = Attrs::default();
                     for (index, p) in d.params.into_iter().enumerate() {
                         let n = p.name.ok_or("missing parameter name")?;
                         let formal = &sig.params[index];
@@ -765,6 +971,7 @@ impl<'a> Parser<'a> {
                     self.labels.clear();
                     self.function_name = name.clone();
                     let mut body = self.block()?;
+                    self.finish_vla_saves(&mut body)?;
                     if !prologue.is_empty() {
                         prologue.push(body);
                         body = Stmt::Block(prologue);
@@ -772,6 +979,10 @@ impl<'a> Parser<'a> {
                     if let Some((name, _)) = self.labels.iter().find(|(_, (_, defined))| !*defined)
                     {
                         return Err(format!("undefined label '{name}'"));
+                    }
+                    if discarded {
+                        // A GNU extern inline body is only an inlining candidate.
+                        return Ok(None);
                     }
                     return Ok(Some(Function {
                         variadic: sig.variadic,
@@ -793,6 +1004,7 @@ impl<'a> Parser<'a> {
                 }
                 self.global_object(name, &mut object_type, internal, external)?;
             }
+            self.attrs = shared.clone();
             if !self.take(",") {
                 break;
             }
@@ -811,7 +1023,9 @@ impl<'a> Parser<'a> {
         if matches!(ty.bare(), Type::Void) {
             return Err("object has void type".into());
         }
+        let attrs = self.attrs.clone();
         let obj = self.globals.entry(name.clone()).or_insert_with(|| Object {
+            align: 0,
             ty: ty.clone(),
             internal,
             defined: false,
@@ -832,6 +1046,8 @@ impl<'a> Parser<'a> {
         }
         obj.ty = ty.clone();
         obj.defined |= !external;
+        obj.align = obj.align.max(attrs.aligned);
+        self.symbol_attributes(&name);
         if self.take("=") {
             let entries = self.initializer(ty)?;
             let data = self.static_data(&name, entries)?;
@@ -896,6 +1112,7 @@ impl<'a> Parser<'a> {
             self.globals.insert(
                 name.clone(),
                 Object {
+                    align: 0,
                     ty: ty.clone(),
                     internal: true,
                     defined: true,
@@ -910,6 +1127,19 @@ impl<'a> Parser<'a> {
 
     fn block(&mut self) -> Result<Stmt, String> {
         let mut items = Vec::new();
+        // GNU local labels shadow function-scope labels of the same name.
+        let mut shadowed = Vec::new();
+        while self.take("__label__") {
+            loop {
+                let name = self.identifier()?;
+                let fresh = (self.label(), false);
+                shadowed.push((name.clone(), self.labels.insert(name, fresh)));
+                if !self.take(",") {
+                    break;
+                }
+            }
+            self.expect(";")?;
+        }
         while !self.take("}") {
             if self.take("_Static_assert") {
                 self.static_assert()?;
@@ -923,11 +1153,23 @@ impl<'a> Parser<'a> {
                 items.push(self.statement()?);
             }
         }
+        for (name, previous) in shadowed.into_iter().rev() {
+            if self.labels.get(&name).is_some_and(|(_, defined)| !defined) {
+                return Err(format!("undefined local label '{name}'"));
+            }
+            match previous {
+                Some(p) => self.labels.insert(name, p),
+                None => self.labels.remove(&name),
+            };
+        }
         Ok(Stmt::Block(items))
     }
 
     fn local_declaration(&mut self) -> Result<Stmt, String> {
         let mut items = Vec::new();
+        self.attrs = Attrs::default();
+        self.attributes()?;
+        self.take("__extension__");
         let internal = self.take("static");
         let external = self.take("extern");
         self.take("register");
@@ -936,10 +1178,15 @@ impl<'a> Parser<'a> {
         if matches!(base, Type::Record(_) | Type::Enumeration(..)) && self.take(";") {
             return Ok(Stmt::Block(items));
         }
+        let shared = self.attrs.clone();
         loop {
             let d = self.declarator(base.clone(), false)?;
             let name = d.name.unwrap();
-            let mut ty = d.ty;
+            let mut ty = if matches!(d.ty, Type::Function(_)) {
+                d.ty
+            } else {
+                self.apply_mode(d.ty)?
+            };
             if let Type::Function(sig) = ty {
                 if internal
                     || self.globals.contains_key(&name)
@@ -959,6 +1206,9 @@ impl<'a> Parser<'a> {
                 }
                 scope.insert(name, Binding::Function(sig));
             } else if internal || external {
+                if self.vla_bound.take().is_some() {
+                    return Err("variable length array with static storage".into());
+                }
                 if self.scopes.last().unwrap().contains_key(&name) {
                     return Err(format!("duplicate local '{name}'"));
                 }
@@ -976,8 +1226,35 @@ impl<'a> Parser<'a> {
                     .last_mut()
                     .unwrap()
                     .insert(name, Binding::Object(symbol, ty));
+            } else if let Some(count) = self.vla_bound.take() {
+                let Type::Array(elem, None) = ty else {
+                    return Err("unsupported variable length array".into());
+                };
+                let size_t = Type::Integer(Integer::SIZE);
+                let size = self.temporary(size_t.clone())?;
+                let ptr = self.temporary(Type::Pointer(elem.clone()))?;
+                let bytes = count
+                    .cast(size_t)
+                    .binary("*", Expr::Int(elem.size() as u64, Integer::SIZE))?;
+                items.push(Stmt::Eval(Expr::Local(size.clone()).assign(bytes)?));
+                let storage = Expr::Alloca(Box::new(Expr::Local(size.clone())));
+                items.push(Stmt::Eval(Expr::Local(ptr.clone()).assign(storage)?));
+                self.vla_sizes.insert(ptr.offset, size);
+                // A marker that finish_vla_saves replaces once all saves are known.
+                let index = self.vla_saves.len() as u64;
+                let save = self.temporary(Type::Pointer(Box::new(Type::Void)))?;
+                self.vla_saves.push(save);
+                items.insert(
+                    items.len() - 2,
+                    Stmt::Eval(Expr::StackRestore(Box::new(Expr::Int(index, Integer::SIZE)))),
+                );
+                let scope = self.scopes.last_mut().unwrap();
+                if scope.contains_key(&name) {
+                    return Err(format!("duplicate local '{name}'"));
+                }
+                scope.insert(name, Binding::Vla(ptr, *elem));
             } else {
-                if ty.size() == 0 && !matches!(ty, Type::Array(..)) {
+                if !ty.complete() && !matches!(ty, Type::Array(..)) {
                     return Err("incomplete local object".into());
                 }
                 if matches!(ty, Type::Array(_, None)) {
@@ -993,12 +1270,142 @@ impl<'a> Parser<'a> {
                     }
                 }
             }
+            self.attrs = shared.clone();
             if !self.take(",") {
                 break;
             }
         }
         self.expect(";")?;
         Ok(Stmt::Block(items))
+    }
+
+    // GNU asm with an empty template only constrains operands. The outputs keep
+    // their values except where an input is tied to them with a matching digit.
+    fn asm_statement(&mut self) -> Result<Stmt, String> {
+        self.expect("asm")?;
+        while matches!(self.peek(), "volatile" | "__volatile__" | "__volatile" | "inline" | "goto") {
+            self.take(self.peek());
+        }
+        self.expect("(")?;
+        let mut template = Vec::new();
+        while crate::literal::is_string(self.peek()) {
+            template.push(self.peek());
+            self.take(self.peek());
+        }
+        let (bytes, _) = crate::literal::string(&template)?;
+        if bytes.iter().any(|b| !b.is_ascii_whitespace() && *b != 0) {
+            return Err("inline assembly with instructions unsupported".into());
+        }
+        let mut groups: Vec<Vec<(String, String, Expr)>> = Vec::new();
+        while groups.len() < 2 && self.take(":") {
+            let mut operands = Vec::new();
+            while self.peek() != ":" && self.peek() != ")" {
+                let mut name = String::new();
+                if self.take("[") {
+                    name = self.identifier()?;
+                    self.expect("]")?;
+                }
+                let (constraint, _) = crate::literal::string(&[self.peek()])?;
+                self.take(self.peek());
+                let constraint = String::from_utf8_lossy(&constraint[..constraint.len() - 1]).into_owned();
+                self.expect("(")?;
+                let e = self.expression(0)?;
+                self.expect(")")?;
+                operands.push((name, constraint, e));
+                if !self.take(",") {
+                    break;
+                }
+            }
+            groups.push(operands);
+        }
+        while self.take(":") {
+            while self.peek() != ":" && self.peek() != ")" {
+                self.take(self.peek());
+            }
+        }
+        self.expect(")")?;
+        self.expect(";")?;
+        let mut groups = groups.into_iter();
+        let outputs = groups.next().unwrap_or_default();
+        let mut inputs: Vec<_> = groups.next().unwrap_or_default().into_iter().map(Some).collect();
+        let mut items = Vec::new();
+        for (index, (name, constraint, out)) in outputs.into_iter().enumerate() {
+            if !out.is_lvalue() {
+                return Err("asm output is not an lvalue".into());
+            }
+            let tied = inputs.iter().position(|i| {
+                i.as_ref().is_some_and(|(_, c, _)| {
+                    c == &index.to_string() || !name.is_empty() && c == &format!("[{name}]")
+                })
+            });
+            if let Some(i) = tied {
+                let (_, _, value) = inputs[i].take().unwrap();
+                items.push(Stmt::Eval(out.assign(value)?));
+            } else if constraint.starts_with('+') || out.bits().is_some() {
+                items.push(Stmt::Eval(out.cast(Type::Void)));
+            } else {
+                items.push(Stmt::Eval(Expr::Address(Box::new(out)).cast(Type::Void)));
+            }
+        }
+        for (_, _, e) in inputs.into_iter().flatten() {
+            items.push(Stmt::Eval(e.cast(Type::Void)));
+        }
+        Ok(Stmt::Block(items))
+    }
+
+    // Executing a variable length array declaration again, after a loop or a
+    // backward goto, first returns the stack to where its previous allocation
+    // began. Arrays declared later are out of scope at that point, so their
+    // saved positions are forgotten.
+    fn finish_vla_saves(&mut self, body: &mut Stmt) -> Result<(), String> {
+        let saves = std::mem::take(&mut self.vla_saves);
+        if saves.is_empty() {
+            return Ok(());
+        }
+        fn walk(s: &mut Stmt, saves: &[Local]) -> Result<(), String> {
+            match s {
+                Stmt::Eval(Expr::StackRestore(inner)) if matches!(**inner, Expr::Int(..)) => {
+                    let Expr::Int(k, _) = **inner else { unreachable!() };
+                    let k = k as usize;
+                    let mut yes = Expr::StackRestore(Box::new(Expr::Local(saves[k].clone())));
+                    for later in &saves[k + 1..] {
+                        let reset = Expr::Local(later.clone()).assign(Expr::Int(0, Integer::INT))?;
+                        yes = Expr::Comma(Box::new(reset), Box::new(yes));
+                    }
+                    let no = Expr::Local(saves[k].clone()).assign(Expr::StackSave)?.cast(Type::Void);
+                    let test = Expr::Local(saves[k].clone()).binary("!=", Expr::Int(0, Integer::INT))?;
+                    *s = Stmt::Eval(test.conditional(yes, no)?);
+                }
+                Stmt::Block(items) => {
+                    for i in items {
+                        walk(i, saves)?;
+                    }
+                }
+                Stmt::If(_, a, b) => {
+                    walk(a, saves)?;
+                    if let Some(b) = b {
+                        walk(b, saves)?;
+                    }
+                }
+                Stmt::Loop { init, body, .. } => {
+                    if let Some(i) = init {
+                        walk(i, saves)?;
+                    }
+                    walk(body, saves)?;
+                }
+                Stmt::Switch { body, .. } | Stmt::Label(_, body) => walk(body, saves)?,
+                _ => {}
+            }
+            Ok(())
+        }
+        walk(body, &saves)?;
+        let mut items = saves
+            .iter()
+            .map(|s| Ok(Stmt::Eval(Expr::Local(s.clone()).assign(Expr::Int(0, Integer::INT))?)))
+            .collect::<Result<Vec<_>, String>>()?;
+        items.push(std::mem::replace(body, Stmt::Block(vec![])));
+        *body = Stmt::Block(items);
+        Ok(())
     }
 
     fn optional_expr(&mut self, end: &str) -> Result<Option<Expr>, String> {
@@ -1104,7 +1511,18 @@ impl<'a> Parser<'a> {
             self.expect(":")?;
             return Ok(Stmt::Label(id, Box::new(self.statement()?)));
         }
+        if self.peek() == "asm" {
+            return self.asm_statement();
+        }
         if self.take("goto") {
+            if self.take("*") {
+                let target = self.expression(0)?;
+                self.expect(";")?;
+                if !matches!(target.ty().decay(), Type::Pointer(_)) {
+                    return Err("computed goto needs a pointer".into());
+                }
+                return Ok(Stmt::IndirectJump(target));
+            }
             let name = self.identifier()?;
             self.expect(";")?;
             return Ok(Stmt::Jump(self.named_label(name, false)?));
@@ -1148,6 +1566,20 @@ impl<'a> Parser<'a> {
             } else {
                 None
             };
+            // Like GCC at every level, drop a branch that a constant condition
+            // never takes, unless a label makes it reachable.
+            if let Ok(n) = crate::constant::integer(&cond)
+                && matches!(cond.ty().decay(), Type::Integer(_))
+            {
+                let dead = if n != 0 { no.as_deref() } else { Some(&*yes) };
+                if dead.is_none_or(|s| !s.has_label()) {
+                    return Ok(if n != 0 {
+                        *yes
+                    } else {
+                        no.map_or(Stmt::Block(vec![]), |s| *s)
+                    });
+                }
+            }
             return Ok(Stmt::If(cond, yes, no));
         }
         if self.take("while") {
@@ -1350,7 +1782,18 @@ impl<'a> Parser<'a> {
             if arg.bits().is_some() {
                 return Err("sizeof bit-field".into());
             }
+            if let Expr::Deref(inner, Type::Array(_, None)) = &arg
+                && let Expr::Local(p) = &**inner
+                && let Some(size) = self.vla_sizes.get(&p.offset)
+            {
+                return Ok(Expr::Local(size.clone()));
+            }
             return Self::size_of(arg.ty());
+        }
+        if token == "&&" && self.scopes.len() > 1 {
+            self.take(token);
+            let name = self.identifier()?;
+            return Ok(Expr::LabelAddress(self.named_label(name, false)?));
         }
         if matches!(token, "+" | "-" | "!" | "~" | "&" | "*" | "++" | "--") {
             self.take(token);
@@ -1462,7 +1905,7 @@ impl<'a> Parser<'a> {
     }
 
     fn size_of(ty: Type) -> Result<Expr, String> {
-        if ty.size() == 0 && !matches!(ty.bare(), Type::Array(_, Some(0))) {
+        if !ty.complete() {
             return Err("sizeof needs a complete object type".into());
         }
         Ok(Expr::Int(ty.size() as u64, Integer::SIZE))
@@ -1518,6 +1961,7 @@ impl<'a> Parser<'a> {
             self.globals
                 .entry(symbol.clone())
                 .or_insert_with(|| Object {
+                    align: 0,
                     ty: ty.clone(),
                     internal: true,
                     defined: true,
@@ -1591,7 +2035,11 @@ impl<'a> Parser<'a> {
             return integer::constant(token).map(|(n, i)| Expr::Int(n, i));
         }
         let name = self.identifier()?;
-        if name == "__builtin_alloca" {
+        let implicit_alloca = name == "alloca"
+            && self.permissive
+            && self.binding(&name).is_none()
+            && !self.signatures.contains_key(&name);
+        if name == "__builtin_alloca" || implicit_alloca {
             self.expect("(")?;
             let size = self.expression(1)?;
             self.expect(")")?;
@@ -1612,6 +2060,19 @@ impl<'a> Parser<'a> {
                 return Err("expected integer expression".into());
             }
             return Ok(tested.cast(Type::Integer(Integer::new(integer::Rank::Long, false))));
+        }
+        if let Some(e) = self.builtin(&name)? {
+            return Ok(e);
+        }
+        if let Some(base) = name.strip_prefix("__builtin_") {
+            // A visible declaration of the library name decides the prototype.
+            let declared = match self.binding(base) {
+                Some(Binding::Function(sig)) => Some(sig.clone()),
+                _ => self.signatures.get(base).cloned(),
+            };
+            if let Some(sig) = declared {
+                return Ok(Expr::Function(base.into(), sig));
+            }
         }
         if let Some(function) = builtin_function(&name) {
             return Ok(function);
@@ -1709,6 +2170,12 @@ impl<'a> Parser<'a> {
             Some(Binding::Object(n, t)) => return Ok(Expr::Global(n.clone(), t.clone())),
             Some(Binding::Enumerator(n)) => return Ok(Expr::Int(*n as i64 as u64, Integer::INT)),
             Some(Binding::Local(var)) => Some(var.clone()),
+            Some(Binding::Vla(ptr, elem)) => {
+                return Ok(Expr::Deref(
+                    Box::new(Expr::Local(ptr.clone())),
+                    Type::Array(Box::new(elem.clone()), None),
+                ));
+            }
             Some(Binding::Alias(_)) => {
                 return Err(format!("type name '{name}' used as an expression"));
             }
@@ -1726,56 +2193,82 @@ impl<'a> Parser<'a> {
                     .get(&name)
                     .map(|s| Expr::Function(name.clone(), s.clone()))
             })
-            .ok_or_else(|| format!("undeclared object '{name}'"))
+            .map_or_else(|| self.implicit_function(name), Ok)
+    }
+
+    // C89 calls to undeclared functions declare `int name()`; GCC still uses the
+    // prototype of a library function it knows.
+    fn implicit_function(&mut self, name: String) -> Result<Expr, String> {
+        if !self.permissive || self.peek() != "(" {
+            return Err(format!("undeclared object '{name}'"));
+        }
+        let function = builtin_function(&format!("__builtin_{name}")).unwrap_or_else(|| {
+            Expr::Function(
+                name.clone(),
+                Signature {
+                    result: Box::new(Type::Integer(Integer::INT)),
+                    params: vec![],
+                    prototype: false,
+                    variadic: false,
+                },
+            )
+        });
+        if let Expr::Function(_, sig) = &function {
+            self.signatures.entry(name).or_insert_with(|| sig.clone());
+        }
+        Ok(function)
     }
 }
 
+// Library functions that GCC also knows as builtins, with their C prototypes.
+// The letters stand for: v void, i int, u unsigned, l long, w long long,
+// z size_t, d double, f float, e long double, p void *, q const void *,
+// c char *, s const char *, F a FILE * or other object pointer.
+const LIBRARY: &str = "abort:v exit:vi _Exit:vi memcpy:ppqz memmove:ppqz memset:ppiz memcmp:iqqz     memchr:pqiz mempcpy:ppqz bcopy:vqpz bzero:vpz bcmp:iqqz strlen:zs strnlen:zsz strcmp:iss     strncmp:issz strcpy:ccs stpcpy:ccs strcat:ccs strncpy:ccsz stpncpy:ccsz strncat:ccsz     strchr:csi strrchr:csi index:csi rindex:csi strstr:css strspn:zss strcspn:zss strpbrk:css     strdup:cs strndup:csz malloc:pz calloc:pzz realloc:ppz free:vp puts:is putchar:ii     fputs:isF fputc:iiF putc:iiF fwrite:zqzzF printf:is. sprintf:ics. snprintf:iczs.     fprintf:iFs. vprintf:isF vfprintf:iFsF vsprintf:icsF vsnprintf:iczsF printf_unlocked:is.     fprintf_unlocked:iFs. fputs_unlocked:isF putchar_unlocked:ii abs:ii labs:ll llabs:ww     imaxabs:ww fabs:dd fabsf:ff fabsl:ee floor:dd floorf:ff floorl:ee ceil:dd ceilf:ff ceill:ee     sqrt:dd sqrtf:ff sqrtl:ee copysign:ddd copysignf:fff copysignl:eee fmod:ddd fmodf:fff     fmodl:eee trunc:dd truncf:ff truncl:ee round:dd roundf:ff roundl:ee lround:ld llround:wd     pow:ddd powf:fff powl:eee exp:dd log:dd sin:dd cos:dd fmin:ddd fmax:ddd ldexp:ddi     frexp:ddp modf:ddp nearbyint:dd rint:dd lrint:ld isdigit:ii isalpha:ii isspace:ii     toupper:ii tolower:ii atoi:is";
+
 fn builtin_function(name: &str) -> Option<Expr> {
     let name = name.strip_prefix("__builtin_")?;
-    let void = Type::Void;
-    let int = Type::Integer(Integer::INT);
-    let size = Type::Integer(Integer::SIZE);
+    let entry = LIBRARY.split_whitespace().find_map(|e| {
+        let (n, code) = e.split_once(':')?;
+        (n == name).then_some(code)
+    })?;
     let ptr = |t| Type::Pointer(Box::new(t));
-    let cptr = |t: Type| {
-        ptr(t.qualified(Qualifiers {
-            constant: true,
-            ..Qualifiers::default()
-        }))
+    let constant = Qualifiers {
+        constant: true,
+        ..Qualifiers::default()
     };
-    let ch = Type::Integer(Integer::CHAR);
-    let (result, params) = match name {
-        "abort" => (void, vec![]),
-        "exit" | "_Exit" => (void, vec![int]),
-        "memcpy" | "memmove" => (ptr(void.clone()), vec![ptr(void.clone()), cptr(void), size]),
-        "memset" => (ptr(void.clone()), vec![ptr(void), int, size]),
-        "memcmp" => (int, vec![cptr(void.clone()), cptr(void), size]),
-        "strlen" => (size, vec![cptr(ch)]),
-        "strcmp" => (int, vec![cptr(ch.clone()), cptr(ch)]),
-        "strcpy" | "strcat" => (ptr(ch.clone()), vec![ptr(ch.clone()), cptr(ch)]),
-        "strncpy" | "strncat" => (ptr(ch.clone()), vec![ptr(ch.clone()), cptr(ch), size]),
-        "strncmp" => (int, vec![cptr(ch.clone()), cptr(ch), size]),
-        "strchr" | "strrchr" => (ptr(ch.clone()), vec![cptr(ch), int]),
-        "malloc" => (ptr(void), vec![size]),
-        "calloc" => (ptr(void), vec![size.clone(), size]),
-        "realloc" => (ptr(void.clone()), vec![ptr(void), size]),
-        "free" => (void.clone(), vec![ptr(void)]),
-        "puts" => (int, vec![cptr(ch)]),
-        "putchar" => (int.clone(), vec![int]),
-        "printf" => (int, vec![cptr(ch)]),
-        "sprintf" => (int, vec![ptr(ch.clone()), cptr(ch)]),
-        "snprintf" => (int, vec![ptr(ch.clone()), size, cptr(ch)]),
-        "fabs" | "floor" | "ceil" | "sqrt" => {
-            (Type::Float(Float::Double), vec![Type::Float(Float::Double)])
-        }
-        _ => return None,
+    let decode = |c: char| match c {
+        'v' => Type::Void,
+        'i' => Type::Integer(Integer::INT),
+        'u' => Type::Integer(Integer::new(integer::Rank::Int, true)),
+        'l' => Type::Integer(Integer::new(integer::Rank::Long, false)),
+        'w' => Type::Integer(Integer::new(integer::Rank::LongLong, false)),
+        'z' => Type::Integer(Integer::SIZE),
+        'd' => Type::Float(Float::Double),
+        'f' => Type::Float(Float::Single),
+        'e' => Type::Float(Float::Extended),
+        'p' | 'F' => ptr(Type::Void),
+        'q' => ptr(Type::Void.qualified(constant)),
+        'c' => ptr(Type::Integer(Integer::CHAR)),
+        's' => ptr(Type::Integer(Integer::CHAR).qualified(constant)),
+        _ => unreachable!("library signature code {c}"),
     };
+    let variadic = entry.ends_with('.');
+    let mut codes = entry.trim_end_matches('.').chars();
+    let result = decode(codes.next()?);
+    let mut params: Vec<Type> = codes.map(decode).collect();
+    // va_list parameters: the trailing F of the v*printf family.
+    if name.starts_with('v') && name.contains("printf") {
+        params.pop();
+        params.push(Type::Pointer(Box::new(Type::Void)));
+    }
     Some(Expr::Function(
         name.to_owned(),
         Signature {
             result: Box::new(result),
             params,
             prototype: true,
-            variadic: matches!(name, "printf" | "sprintf" | "snprintf"),
+            variadic,
         },
     ))
 }

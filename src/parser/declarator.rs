@@ -27,8 +27,14 @@ impl Parser<'_> {
         let mut pointers = Vec::new();
         while self.take("*") {
             let mut q = Qualifiers::default();
-            while q.add(self.peek()) {
-                self.take(self.peek());
+            loop {
+                if q.add(self.peek()) {
+                    self.take(self.peek());
+                } else if matches!(self.peek(), "__attribute__" | "__attribute") {
+                    self.attributes()?;
+                } else {
+                    break;
+                }
             }
             pointers.push(q);
         }
@@ -88,7 +94,30 @@ impl Parser<'_> {
                     self.expect("]")?;
                     None
                 } else {
-                    let n = crate::constant::integer(&self.expression(1)?)?;
+                    let bound = self.expression(1)?;
+                    let n = match crate::constant::integer(&bound) {
+                        Ok(n) => n,
+                        // The outermost bound of a block-scope array may be a
+                        // run-time value: a variable length array.
+                        Err(_) if previous.is_none()
+                            && ops.is_empty()
+                            && name.is_some()
+                            && self.scopes.len() > 1
+                            && self.vla_bound.is_none()
+                            && matches!(bound.ty().decay(), Type::Integer(_)) =>
+                        {
+                            self.vla_bound = Some(bound);
+                            self.expect("]")?;
+                            ops.push(Derived::Array(None, q, false));
+                            continue;
+                        }
+                        Err(_) if outer_param => {
+                            self.expect("]")?;
+                            ops.push(Derived::Array(None, q, true));
+                            continue;
+                        }
+                        Err(e) => return Err(e),
+                    };
                     self.expect("]")?;
                     if n >= i32::MAX as u64 {
                         return Err("unsupported array bound".into());
@@ -181,7 +210,7 @@ impl Parser<'_> {
             ty = match op {
                 Derived::Pointer(q) => Type::Pointer(Box::new(ty)).qualified(q),
                 Derived::Array(n, q, adjusted) => {
-                    if ty.size() == 0
+                    if !ty.complete()
                         || ty
                             .size()
                             .checked_mul(n.unwrap_or(0))

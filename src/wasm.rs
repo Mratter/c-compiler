@@ -282,7 +282,7 @@ pub fn emit(
                 if m.globals.contains_key(&name) {
                     return Err(format!("multiple definitions of '{name}'"));
                 }
-                let addr = m.allocate(obj.ty.size(), obj.ty.align())?;
+                let addr = m.allocate(obj.ty.size(), obj.ty.align().max(obj.align))?;
                 m.globals.insert(name, addr);
             }
         }
@@ -290,6 +290,13 @@ pub fn emit(
     let mut bodies = Vec::new();
     for (scope, unit) in units.iter().enumerate() {
         m.scope = scope;
+        // Label values in static data are dispatch block numbers.
+        let label_values: BTreeMap<String, usize> = unit
+            .functions
+            .iter()
+            .flat_map(|f| crate::flow::Graph::build(&f.body).label_blocks())
+            .map(|(label, block)| (format!(".Lstmt{label}"), block))
+            .collect();
         for (name, obj) in &unit.globals {
             for entry in obj.value.iter().flatten() {
                 let add = match &entry.value.symbol {
@@ -298,6 +305,8 @@ pub fn emit(
                         let symbol = m.symbol(n);
                         if let Some(&addr) = m.globals.get(&symbol) {
                             addr
+                        } else if let Some(&block) = label_values.get(n) {
+                            block
                         } else if let Some(id) = m.ids.get(&symbol) {
                             id + 1
                         } else if let Some(sig) = unit.signatures.get(n) {

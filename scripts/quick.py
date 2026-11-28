@@ -1,0 +1,52 @@
+"""Development loop: rerun the native suites at one level and compare with results/.
+
+Usage inside the test image: python3 quick.py <level> [case-substring ...]
+Writes /repo-out/quick<level>.json. The committed reports still come from suites.py.
+"""
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import suites
+
+REPO = suites.REPO
+
+
+def main():
+    level = sys.argv[1]
+    only = sys.argv[2:]
+    gcc_headers = subprocess.check_output(["gcc", "-print-file-name=include"], text=True).strip()
+    flags = ["-I" + p for p in (gcc_headers, "/usr/include/x86_64-linux-gnu", "/usr/include")]
+    pins = json.loads((REPO / "scripts/sources.json").read_text())
+    old = json.loads((REPO / ("results/x86-64-O2.json" if level == "-O2" else "results/x86-64.json")).read_text())
+    before = {(s["name"], r["case"]): r["status"] for s in old["suites"] for r in s["cases"]}
+    before.update({("regressions", r["case"]): r["status"] for r in old["regressions"]["cases"]})
+    with tempfile.TemporaryDirectory() as work:
+        for pin in pins:
+            if "suite_path" in pin:
+                subprocess.run(["tar", "-xf", suites.ARCHIVES / pin["file"], pin["suite_path"]], cwd=work, check=True)
+        croot, groot = (Path(work, p["suite_path"]) for p in pins if "suite_path" in p)
+        gcases = [p for p in groot.rglob("*") if p.suffix in (".c", ".S")
+                  and "lib" not in p.relative_to(groot).parts and not p.name.endswith("-lib.c")]
+        sets = [("regressions", REPO / "tests", list((REPO / "tests").glob("*.c"))),
+                ("c-testsuite", croot, list(croot.glob("*.c"))), ("gcc-execute", groot, gcases)]
+        report = []
+        for name, root, paths in sets:
+            if only:
+                paths = [p for p in paths if any(o in str(p) for o in only)]
+            if not paths:
+                continue
+            s = suites.run_suite(name, root, paths, flags, level)
+            report.append(s)
+            print(f"{name:14} {level} {s['passed']}/{s['total']} {s['counts']}", flush=True)
+            for r in s["cases"]:
+                was = before.get((name, r["case"]))
+                if was and was != r["status"]:
+                    print(f"  {r['case']}: {was} -> {r['status']} {r.get('reason', '')[:200]}")
+    Path("/out/quick" + level + ".json").write_text(json.dumps(report, indent=1))
+
+
+if __name__ == "__main__":
+    main()

@@ -92,6 +92,116 @@ pub fn process(
         ("__SIZEOF_INT__", "4"),
         ("__SIZEOF_SHORT__", "2"),
         ("__SIZEOF_LONG_LONG__", "8"),
+        ("__SIZEOF_FLOAT__", "4"),
+        ("__SIZEOF_DOUBLE__", "8"),
+        ("__SIZEOF_LONG_DOUBLE__", "16"),
+        ("__SIZEOF_SIZE_T__", if wasm { "4" } else { "8" }),
+        ("__SIZEOF_PTRDIFF_T__", if wasm { "4" } else { "8" }),
+        ("__SIZEOF_WCHAR_T__", "4"),
+        ("__SIZEOF_WINT_T__", "4"),
+        ("__BIGGEST_ALIGNMENT__", "16"),
+        ("__INTMAX_TYPE__", if wasm { "long long int" } else { "long int" }),
+        (
+            "__UINTMAX_TYPE__",
+            if wasm {
+                "long long unsigned int"
+            } else {
+                "long unsigned int"
+            },
+        ),
+        ("__INTMAX_MAX__", if wasm { "9223372036854775807LL" } else { "9223372036854775807L" }),
+        (
+            "__UINTMAX_MAX__",
+            if wasm {
+                "18446744073709551615ULL"
+            } else {
+                "18446744073709551615UL"
+            },
+        ),
+        ("__SIZE_MAX__", if wasm { "4294967295UL" } else { "18446744073709551615UL" }),
+        ("__PTRDIFF_MAX__", if wasm { "2147483647L" } else { "9223372036854775807L" }),
+        ("__INTPTR_MAX__", if wasm { "2147483647L" } else { "9223372036854775807L" }),
+        ("__UINTPTR_MAX__", if wasm { "4294967295UL" } else { "18446744073709551615UL" }),
+        ("__WCHAR_MAX__", "2147483647"),
+        ("__WCHAR_MIN__", " ( - 2147483647 - 1 )"),
+        ("__SCHAR_WIDTH__", "8"),
+        ("__SHRT_WIDTH__", "16"),
+        ("__INT_WIDTH__", "32"),
+        ("__LONG_WIDTH__", if wasm { "32" } else { "64" }),
+        ("__LONG_LONG_WIDTH__", "64"),
+        ("__PTRDIFF_WIDTH__", if wasm { "32" } else { "64" }),
+        ("__SIZE_WIDTH__", if wasm { "32" } else { "64" }),
+        ("__INT_LEAST8_TYPE__", "signed char"),
+        ("__UINT_LEAST8_TYPE__", "unsigned char"),
+        ("__INT_LEAST16_TYPE__", "short int"),
+        ("__UINT_LEAST16_TYPE__", "short unsigned int"),
+        ("__INT_LEAST32_TYPE__", "int"),
+        ("__UINT_LEAST32_TYPE__", "unsigned int"),
+        ("__INT_LEAST64_TYPE__", if wasm { "long long int" } else { "long int" }),
+        (
+            "__UINT_LEAST64_TYPE__",
+            if wasm {
+                "long long unsigned int"
+            } else {
+                "long unsigned int"
+            },
+        ),
+        ("__INT_FAST8_TYPE__", "signed char"),
+        ("__UINT_FAST8_TYPE__", "unsigned char"),
+        ("__INT_FAST16_TYPE__", if wasm { "int" } else { "long int" }),
+        ("__UINT_FAST16_TYPE__", if wasm { "unsigned int" } else { "long unsigned int" }),
+        ("__INT_FAST32_TYPE__", if wasm { "int" } else { "long int" }),
+        ("__UINT_FAST32_TYPE__", if wasm { "unsigned int" } else { "long unsigned int" }),
+        ("__INT_FAST64_TYPE__", if wasm { "long long int" } else { "long int" }),
+        (
+            "__UINT_FAST64_TYPE__",
+            if wasm {
+                "long long unsigned int"
+            } else {
+                "long unsigned int"
+            },
+        ),
+        ("__CHAR16_TYPE__", "short unsigned int"),
+        ("__CHAR32_TYPE__", "unsigned int"),
+        ("__SIG_ATOMIC_TYPE__", "int"),
+        ("__FLT_DIG__", "6"),
+        ("__DBL_DIG__", "15"),
+        // A leading space keeps a parenthesized body from reading as parameters.
+        ("__FLT_MIN_EXP__", " ( - 125 )"),
+        ("__DBL_MIN_EXP__", " ( - 1021 )"),
+        ("__FLT_MAX_EXP__", "128"),
+        ("__FLT_MIN_10_EXP__", " ( - 37 )"),
+        ("__DBL_MIN_10_EXP__", " ( - 307 )"),
+        ("__FLT_MAX_10_EXP__", "38"),
+        ("__DBL_DENORM_MIN__", "4.9406564584124654e-324"),
+        ("__FLT_DENORM_MIN__", "1.40129846432481707092e-45F"),
+        ("__LDBL_MAX_EXP__", "16384"),
+        ("__LDBL_MIN_EXP__", " ( - 16381 )"),
+        ("__LDBL_DIG__", if wasm { "33" } else { "18" }),
+        (
+            "__LDBL_MAX__",
+            if wasm {
+                "1.18973149535723176508575932662800702e4932L"
+            } else {
+                "1.18973149535723176502e+4932L"
+            },
+        ),
+        (
+            "__LDBL_MIN__",
+            if wasm {
+                "3.36210314311209350626267781732175260e-4932L"
+            } else {
+                "3.36210314311209350626e-4932L"
+            },
+        ),
+        (
+            "__LDBL_EPSILON__",
+            if wasm {
+                "1.92592994438723585305597794258492732e-34L"
+            } else {
+                "1.08420217248550443401e-19L"
+            },
+        ),
     ] {
         macros::define(
             &mut pp.names,

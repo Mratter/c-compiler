@@ -24,7 +24,7 @@ impl Subobject {
             Type::Array(t, bound) => {
                 let end = n.checked_add(1).and_then(|v| v.checked_mul(t.size()));
                 if bound.is_some_and(|k| n >= k)
-                    || t.size() == 0
+                    || !t.complete()
                     || end.is_none_or(|v| v >= i32::MAX as usize)
                 {
                     return Err("array initializer outside object".into());

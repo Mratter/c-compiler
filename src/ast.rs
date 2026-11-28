@@ -111,6 +111,17 @@ impl Type {
             Self::Array(element, len) => element.size() * len.unwrap_or(0),
         }
     }
+    // Complete object types, including GNU empty records of size zero.
+    pub fn complete(&self) -> bool {
+        match self {
+            Self::Qualified(t, _) => t.complete(),
+            Self::Enumeration(_, t) => t.get().is_some(),
+            Self::Void | Self::Function(_) | Self::Array(_, None) => false,
+            Self::Record(r) => r.with_layout(|_| ()).is_some(),
+            Self::Array(e, Some(_)) => e.complete(),
+            _ => true,
+        }
+    }
     pub fn align(&self) -> usize {
         match self {
             Self::Qualified(t, _) => t.align(),
@@ -166,7 +177,7 @@ impl Type {
         match self {
             Self::Qualified(t, _) => t.accepts(rhs),
             Self::Enumeration(_, t) => t.get().is_some_and(|v| v.accepts(rhs)),
-            Self::Record(_) => source == *self && self.size() != 0,
+            Self::Record(_) => source == *self && self.complete(),
             Self::Integer(i) if i.rank == crate::integer::Rank::Bool => source.scalar(),
             Self::Integer(_) | Self::Float(_) => source.arithmetic(),
 
@@ -235,6 +246,11 @@ pub enum Expr {
         subtract: bool,
     },
     Function(String, Signature),
+    // GNU label value: the address of a label in the current function.
+    LabelAddress(usize),
+    // The stack allocation pointer, saved and restored around variable length arrays.
+    StackSave,
+    StackRestore(Box<Expr>),
     Call(Box<Expr>, Vec<(Expr, Type)>, Type, Option<Local>),
 }
 
@@ -242,7 +258,10 @@ impl Expr {
     pub fn ty(&self) -> Type {
         match self {
             Self::Local(var) | Self::Compound(var, _) => var.ty.clone(),
-            Self::Alloca(_) => Type::Pointer(Box::new(Type::Void)),
+            Self::Alloca(_) | Self::LabelAddress(_) | Self::StackSave => {
+                Type::Pointer(Box::new(Type::Void))
+            }
+            Self::StackRestore(_) => Type::Void,
             Self::Statements(_, result) => result.as_ref().map_or(Type::Void, |r| r.ty().decay()),
             Self::VaStart(..) | Self::VaEnd(_) | Self::VaCopy(..) => Type::Void,
             Self::VaArg(_, ty) => ty.clone(),
@@ -442,7 +461,12 @@ impl Expr {
         if op == "+" && rp && !lp {
             return rhs.binary("+", self);
         }
+        let bytes = || Type::Pointer(Box::new(Type::Integer(Integer::CHAR)));
         if lp && !rp && matches!(op, "+" | "-") {
+            if matches!(&left, Type::Pointer(elem) if matches!(elem.bare(), Type::Void | Type::Function(_))) {
+                // GNU C: arithmetic on void and function pointers counts bytes.
+                return Ok(self.cast(bytes()).binary(op, rhs)?.cast(left));
+            }
             if matches!(left,Type::Pointer(elem) if elem.size() == 0) {
                 return Err("arithmetic on void pointer".into());
             }
@@ -451,6 +475,13 @@ impl Expr {
                 index: Box::new(rhs),
                 subtract: op == "-",
             });
+        }
+        if op == "-"
+            && let (Type::Pointer(a), Type::Pointer(b)) = (&left, &right)
+            && a.bare() == b.bare()
+            && matches!(a.bare(), Type::Void)
+        {
+            return self.cast(bytes()).binary("-", rhs.cast(bytes()));
         }
         if op == "-"
             && let (Type::Pointer(a), Type::Pointer(b)) = (&left, &right)

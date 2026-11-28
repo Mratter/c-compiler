@@ -92,17 +92,22 @@ impl Record {
         })
         .flatten()
     }
-    pub fn define(&self, members: Vec<(String, Type, Option<usize>, usize)>) -> Result<(), String> {
+    // Each member is (name, type, bit width, packing limit, aligned attribute).
+    pub fn define(
+        &self,
+        members: Vec<(String, Type, Option<usize>, usize, usize)>,
+        minimum_align: usize,
+    ) -> Result<(), String> {
         let mut fields = Vec::new();
         let mut used_bits = 0usize;
-        let mut align = 1;
+        let mut align = minimum_align.max(1);
         let count = members.len();
-        for (index, (name, ty, width, pack)) in members.into_iter().enumerate() {
+        for (index, (name, ty, width, pack, aligned)) in members.into_iter().enumerate() {
             let flexible = matches!(ty, Type::Array(_, None))
                 && !self.union
                 && index > 0
                 && index + 1 == count;
-            if ty.size() == 0 && !flexible && !matches!(ty, Type::Array(_, Some(0))) {
+            if !ty.complete() && !flexible {
                 return Err(format!("incomplete member '{name}'"));
             }
             if !name.is_empty() && fields.iter().any(|f: &Field| f.name == name) {
@@ -112,7 +117,8 @@ impl Record {
                 ty.align()
             } else {
                 ty.align().min(pack)
-            };
+            }
+            .max(aligned);
             let cursor = if self.union { 0 } else { used_bits };
             let (offset, bits, end) = if let Some(width) = width {
                 let Type::Integer(i) = ty.bare() else {
@@ -159,9 +165,6 @@ impl Record {
             }
         }
         let size = used_bits.div_ceil(8);
-        if fields.is_empty() {
-            return Err("empty record unsupported".into());
-        }
         let layout = Layout {
             fields,
             size: size.next_multiple_of(align),

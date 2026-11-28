@@ -37,8 +37,14 @@ pub fn emit(unit: &Unit, optimize: bool, disabled: crate::ssa::Disabled) -> Resu
         } else {
             ".data"
         };
-        let linkage = if obj.internal { ".local" } else { ".globl" };
-        writeln!(out.asm,".att_syntax prefix\n{section}\n{linkage} {name}\n.type {name}, @object\n.balign {}\n{name}:",obj.ty.align()).unwrap();
+        let linkage = if obj.internal {
+            ".local"
+        } else if unit.weak.contains(name) {
+            ".weak"
+        } else {
+            ".globl"
+        };
+        writeln!(out.asm,".att_syntax prefix\n{section}\n{linkage} {name}\n.type {name}, @object\n.balign {}\n{name}:",obj.ty.align().max(obj.align)).unwrap();
         let mut cursor = 0;
         for data in obj
             .value
@@ -98,7 +104,13 @@ pub fn emit(unit: &Unit, optimize: bool, disabled: crate::ssa::Disabled) -> Resu
     for f in &unit.functions {
         out.spill_slots.clear();
         out.result = f.result.clone();
-        let linkage = if f.internal { ".local" } else { ".globl" };
+        let linkage = if f.internal {
+            ".local"
+        } else if unit.weak.contains(&f.name) {
+            ".weak"
+        } else {
+            ".globl"
+        };
         writeln!(
             out.asm,
             "{linkage} \"{0}\"\n.type \"{0}\", @function\n\"{0}\":",
@@ -161,6 +173,17 @@ pub fn emit(unit: &Unit, optimize: bool, disabled: crate::ssa::Disabled) -> Resu
         )
         .unwrap();
     }
+    for name in &unit.weak {
+        if !unit.functions.iter().any(|f| f.name == *name)
+            && !unit.globals.get(name).is_some_and(|g| g.defined)
+        {
+            writeln!(out.asm, ".weak \"{name}\"").unwrap();
+        }
+    }
+    for (name, target) in &unit.aliases {
+        let linkage = if unit.weak.contains(name) { ".weak" } else { ".globl" };
+        writeln!(out.asm, "{linkage} \"{name}\"\n.set \"{name}\", \"{target}\"").unwrap();
+    }
     out.asm
         .push_str(".section .note.GNU-stack,\"\",@progbits\n");
     match out.unsupported {
@@ -209,6 +232,10 @@ impl Emitter {
     fn statement(&mut self, stmt: &Stmt) {
         match stmt {
             Stmt::Jump(id) => writeln!(self.asm, "  jmp .Lstmt{id}").unwrap(),
+            Stmt::IndirectJump(target) => {
+                self.expr(target);
+                self.line("jmp rax");
+            }
             Stmt::Label(id, body) => {
                 writeln!(self.asm, ".Lstmt{id}:").unwrap();
                 self.statement(body);
@@ -573,6 +600,12 @@ impl Emitter {
             return;
         }
         match expr {
+            Expr::LabelAddress(id) => writeln!(self.asm, "  lea rax, [rip+.Lstmt{id}]").unwrap(),
+            Expr::StackSave => self.line("mov rax, rsp"),
+            Expr::StackRestore(saved) => {
+                self.expr(saved);
+                self.line("mov rsp, rax");
+            }
             Expr::Alloca(size) => self.alloca(size),
             Expr::Statements(body, result) => {
                 for stmt in body {

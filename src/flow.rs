@@ -18,6 +18,8 @@ pub enum End<'a> {
     Goto(Target),
     If(&'a Expr, Target, Target),
     Switch(&'a Expr, Vec<(u64, Target)>, Target),
+    // A computed goto: the value is a label address, any label may follow.
+    Indirect(&'a Expr),
 }
 pub struct Block<'a> {
     pub actions: Vec<Action<'a>>,
@@ -39,6 +41,13 @@ impl<'a> Graph<'a> {
         let exit = g.block(None, End::Return(None));
         g.entry = g.lower(stmt, exit);
         g
+    }
+    // The block of every label, for label values.
+    pub fn label_blocks(&self) -> HashMap<usize, usize> {
+        self.labels
+            .keys()
+            .filter_map(|&l| Some((l, self.resolve(Target::Label(l)).ok()?)))
+            .collect()
     }
     pub fn resolve(&self, mut target: Target) -> Result<usize, String> {
         for _ in 0..=self.labels.len() {
@@ -76,6 +85,7 @@ impl<'a> Graph<'a> {
                 self.block(None, End::If(e, a, b))
             }
             Stmt::Jump(l) => self.block(None, End::Goto(Target::Label(*l))),
+            Stmt::IndirectJump(e) => self.block(None, End::Indirect(e)),
             Stmt::Label(l, body) => {
                 let t = self.lower(body, next);
                 self.labels.insert(*l, t);

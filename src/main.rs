@@ -27,21 +27,26 @@ mod target;
 mod wasm;
 mod x86;
 
-fn parse_unit(owned: &[String], permissive: bool) -> Result<parser::Unit, String> {
+fn parse_unit(owned: &[String], dialect: parser::Dialect) -> Result<parser::Unit, String> {
     let tokens = owned
         .iter()
+        .filter(|s| s.as_str() != "__extension__")
         .map(|s| match s.as_str() {
             "__inline" | "__inline__" => "inline",
             "__signed" | "__signed__" => "signed",
+            "__asm" | "__asm__" => "asm",
+            "__typeof" | "__typeof__" => "typeof",
+            "__alignof" => "__alignof__",
+            "__FUNCTION__" | "__PRETTY_FUNCTION__" => "__func__",
             w => w,
         })
         .collect::<Vec<_>>();
-    parser::parse(&tokens, permissive)
+    parser::parse(&tokens, dialect)
 }
 
 fn compile(
     owned: &[String],
-    permissive: bool,
+    permissive: parser::Dialect,
     optimize: bool,
     disabled: ssa::Disabled,
 ) -> Result<Vec<u8>, String> {
@@ -60,7 +65,7 @@ fn run() -> Result<(), String> {
     let mut target = target::Target::X86;
     let mut optimize = false;
     let mut disabled = ssa::Disabled::None;
-    let mut permissive = false;
+    let mut permissive = parser::Dialect::default();
     let mut preprocess_only = false;
     let mut dump_ssa = false;
     let mut dump_ast = false;
@@ -77,8 +82,12 @@ fn run() -> Result<(), String> {
             };
         } else if arg == "--target=wasm32" {
             target = target::Target::Wasm;
-        } else if arg == "-O0" || arg == "-O2" {
-            optimize = arg == "-O2";
+        } else if let Some(level) = arg.to_str().and_then(|s| s.strip_prefix("-O")) {
+            optimize = match level {
+                "0" => false,
+                "" | "1" | "2" | "3" | "s" => true,
+                _ => return Err(format!("unknown optimization level -O{level}")),
+            };
         } else if arg.to_str().is_some_and(|flag| {
             matches!(
                 flag,
@@ -96,7 +105,56 @@ fn run() -> Result<(), String> {
             // The current pipeline has none of these optional transformations.
             // Integer code generation already wraps on overflow.
         } else if arg == "-fpermissive" {
-            permissive = true;
+            permissive.permissive = true;
+        } else if arg == "-std=gnu89" || arg == "-std=gnu90" {
+            permissive.permissive = true;
+            permissive.gnu89_inline = true;
+        } else if arg == "-fgnu89-inline" {
+            permissive.gnu89_inline = true;
+        } else if arg.to_str().is_some_and(|flag| {
+            // Diagnostics and optimization choices that never change the meaning
+            // of a well-defined program compiled by this pipeline.
+            flag.starts_with("-W")
+                || flag == "-w"
+                || matches!(flag, "-std=gnu99" | "-std=gnu11" | "-std=c11" | "-std=gnu17" | "-std=c17")
+                || flag.starts_with("-fno-tree-")
+                || flag.starts_with("-ftree-")
+                || flag.starts_with("-fno-ipa-")
+                || flag.starts_with("-fipa-")
+                || matches!(
+                    flag,
+                    "-fno-common"
+                        | "-fmodulo-sched"
+                        | "-fno-early-inlining"
+                        | "-fno-vect-cost-model"
+                        | "-fno-ira-share-spill-slots"
+                        | "-fno-strict-aliasing"
+                        | "-fstrict-aliasing"
+                        | "-fno-guess-branch-probability"
+                        | "-fno-dce"
+                        | "-fno-forward-propagate"
+                        | "-fno-crossjumping"
+                        | "-fno-cse-follow-jumps"
+                        | "-fno-gcse"
+                        | "-fno-move-loop-invariants"
+                        | "-fno-tree-vrp"
+                        | "-fno-unroll-loops"
+                        | "-funroll-loops"
+                        | "-fpeel-loops"
+                        | "-fno-shrink-wrap"
+                        | "-fno-dse"
+                        | "-fno-delete-null-pointer-checks"
+                        | "-mno-mmx"
+                        | "-mno-stv"
+                        | "-fno-strict-overflow"
+                        | "-fexpensive-optimizations"
+                        | "-fno-builtin"
+                        | "-finput-charset=utf-8"
+                        | "-fnon-call-exceptions"
+                        | "-fpic"
+                )
+                || flag.starts_with("-fno-builtin-")
+        }) {
         } else if arg == "--dump-ast" {
             dump_ast = true;
         } else if arg == "--dump-ssa" {
@@ -204,7 +262,7 @@ mod tests {
         ] {
             assert!(
                 preprocess::process(source, std::path::Path::new("test.c"), &[], &[])
-                    .and_then(|tokens| compile(&tokens, false, false, crate::ssa::Disabled::None))
+                    .and_then(|tokens| compile(&tokens, Default::default(), false, crate::ssa::Disabled::None))
                     .is_err(),
                 "{source}"
             );

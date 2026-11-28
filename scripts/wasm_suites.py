@@ -1,6 +1,7 @@
 """Compile pinned upstream cases to wasm32 modules and execute them with Node's WASI host."""
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+import os
 import hashlib
 import json
 from pathlib import Path
@@ -27,7 +28,7 @@ def measure(compiler, includes, suite, root, cases, level):
     def run(path):
         sources,flags,skip=[path],[],None
         if suite=="gcc-execute":
-            sources,flags,skip=torture.setup(path,"wasm32")
+            sources,flags,skip=torture.setup(path,"wasm32",level)
         row=dict(case=path.relative_to(root).as_posix())
         if skip:return dict(row,status="unsupported harness",reason=skip)
         name="translation"
@@ -51,7 +52,7 @@ def measure(compiler, includes, suite, root, cases, level):
                 return dict(row,status="passed")
             except subprocess.TimeoutExpired:
                 return dict(row,status="timeout",reason=name)
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("JOBS", "4"))) as pool:
         rows=list(pool.map(run,sorted(cases)))
     counts=Counter(x["status"] for x in rows)
     print(f"{suite:16} wasm32 {level} {counts['passed']} / {len(rows)}",flush=True)

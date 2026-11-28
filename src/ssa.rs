@@ -124,6 +124,7 @@ impl<'a> Ssa<'a> {
                 End::If(e, a, c) => {
                     Exit::If(ir.expr(b, e)?, g.resolve(*a).ok()?, g.resolve(*c).ok()?)
                 }
+                End::Indirect(_) => return None,
                 End::Switch(e, cases, d) => Exit::Switch(
                     ir.expr(b, e)?,
                     cases

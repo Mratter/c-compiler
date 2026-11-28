@@ -21,6 +21,7 @@ struct Body<'a> {
     frame: usize,
     jump_state: Option<(usize, usize)>,
     jump_sites: usize,
+    label_blocks: std::collections::HashMap<usize, usize>,
 }
 
 pub(super) fn emit(
@@ -42,12 +43,14 @@ pub(super) fn emit(
         frame: f.frame_size,
         jump_state: None,
         jump_sites: 0,
+        label_blocks: Default::default(),
     };
     if optimize && let Some(ir) = crate::ssa::Ssa::build(f) {
         b.ssa_body(&ir, disabled)?;
         return Ok(b.encoded(vec![]));
     }
     let graph = Graph::build(&f.body);
+    b.label_blocks = graph.label_blocks();
     b.dispatch(&graph, 0, graph.blocks.len())?;
     let dispatch = std::mem::take(&mut b.code);
     b.i32(graph.resolve(graph.entry)?);
@@ -201,6 +204,12 @@ impl Body<'_> {
                 self.i32(g.resolve(*b)?);
                 self.truth(e)?;
                 self.code.push(0x1b);
+                self.set(self.pc);
+            }
+            End::Indirect(e) => {
+                // Label values are dispatch block numbers.
+                self.expr(e)?;
+                self.code.push(0xa7);
                 self.set(self.pc);
             }
             End::Switch(e, cases, otherwise) => {
@@ -681,6 +690,10 @@ impl Body<'_> {
     fn expr(&mut self, e: &Expr) -> Result<(), String> {
         match e {
             Expr::Int(v, _) | Expr::Float(v, _) => self.i64(*v),
+            Expr::LabelAddress(id) => {
+                let block = *self.label_blocks.get(id).ok_or("label value outside dispatch")?;
+                self.i64(block as u64)
+            }
             Expr::Quad(hi, lo) => self.quad_literal(*hi, *lo)?,
             Expr::Extended(..) => return Err("long double arithmetic on wasm32".into()),
             Expr::Global(..)
@@ -837,6 +850,16 @@ impl Body<'_> {
                 self.code.push(0x7f);
             }
             Expr::Call(f, args, t, dest) => self.call(f, args, t, dest.as_ref())?,
+            Expr::StackSave => {
+                self.index(0x23, 0);
+                self.code.push(0xad);
+            }
+            Expr::StackRestore(saved) => {
+                self.expr(saved)?;
+                self.code.push(0xa7);
+                self.index(0x24, 0);
+                self.i64(0);
+            }
             Expr::Alloca(size) => {
                 self.index(0x23, 0);
                 self.expr(size)?;

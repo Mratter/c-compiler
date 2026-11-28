@@ -108,6 +108,10 @@ pub fn initializer(expr: &Expr) -> Result<StaticValue, String> {
             symbol = Some(Symbol::String(bytes.clone()));
             0
         }
+        Expr::LabelAddress(id) => {
+            symbol = Some(Symbol::Object(format!(".Lstmt{id}")));
+            0
+        }
         Expr::Function(name, _)
         | Expr::StaticLiteral(name, Type::Array(..))
         | Expr::Global(name, Type::Array(..)) => {
