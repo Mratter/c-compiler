@@ -90,6 +90,7 @@ impl Ssa<'_> {
                     x
                 };
                 let op = match i.op {
+                    Op::Frame(_) | Op::Symbol(_) => i.op.clone(),
                     Op::Convert(x) => Op::Convert(root(x)),
                     Op::Unary(op, x) => Op::Unary(op, root(x)),
                     Op::Binary(op, ty, x, y) => {
@@ -102,7 +103,12 @@ impl Ssa<'_> {
                     _ => continue,
                 };
                 let key = Instruction { op, ty: i.ty };
-                if let Some(&previous) = available.get(&key) {
+                if let Some(&previous) = available.get(&key)
+                    && super::fuel("CCOMPILER_FUEL_CSE")
+                {
+                    if std::env::var("CCOMPILER_SSA_TRACE").is_ok() {
+                        eprintln!("cse v{v} -> v{previous} {:?}", key.op);
+                    }
                     alias[v] = previous;
                 } else {
                     available.insert(key.clone(), v);

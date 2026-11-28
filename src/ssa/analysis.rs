@@ -20,7 +20,14 @@ fn evaluate(inst: &Instruction<'_>, facts: &[Fact]) -> Fact {
     use Fact::*;
     let n = match inst.op {
         Op::Constant(n) => n,
-        Op::Local(_) | Op::Global(_) => return Varying,
+        Op::Local(_)
+        | Op::Global(_)
+        | Op::Frame(_)
+        | Op::Symbol(_)
+        | Op::Load(_)
+        | Op::Store(..)
+        | Op::Opaque(_)
+        | Op::Reload(_) => return Varying,
         Op::Convert(v) => match facts[v] {
             Constant(n) => n,
             f => return f,
@@ -72,7 +79,7 @@ impl Ssa<'_> {
                         }
                     }
                     Def::Inst(i) => {
-                        for x in i.op.inputs() {
+                        for x in self.inputs(&i.op) {
                             uses[x].insert(b);
                         }
                     }
@@ -185,6 +192,7 @@ impl Ssa<'_> {
                     };
                     if let Some(to) = to
                         && to != v
+                        && super::fuel("CCOMPILER_FUEL_COPIES")
                     {
                         alias[v] = to;
                         changed = true;
@@ -214,6 +222,7 @@ impl Ssa<'_> {
             if matches!(disabled, Disabled::Dead) {
                 pending.extend(block.code.iter().chain(&block.phis).map(|v| alias[*v]));
             }
+            pending.extend(block.code.iter().filter(|v| self.effect_of(**v)).copied());
             let exit = block.exit.as_ref().unwrap();
             if (edges[b].len() > 1 || matches!(exit, Exit::Return(_)))
                 && let Some(x) = exit.operand()
@@ -232,7 +241,7 @@ impl Ssa<'_> {
                 continue;
             }
             match &self.defs[v] {
-                Def::Inst(i) => pending.extend(i.op.inputs().map(|v| alias[v])),
+                Def::Inst(i) => pending.extend(self.inputs(&i.op).into_iter().map(|v| alias[v])),
                 Def::Phi(xs) => pending.extend(
                     xs.iter()
                         .filter(|(p, _)| edges[*p].contains(&home[v]))

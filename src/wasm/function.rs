@@ -52,23 +52,27 @@ pub(super) fn emit(
         label_blocks: Default::default(),
         nested: false,
     };
-    if optimize && let Some(ir) = crate::ssa::Ssa::build(f) {
+    if optimize
+        && crate::ssa::selected(&f.name)
+        && let Some(ir) = crate::ssa::Ssa::build(f)
+    {
         b.ssa_body(&ir, disabled)?;
-        return Ok(b.encoded(vec![]));
-    }
-    let graph = Graph::build(&f.body);
-    b.label_blocks = graph.label_blocks();
-    b.dispatch(&graph, 0, graph.blocks.len())?;
-    let dispatch = std::mem::take(&mut b.code);
-    b.i32(graph.resolve(graph.entry)?);
-    b.set(b.pc);
-    b.code.extend([0x03, 0x40]); // loop dispatch
-    if b.jump_state.is_some() {
-        b.catching_dispatch(dispatch);
     } else {
-        b.code.extend(dispatch);
+        let graph = Graph::build(&f.body);
+        b.label_blocks = graph.label_blocks();
+        b.dispatch(&graph, 0, graph.blocks.len())?;
+        let dispatch = std::mem::take(&mut b.code);
+        b.i32(graph.resolve(graph.entry)?);
+        b.set(b.pc);
+        b.code.extend([0x03, 0x40]); // loop dispatch
+        if b.jump_state.is_some() {
+            b.catching_dispatch(dispatch);
+        } else {
+            b.code.extend(dispatch);
+        }
+        b.code.extend([0x0c, 0, 0x0b, 0x00, 0x0b]);
     }
-    b.code.extend([0x0c, 0, 0x0b, 0x00, 0x0b]);
+    // The frame prologue is emitted last because the body may grow the frame.
     let body = std::mem::take(&mut b.code);
     b.index(0x23, 0);
     b.index(0x22, b.bp);

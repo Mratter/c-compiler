@@ -57,7 +57,7 @@ def record_abi(root, includes):
     return rows
 
 
-def zlib(archive, includes, driver):
+def zlib(archive, includes, driver, level=None):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         subprocess.run(["tar", "-xf", archive], cwd=work, check=True)
@@ -71,7 +71,7 @@ def zlib(archive, includes, driver):
         flags = ["-DHAVE_UNISTD_H", "-DHAVE_STDARG_H", "-I" + str(root)]
         def build(source):
             return build_object(driver, root/source, work/source.with_suffix(".o").name,
-                                work, flags, includes, str(source))
+                                work, flags, includes, str(source), level)
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             rows = list(pool.map(build, sources))
@@ -101,9 +101,9 @@ def zlib(archive, includes, driver):
             else:
                 result = invoke(["./" + name], work)
                 stage.update(failure("execution", result, work) if result.returncode else {"status": "passed"})
-        return dict(driver=driver, defines=flags[:2], objects=rows, tests=tests)
+        return dict(driver=driver, optimization=level or "default", defines=flags[:2], objects=rows, tests=tests)
 
-def lua(source_archive, test_archive, includes, driver, locales=None):
+def lua(source_archive, test_archive, includes, driver, locales=None, level=None):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         for archive in (source_archive, test_archive):
@@ -122,11 +122,11 @@ def lua(source_archive, test_archive, includes, driver, locales=None):
 
         def build(source):
             return build_object(driver, source, work / (source.stem + ".o"), work, flags,
-                                includes, str(source.relative_to(work)))
+                                includes, str(source.relative_to(work)), level)
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             rows = list(pool.map(build, sources + libraries))
-        result = dict(driver=driver, defines=defines, objects=rows,
+        result = dict(driver=driver, optimization=level or "default", defines=defines, objects=rows,
                       suite={"name": "all.lua", "status": "blocked on object build"})
         if not all(row["status"] == "passed" for row in rows):
             return result
@@ -165,7 +165,7 @@ def lua(source_archive, test_archive, includes, driver, locales=None):
             result["suite"]["diagnostic"] = output[-2000:]
         return result
 
-def sqlite(archive, client, includes, driver):
+def sqlite(archive, client, includes, driver, level=None):
     import zipfile
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -174,8 +174,9 @@ def sqlite(archive, client, includes, driver):
         src, = work.glob("sqlite-amalgamation-*")
         sources = [src/"sqlite3.c", client]
         rows = [build_object(driver, s, work/(s.stem+".o"), work,
-                             ["-I"+str(src)], includes, s.name) for s in sources]
-        result = dict(driver=driver, objects=rows, workload={"status": "blocked on object build"})
+                             ["-I"+str(src)], includes, s.name, level) for s in sources]
+        result = dict(driver=driver, optimization=level or "default", objects=rows,
+                      workload={"status": "blocked on object build"})
         if any(r["status"] != "passed" for r in rows):
             return result
         linked = invoke(["gcc", "-o", "queries", "sqlite3.o", "workload.o",
@@ -198,7 +199,7 @@ def sqlite(archive, client, includes, driver):
             for name, data in zip(names, groups[2::2])])
         return result
 
-def git(archive, includes, driver):
+def git(archive, includes, driver, level="-O0"):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         subprocess.run(["tar", "-xf", archive], cwd=work, check=True)
@@ -206,7 +207,7 @@ def git(archive, includes, driver):
         env = dict(os.environ, PROJECT_CC=driver,
                    PROJECT_C_INCLUDE=os.pathsep.join(flag[2:] for flag in includes))
         options = ["COMPUTE_HEADER_DEPENDENCIES=no", "NO_GETTEXT=YesPlease",
-                   "NO_TCLTK=YesPlease", "CFLAGS=-O0", "CC=python3 /repo/scripts/git_cc.py"]
+                   "NO_TCLTK=YesPlease", "CFLAGS=" + level, "CC=python3 /repo/scripts/git_cc.py"]
         tests = ["t0000-basic.sh", "t0001-init.sh", "t1500-rev-parse.sh",
                  "t2200-add-update.sh", "t3501-revert-cherry-pick.sh",
                  "t5300-pack-object.sh", "t7600-merge.sh", "t1000-read-tree-m-3way.sh",

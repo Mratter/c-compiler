@@ -19,6 +19,7 @@ pub fn emit(unit: &Unit, optimize: bool, disabled: crate::ssa::Disabled) -> Resu
         optimize,
         disabled,
         spill_slots: Vec::new(),
+        ssa_slots: Vec::new(),
         external_alloca: !unit.functions.iter().any(|f| f.name == "alloca"),
         sret: 0,
         frame: 0,
@@ -103,6 +104,7 @@ pub fn emit(unit: &Unit, optimize: bool, disabled: crate::ssa::Disabled) -> Resu
     out.asm.push_str(".text\n.intel_syntax noprefix\n");
     for f in &unit.functions {
         out.spill_slots.clear();
+        out.ssa_slots.clear();
         out.result = f.result.clone();
         let linkage = if f.internal {
             ".local"
@@ -151,7 +153,10 @@ pub fn emit(unit: &Unit, optimize: bool, disabled: crate::ssa::Disabled) -> Resu
             writeln!(out.asm, "  mov [rbp-{}], rdi", out.sret).unwrap();
         }
         out.parameters(&f.params);
-        if optimize && let Some(ir) = crate::ssa::Ssa::build(f) {
+        if optimize
+            && crate::ssa::selected(&f.name)
+            && let Some(ir) = crate::ssa::Ssa::build(f)
+        {
             out.ssa(&ir);
         } else {
             out.statement(&f.body);
@@ -197,6 +202,9 @@ struct Emitter {
     optimize: bool,
     disabled: crate::ssa::Disabled,
     spill_slots: Vec<usize>,
+    // Frame slots of spilled SSA values, apart from expression-region spills,
+    // because opaque code inside a function may run region code.
+    ssa_slots: Vec<usize>,
     external_alloca: bool,
     sret: usize,
     frame: usize,

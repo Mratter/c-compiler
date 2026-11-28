@@ -14,7 +14,32 @@ import suites
 REPO = suites.REPO
 
 
+def programs(level, names):
+    import programs as p
+    gcc_headers = subprocess.check_output(["gcc", "-print-file-name=include"], text=True).strip()
+    flags = ["-I" + d for d in (gcc_headers, "/usr/include/x86_64-linux-gnu", "/usr/include")]
+    pins = json.loads((REPO / "scripts/sources.json").read_text())
+    archive = lambda prefix: suites.ARCHIVES / next(x for x in pins if x["file"].startswith(prefix))["file"]
+    if "zlib" in names:
+        r = p.zlib(archive("zlib-"), flags, "/compiler", level)
+        print("zlib", [o["source"] for o in r["objects"] if o["status"] != "passed"], [t["status"] for t in r["tests"]], flush=True)
+    if "lua" in names:
+        lua = sorted((x for x in pins if x["file"].startswith("lua-")), key=lambda x: "-tests" in x["file"])
+        r = p.lua(suites.ARCHIVES / lua[0]["file"], suites.ARCHIVES / lua[1]["file"], flags, "/compiler",
+                  archive("locales-all"), level)
+        print("lua", [o for o in r["objects"] if o["status"] != "passed"][:3], r["suite"]["status"],
+              r["suite"].get("diagnostic", "")[-1500:], flush=True)
+    if "sqlite" in names:
+        r = p.sqlite(archive("sqlite-amalgamation"), REPO / "tests/sqlite/workload.c", flags, "/compiler", level)
+        print("sqlite", [o for o in r["objects"] if o["status"] != "passed"][:3], r["workload"], flush=True)
+    if "git" in names:
+        r = p.git(archive("git-"), flags, "/compiler", level)
+        print("git", r["stages"], [(t["script"], t["status"]) for t in r["tests"]], flush=True)
+
+
 def main():
+    if sys.argv[1] == "programs":
+        return programs(sys.argv[2], sys.argv[3:])
     level = sys.argv[1]
     only = sys.argv[2:]
     gcc_headers = subprocess.check_output(["gcc", "-print-file-name=include"], text=True).strip()

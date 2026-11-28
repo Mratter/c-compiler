@@ -82,6 +82,8 @@ pub struct Unit {
 }
 pub struct Function {
     pub variadic: bool,
+    // Some label's address is taken, possibly from static data.
+    pub label_values: bool,
     pub internal: bool,
     pub name: String,
     pub params: Vec<Local>,
@@ -127,6 +129,7 @@ struct Attrs {
 
 struct Parser<'a> {
     attrs: Attrs,
+    label_values: bool,
     vla_bound: Option<Expr>,
     // Stack pointer saves of this function's variable length arrays, in source order.
     vla_saves: Vec<Local>,
@@ -201,6 +204,7 @@ pub fn parse(tokens: &[&str], dialect: Dialect) -> Result<Unit, String> {
     let builtins = HashMap::from([("__builtin_va_list".into(), Binding::Alias(va_type.clone()))]);
     let mut p = Parser {
         attrs: Attrs::default(),
+        label_values: false,
         vla_bound: None,
         vla_saves: Vec::new(),
         vla_sizes: HashMap::new(),
@@ -987,6 +991,7 @@ impl<'a> Parser<'a> {
                         return Ok(None);
                     }
                     return Ok(Some(Function {
+                        label_values: std::mem::take(&mut self.label_values),
                         variadic: sig.variadic,
                         internal: self.internal.contains(&name),
                         name,
@@ -1811,6 +1816,7 @@ impl<'a> Parser<'a> {
         if token == "&&" && self.scopes.len() > 1 {
             self.take(token);
             let name = self.identifier()?;
+            self.label_values = true;
             return Ok(Expr::LabelAddress(self.named_label(name, false)?));
         }
         if matches!(token, "+" | "-" | "!" | "~" | "&" | "*" | "++" | "--") {

@@ -1,9 +1,10 @@
 use super::*;
 use crate::{
     ir::{Location, Op},
-    ssa::{Analysis, Def, Disabled, Exit, Fact, Ssa},
+    ssa::{Analysis, Def, Disabled, Exit, Fact, OpaqueKind, Pools, Ssa},
 };
 
+// SSA values live in i64 locals; the linear-scan allocation reuses them.
 struct Locals<'a> {
     analysis: &'a Analysis,
     slots: Vec<Option<usize>>,
@@ -14,23 +15,29 @@ impl Locals<'_> {
         if let Fact::Constant(n) = self.analysis.facts[v] {
             body.i64(n)
         } else {
-            body.get(self.slots[v].unwrap())
+            body.get(self.slots[v].expect("allocated value"))
         }
     }
     fn jump(&self, body: &mut Body<'_>, ir: &Ssa<'_>, from: usize, to: usize) {
         let mut copies = vec![];
         for &v in &ir.blocks[to].phis {
+            if self.analysis.alias[v] != v || !self.analysis.live.contains(&v) {
+                continue;
+            }
             if let Some(dst) = self.slots[v] {
                 let Def::Phi(xs) = &ir.defs[v] else {
                     unreachable!()
                 };
                 let x = xs.iter().find(|(p, _)| *p == from).unwrap().1;
-                if self.slots[self.analysis.alias[x]] != Some(dst) {
+                if self.slots[self.analysis.alias[x]] != Some(dst)
+                    || matches!(self.analysis.facts[self.analysis.alias[x]], Fact::Constant(_))
+                {
                     self.get(body, x);
                     copies.push(dst);
                 }
             }
         }
+        // All inputs are on the operand stack before any phi local changes.
         for dst in copies.into_iter().rev() {
             body.set(dst);
         }
@@ -42,9 +49,10 @@ impl Locals<'_> {
 impl Body<'_> {
     pub(super) fn ssa_body(&mut self, ir: &Ssa<'_>, disabled: Disabled) -> Result<(), String> {
         let analysis = ir.analyze(disabled);
-        let slots = analysis.allocation(ir, usize::MAX);
+        let plan = analysis.allocate(ir, Pools::unbounded());
         let first = self.params + self.locals.len();
-        let slots: Vec<_> = slots
+        let slots: Vec<_> = plan
+            .slots
             .into_iter()
             .map(|v| {
                 v.map(|loc| {
@@ -62,13 +70,10 @@ impl Body<'_> {
             analysis: &analysis,
             slots,
         };
-        let order: Vec<_> = (0..ir.blocks.len())
-            .filter(|&b| analysis.reachable[b])
-            .collect();
         self.i32(ir.entry);
         self.set(self.pc);
         self.code.extend([0x03, 0x40]);
-        self.ssa_dispatch(ir, &a, &order)?;
+        self.ssa_dispatch(ir, &a, &plan.order)?;
         self.code.extend([0x0c, 0, 0x0b, 0x00, 0x0b]);
         Ok(())
     }
@@ -79,33 +84,102 @@ impl Body<'_> {
         order: &[usize],
     ) -> Result<(), String> {
         if order.len() > 1 {
-            let mid = order.len() / 2;
+            let mut sorted = order.to_vec();
+            sorted.sort();
+            let mid = sorted.len() / 2;
             self.get(self.pc);
-            self.i32(order[mid]);
+            self.i32(sorted[mid]);
             self.code.extend([0x49, 0x04, 0x40]);
-            self.ssa_dispatch(ir, a, &order[..mid])?;
+            self.ssa_dispatch(ir, a, &sorted[..mid])?;
             self.code.push(0x05);
-            self.ssa_dispatch(ir, a, &order[mid..])?;
+            self.ssa_dispatch(ir, a, &sorted[mid..])?;
             self.code.push(0x0b);
             return Ok(());
         }
         let b = order[0];
         let block = &ir.blocks[b];
         for &v in &block.code {
-            let Some(dst) = a.slots[v] else { continue };
             let Def::Inst(i) = &ir.defs[v] else {
                 unreachable!()
             };
+            let dst = a.slots[v].filter(|_| a.analysis.alias[v] == v);
+            if dst.is_none() && !ir.effect_of(v) {
+                continue;
+            }
+            if !a.analysis.live.contains(&v) {
+                continue;
+            }
+            let ty = Type::Integer(i.ty);
             match i.op {
+                Op::Constant(n) => self.i64(n),
                 Op::Local(off) => {
-                    let p = self
-                        .func
-                        .params
-                        .iter()
-                        .position(|p| p.offset == off)
-                        .unwrap();
+                    // Long double parameters arrive as two i64 values.
+                    let p = usize::from(indirect_result(&self.func.result))
+                        + self
+                            .func
+                            .params
+                            .iter()
+                            .take_while(|p| p.offset != off)
+                            .map(|p| if extended(&p.ty) { 2 } else { 1 })
+                            .sum::<usize>();
                     self.get(p);
-                    self.from_abi(&Type::Integer(i.ty))?;
+                    self.from_abi(&ty)?;
+                }
+                Op::Reload(off) => {
+                    self.local_addr(off);
+                    self.load(&ty)?;
+                }
+                Op::Frame(off) => {
+                    self.local_addr(off);
+                    self.code.push(0xad);
+                }
+                Op::Symbol(s) => {
+                    self.address(ir.symbols[s])?;
+                    self.code.push(0xad);
+                }
+                Op::Load(p) => {
+                    a.get(self, p);
+                    self.code.push(0xa7);
+                    self.load(&ty)?;
+                }
+                Op::Store(p, x) => {
+                    a.get(self, p);
+                    self.code.push(0xa7);
+                    a.get(self, x);
+                    self.store_scalar(&ty)?;
+                    continue;
+                }
+                Op::Opaque(index) => {
+                    let opaque = &ir.opaques[index];
+                    for &(off, x, t) in &opaque.spills {
+                        self.local_addr(off);
+                        a.get(self, x);
+                        self.store_scalar(&Type::Integer(t))?;
+                    }
+                    match opaque.kind {
+                        OpaqueKind::Value(e) => {
+                            self.expr(e)?;
+                            if crate::ssa::scalar(&e.ty().decay()).is_some() {
+                                self.normalize(i.ty);
+                            } else {
+                                // Floating and record values are not SSA values.
+                                self.code.push(0x1a);
+                                self.i64(0);
+                            }
+                        }
+                        OpaqueKind::Address(e) => {
+                            self.address(e)?;
+                            self.code.push(0xad);
+                        }
+                        OpaqueKind::Truth(e) => {
+                            self.truth(e)?;
+                            self.code.push(0xad);
+                        }
+                        OpaqueKind::Init(var, entries) => {
+                            self.initialize(var, entries)?;
+                            self.i64(0);
+                        }
+                    }
                 }
                 Op::Convert(x) => {
                     a.get(self, x);
@@ -130,11 +204,14 @@ impl Body<'_> {
                 Op::Binary(op, t, x, y) => {
                     a.get(self, x);
                     a.get(self, y);
-                    self.integer_op(op, t.unsigned, &Type::Integer(i.ty))?;
+                    self.integer_op(op, t.unsigned, &ty)?;
                 }
-                _ => unreachable!(),
+                Op::Global(_) => unreachable!("only expression regions read globals by name"),
             }
-            self.set(dst);
+            match dst {
+                Some(dst) => self.set(dst),
+                None => self.code.push(0x1a),
+            }
         }
         let exit = block.exit.as_ref().unwrap();
         let edges = &a.analysis.edges[b];
@@ -147,6 +224,8 @@ impl Body<'_> {
                 }
                 self.to_abi(&self.func.result)?;
             }
+            self.get(self.bp);
+            self.index(0x24, 0);
             self.code.push(0x0f);
         } else if edges.len() == 1 {
             a.jump(self, ir, b, *edges.first().unwrap());

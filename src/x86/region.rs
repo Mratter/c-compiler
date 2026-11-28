@@ -48,6 +48,7 @@ impl Emitter {
                     self.integer_binary(op, i.unsigned);
                     self.convert(&ty);
                 }
+                _ => unreachable!("expression regions hold pure integer operations"),
             }
             if id != region.result {
                 let dst = self.operand(dst);

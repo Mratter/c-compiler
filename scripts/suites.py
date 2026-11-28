@@ -15,6 +15,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path("/repo")
+# The GCC reference build, then this compiler without and with optimization.
+BUILDS = (("gcc", None), ("/compiler", "-O0"), ("/compiler", "-O2"))
 ARCHIVES = REPO / "vendor/downloads"
 
 
@@ -133,44 +135,47 @@ def main():
     write_json(Path("/results/x86-64-O2.json"),optimized_report)
     zlib_pin = next(p for p in pins if p["file"].startswith("zlib-"))
     zlib = dict(source=zlib_pin, compiler_sha256=report["compiler_sha256"], image=report["image"],
-                builds=[programs.zlib(ARCHIVES / zlib_pin["file"], include_flags, driver)
-                        for driver in ("gcc", "/compiler")])
+                builds=[programs.zlib(ARCHIVES / zlib_pin["file"], include_flags, driver, level)
+                        for driver, level in BUILDS])
     write_json(Path("/results/zlib.json"), zlib)
     for build in zlib["builds"]:
         objects = sum(r["status"] == "passed" for r in build["objects"])
         tests = sum(r["status"] == "passed" for r in build["tests"])
-        print(f"zlib {build['driver']}: {objects}/{len(build['objects'])} objects, {tests}/{len(build['tests'])} workloads")
+        print(f"zlib {build['driver']} {build['optimization']}: {objects}/{len(build['objects'])} objects, {tests}/{len(build['tests'])} workloads")
     if any(t["status"] != "passed" for t in zlib["builds"][0]["tests"]):
         raise RuntimeError("GCC reference build or upstream zlib workload failed")
     lua_inputs = [p for p in pins if p["file"].startswith("lua-")]
     source, tests = sorted(lua_inputs, key=lambda p: "-tests" in p["file"])
     locale_pin = next(p for p in pins if p["file"].startswith("locales-all"))
     lua = dict(sources=[*lua_inputs, locale_pin], compiler_sha256=report["compiler_sha256"], image=report["image"],
-               builds=[programs.lua(ARCHIVES/source["file"], ARCHIVES/tests["file"], include_flags, d, ARCHIVES/locale_pin["file"])
-                       for d in ("gcc", "/compiler")])
+               builds=[programs.lua(ARCHIVES/source["file"], ARCHIVES/tests["file"], include_flags, d, ARCHIVES/locale_pin["file"], level)
+                       for d, level in BUILDS])
     write_json(Path("/results/lua.json"), lua)
     for build in lua["builds"]:
         count = sum(r["status"] == "passed" for r in build["objects"])
-        print(f"Lua {build['driver']}: {count}/{len(build['objects'])} objects, all.lua {build['suite']['status']}")
+        print(f"Lua {build['driver']} {build['optimization']}: {count}/{len(build['objects'])} objects, all.lua {build['suite']['status']}")
     if lua["builds"][0]["suite"]["status"] != "passed":
         raise RuntimeError(f"Lua reference failed: {lua['builds'][0]['suite']}")
     sqlite_pin = next(p for p in pins if p["file"].startswith("sqlite-amalgamation"))
     sqlite = dict(source=sqlite_pin, compiler_sha256=report["compiler_sha256"], image=report["image"],
                   builds=[programs.sqlite(ARCHIVES/sqlite_pin["file"], REPO/"tests/sqlite/workload.c",
-                                          include_flags, d) for d in ("gcc", "/compiler")])
-    reference, candidate = (b["workload"] for b in sqlite["builds"])
-    if candidate["status"] == "passed" and candidate["groups"] != reference.get("groups"):
-        candidate["status"] = "reference mismatch"
+                                          include_flags, d, level) for d, level in BUILDS])
+    reference, *candidates = (b["workload"] for b in sqlite["builds"])
+    for candidate in candidates:
+        if candidate["status"] == "passed" and candidate["groups"] != reference.get("groups"):
+            candidate["status"] = "reference mismatch"
     write_json(Path("/results/sqlite.json"), sqlite)
     if reference["status"] != "passed":
         raise RuntimeError(f"SQLite reference failed: {reference}")
-    print(f"SQLite workload: GCC {reference['status']}, project {candidate['status']}")
+    print(f"SQLite workload: GCC {reference['status']}, project -O0 {candidates[0]['status']}, -O2 {candidates[1]['status']}")
     git_pin = next(p for p in pins if p["file"].startswith("git-"))
     git = dict(source=git_pin, compiler_sha256=report["compiler_sha256"], image=report["image"],
-               build=programs.git(ARCHIVES/git_pin["file"], include_flags, "/compiler"))
+               build=programs.git(ARCHIVES/git_pin["file"], include_flags, "/compiler"),
+               optimized=programs.git(ARCHIVES/git_pin["file"], include_flags, "/compiler", "-O2"))
     write_json(Path("/results/git.json"), git)
-    print("Git:", git["build"]["stages"][-1]["status"],
-          sum(t["status"] == "passed" for t in git["build"]["tests"]), "/", len(git["build"]["tests"]), "test scripts")
+    for key in ("build", "optimized"):
+        print("Git", key, git[key]["stages"][-1]["status"],
+              sum(t["status"] == "passed" for t in git[key]["tests"]), "/", len(git[key]["tests"]), "test scripts")
     fuzz = differential.campaign(ARCHIVES, [p for p in pins if p.get("tool") == "differential"], include_flags)
     fuzz.update(compiler_sha256=report["compiler_sha256"], image=report["image"])
     write_json(Path("/results/differential.json"), fuzz)

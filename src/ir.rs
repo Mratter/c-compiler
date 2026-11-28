@@ -14,13 +14,24 @@ pub enum Op<'a> {
     Convert(Value),
     Unary(&'a str, Value),
     Binary(&'a str, Integer, Value, Value),
+    // Whole-function SSA only. The address of a frame object.
+    Frame(usize),
+    // The address of a global object or function, by index in the symbol table.
+    Symbol(usize),
+    Load(Value),
+    // Stores its second operand at the first; the instruction type is the width.
+    Store(Value, Value),
+    // Code from the direct generator, by index in the opaque table.
+    Opaque(usize),
+    // Reads a promoted local back from its frame slot after opaque code wrote it.
+    Reload(usize),
 }
 
 impl Op<'_> {
     pub fn inputs(&self) -> impl Iterator<Item = Value> {
         let pair = match *self {
-            Op::Convert(a) | Op::Unary(_, a) => [Some(a), None],
-            Op::Binary(_, _, a, b) => [Some(a), Some(b)],
+            Op::Convert(a) | Op::Unary(_, a) | Op::Load(a) => [Some(a), None],
+            Op::Binary(_, _, a, b) | Op::Store(a, b) => [Some(a), Some(b)],
             _ => [None, None],
         };
         pair.into_iter().flatten()
