@@ -59,12 +59,15 @@ smaller and faster than its -O0 code, and several times slower than GCC -O0.
 
 ## Limits
 
-- Not supported: `_Complex` and `__complex__`, GNU vector types, nested functions,
+- Not supported: complex integer types, `__builtin_shuffle` and vector conditions, nested functions,
   `__int128`, `scalar_storage_order`, inline assembly with instructions (empty templates
   with operands are accepted), `__builtin_apply` and `__builtin_return_address`, decimal
   floating point, aligned typedefs and alignments above 16 for automatic objects,
   variably modified types other than block-scope arrays, and records by value on wasm32
-  in some positions.
+  in some positions. Complex division uses the textbook formula rather than the IEEE
+  special-value rules of Annex G. GNU vectors are records of lanes: they pass by value
+  like records, not in vector registers, so they only interoperate with code compiled
+  the same way.
 - The optimizer does not inline, does not move code out of loops, and has no alias
   analysis: loads are never reused across stores or calls. Floating values are kept as
   bits in general registers, so each floating operation moves through an SSE register.

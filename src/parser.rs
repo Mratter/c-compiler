@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 mod builtins;
 mod complex;
 mod declarator;
+mod vector;
 mod initializer;
 use crate::ast::{Expr, Local, Qualifiers, Signature, Type};
 use crate::integer::{self, Integer};
@@ -126,12 +127,15 @@ struct Attrs {
     weak: bool,
     alias: Option<String>,
     gnu_inline: bool,
+    vector_size: Option<usize>,
 }
 
 struct Parser<'a> {
     attrs: Attrs,
     // The record standing for each complex type, created on first use.
     complex: Vec<(Float, Type)>,
+    // The record standing for each vector type: element, size in bytes, record.
+    vectors: Vec<(Type, usize, Type)>,
     label_values: bool,
     vla_bound: Option<Expr>,
     // Stack pointer saves of this function's variable length arrays, in source order.
@@ -208,6 +212,7 @@ pub fn parse(tokens: &[&str], dialect: Dialect) -> Result<Unit, String> {
     let mut p = Parser {
         attrs: Attrs::default(),
         complex: Vec::new(),
+        vectors: Vec::new(),
         label_values: false,
         vla_bound: None,
         vla_saves: Vec::new(),
@@ -396,6 +401,15 @@ impl<'a> Parser<'a> {
                         self.attrs.mode = Some(width);
                     }
                     "weak" => self.attrs.weak = true,
+                    "vector_size" => {
+                        let saved = self.tokens;
+                        let mut owned = args.clone();
+                        owned.push(")");
+                        self.tokens = owned.leak();
+                        let n = crate::constant::integer(&self.expression(1)?)?;
+                        self.tokens = saved;
+                        self.attrs.vector_size = Some(n as usize);
+                    }
                     "alias" => {
                         let target = args
                             .first()
@@ -722,6 +736,13 @@ impl<'a> Parser<'a> {
 
     // A machine mode attribute replaces an integer type by one of the given width.
     fn apply_mode(&mut self, ty: Type) -> Result<Type, String> {
+        let ty = self.apply_width(ty)?;
+        match self.attrs.vector_size.take() {
+            Some(bytes) => self.vector_type(ty, bytes),
+            None => Ok(ty),
+        }
+    }
+    fn apply_width(&mut self, ty: Type) -> Result<Type, String> {
         let Some(width) = self.attrs.mode.take() else {
             return Ok(ty);
         };
@@ -1443,6 +1464,30 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
+    // An lvalue that compound assignment reads and then writes: a named object
+    // twice, or any other lvalue through a pointer computed once.
+    fn twice(&mut self, lhs: Expr) -> Result<(Expr, Expr, Expr), String> {
+        let nothing = || Expr::Cast(Box::new(Expr::Int(0, Integer::INT)), Type::Void);
+        match &lhs {
+            Expr::Local(l) => {
+                let again = Expr::Local(l.clone());
+                return Ok((nothing(), lhs, again));
+            }
+            Expr::Global(n, t) => {
+                let again = Expr::Global(n.clone(), t.clone());
+                return Ok((nothing(), lhs, again));
+            }
+            _ => {}
+        }
+        if !lhs.is_lvalue() || lhs.bits().is_some() {
+            return Err("compound assignment requires an lvalue".into());
+        }
+        let address = Expr::Address(Box::new(lhs));
+        let t = self.temporary(address.ty())?;
+        let setup = Expr::Local(t.clone()).assign(address)?;
+        Ok((setup, Expr::Local(t.clone()).dereference()?, Expr::Local(t).dereference()?))
+    }
+
     fn optional_expr(&mut self, end: &str) -> Result<Option<Expr>, String> {
         if self.take(end) {
             return Ok(None);
@@ -1718,19 +1763,25 @@ impl<'a> Parser<'a> {
                 continue;
             }
             let mut rhs = self.expression(if prec == 1 { prec } else { prec + 1 })?;
+            let vector = self.vector_of(&lhs.ty()).is_some() || self.vector_of(&rhs.ty()).is_some();
+            if vector && prec == 1 && op != "=" {
+                let (setup, target, again) = self.twice(lhs)?;
+                let value = self.vector_binary(op.trim_end_matches('='), again, rhs)?;
+                lhs = Expr::Comma(Box::new(setup), Box::new(target.assign(value)?));
+                continue;
+            } else if vector && op != "," && op != "=" {
+                lhs = self.vector_binary(op, lhs, rhs)?;
+                continue;
+            }
             let complex = self.complex_of(&lhs.ty()).is_some() || self.complex_of(&rhs.ty()).is_some();
             if complex && op == "=" {
                 rhs = self.complex_convert(rhs, &lhs.ty().unqualified())?;
             } else if complex && prec == 1 {
-                // Compound assignment on a complex object named directly.
-                let again = match &lhs {
-                    Expr::Local(l) => Expr::Local(l.clone()),
-                    Expr::Global(n, t) => Expr::Global(n.clone(), t.clone()),
-                    _ => return Err("compound assignment to this complex lvalue unsupported".into()),
-                };
+                let ty = lhs.ty().unqualified();
+                let (setup, target, again) = self.twice(lhs)?;
                 let value = self.complex_binary(op.trim_end_matches('='), again, rhs)?;
-                let value = self.complex_convert(value, &lhs.ty().unqualified())?;
-                lhs = lhs.assign(value)?;
+                let value = self.complex_convert(value, &ty)?;
+                lhs = Expr::Comma(Box::new(setup), Box::new(target.assign(value)?));
                 continue;
             } else if complex && op != "," {
                 lhs = self.complex_binary(op, lhs, rhs)?;
@@ -1826,6 +1877,9 @@ impl<'a> Parser<'a> {
             if self.complex_of(&ty).is_some() || self.complex_of(&arg.ty()).is_some() {
                 return self.complex_convert(arg, &ty);
             }
+            if self.vector_of(&ty).is_some() || self.vector_of(&arg.ty()).is_some() {
+                return self.vector_cast(arg, &ty);
+            }
             if matches!(ty.bare(), Type::Record(_)) && ty.bare() == arg.ty().bare() {
                 // GNU C: a cast to the operand's own record type yields its value.
                 let nothing = Expr::Cast(Box::new(Expr::Int(0, Integer::INT)), Type::Void);
@@ -1873,6 +1927,9 @@ impl<'a> Parser<'a> {
             let arg = self.prefix()?;
             if matches!(token, "+" | "-" | "!" | "~") && self.complex_of(&arg.ty()).is_some() {
                 return self.complex_unary(token, arg);
+            }
+            if matches!(token, "+" | "-" | "~") && self.vector_of(&arg.ty()).is_some() {
+                return self.vector_unary(token, arg);
             }
             return match token {
                 "*" => arg.dereference(),
@@ -1952,6 +2009,9 @@ impl<'a> Parser<'a> {
             } else if self.take("[") {
                 let index = self.expression(0)?;
                 self.expect("]")?;
+                if self.vector_of(&value.ty()).is_some() {
+                    value = self.vector_lanes(value);
+                }
                 value = value.binary("+", index)?.dereference()?;
             } else if matches!(self.peek(), "." | "->") {
                 if self.take("->") {
