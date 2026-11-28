@@ -35,22 +35,22 @@ apart from other failures.
 | Cause of a GCC execute case not passing | x86-64 -O0 | x86-64 -O2 | wasm32 -O0 | wasm32 -O2 |
 | --- | ---: | ---: | ---: | ---: |
 | assembly input or .x target script | 43 | 43 | 43 | 43 |
-| passes at -O0, fails at -O2 | 0 | 41 | 0 | 39 |
 | other translation rejected | 41 | 41 | 39 | 39 |
+| passes at -O0, fails at -O2 | 0 | 41 | 0 | 39 |
 | nested functions or trampolines | 25 | 25 | 26 | 26 |
 | GCC features not implemented (__builtin_apply, return address, decimal float) | 19 | 19 | 19 | 19 |
 | directive or option this harness does not accept | 5 | 5 | 11 | 11 |
-| variably modified types beyond block-scope arrays | 9 | 9 | 9 | 9 |
 | runtime failure (execution failed) | 5 | 5 | 9 | 8 |
-| constant expressions | 8 | 8 | 8 | 8 |
+| variably modified types beyond block-scope arrays | 9 | 9 | 9 | 9 |
+| __builtin functions | 8 | 8 | 8 | 8 |
 | attributes | 8 | 8 | 7 | 7 |
 | complex numbers | 8 | 8 | 8 | 8 |
-| __builtin functions | 8 | 8 | 8 | 8 |
+| constant expressions | 8 | 8 | 8 | 8 |
 | int128 | 3 | 3 | 3 | 3 |
 | records by value / va_arg records | 2 | 2 | 2 | 2 |
-| needs optimizer (link_error / folded builtins) | 1 | 0 | 0 | 0 |
-| WebAssembly lowering gaps | 0 | 0 | 1 | 1 |
 | GNU inline assembly | 1 | 1 | 0 | 0 |
+| WebAssembly lowering gaps | 0 | 0 | 1 | 1 |
+| needs optimizer (link_error / folded builtins) | 1 | 0 | 0 | 0 |
 | total | 186 | 226 | 193 | 231 |
 <!-- /buckets -->
 

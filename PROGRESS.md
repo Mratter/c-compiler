@@ -42,22 +42,22 @@ to one cause; a case passing at -O0 but not at -O2 is listed on its own line):
 | Cause of a GCC execute case not passing | x86-64 -O0 | x86-64 -O2 | wasm32 -O0 | wasm32 -O2 |
 | --- | ---: | ---: | ---: | ---: |
 | assembly input or .x target script | 43 | 43 | 43 | 43 |
-| passes at -O0, fails at -O2 | 0 | 41 | 0 | 39 |
 | other translation rejected | 41 | 41 | 39 | 39 |
+| passes at -O0, fails at -O2 | 0 | 41 | 0 | 39 |
 | nested functions or trampolines | 25 | 25 | 26 | 26 |
 | GCC features not implemented (__builtin_apply, return address, decimal float) | 19 | 19 | 19 | 19 |
 | directive or option this harness does not accept | 5 | 5 | 11 | 11 |
-| variably modified types beyond block-scope arrays | 9 | 9 | 9 | 9 |
 | runtime failure (execution failed) | 5 | 5 | 9 | 8 |
-| constant expressions | 8 | 8 | 8 | 8 |
+| variably modified types beyond block-scope arrays | 9 | 9 | 9 | 9 |
+| __builtin functions | 8 | 8 | 8 | 8 |
 | attributes | 8 | 8 | 7 | 7 |
 | complex numbers | 8 | 8 | 8 | 8 |
-| __builtin functions | 8 | 8 | 8 | 8 |
+| constant expressions | 8 | 8 | 8 | 8 |
 | int128 | 3 | 3 | 3 | 3 |
 | records by value / va_arg records | 2 | 2 | 2 | 2 |
-| needs optimizer (link_error / folded builtins) | 1 | 0 | 0 | 0 |
-| WebAssembly lowering gaps | 0 | 0 | 1 | 1 |
 | GNU inline assembly | 1 | 1 | 0 | 0 |
+| WebAssembly lowering gaps | 0 | 0 | 1 | 1 |
+| needs optimizer (link_error / folded builtins) | 1 | 0 | 0 | 0 |
 | total | 186 | 226 | 193 | 231 |
 <!-- /buckets -->
 
@@ -81,8 +81,8 @@ Measured by the check at commit 3a1480b, kept in `results/baseline/`:
 | __builtin functions | 81 | 81 | 86 | 86 |
 | gnu89 dialect / implicit declarations | 74 | 74 | 74 | 74 |
 | other translation rejected | 69 | 69 | 66 | 66 |
-| attributes | 58 | 58 | 61 | 61 |
 | GNU inline assembly | 61 | 61 | 60 | 60 |
+| attributes | 58 | 58 | 61 | 61 |
 | assembly input or .x target script | 43 | 43 | 43 | 43 |
 | GNU vector types | 27 | 27 | 28 | 28 |
 | computed goto (label values) | 26 | 26 | 26 | 26 |
@@ -95,8 +95,8 @@ Measured by the check at commit 3a1480b, kept in `results/baseline/`:
 | runtime failure (execution failed) | 3 | 3 | 5 | 5 |
 | int128 | 3 | 3 | 3 | 3 |
 | predefined type macros | 3 | 3 | 1 | 1 |
-| needs optimizer (link_error / folded builtins) | 1 | 1 | 0 | 0 |
 | WebAssembly lowering gaps | 0 | 0 | 1 | 1 |
+| needs optimizer (link_error / folded builtins) | 1 | 1 | 0 | 0 |
 | other unsupported harness | 1 | 1 | 1 | 1 |
 | total | 610 | 633 | 621 | 643 |
 <!-- /baseline-buckets -->

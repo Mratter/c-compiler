@@ -124,7 +124,8 @@ def buckets_table(folder=""):
     names = [(label, folder + name, base and folder + base) for label, name, base in names]
     tables = {label: (level_table(name, base) if base else buckets.table(RESULTS / name).get("gcc-execute", Counter()))
               for label, name, base in names if (RESULTS / name).exists()}
-    keys = sorted({k for t in tables.values() for k in t}, key=lambda k: -max(t.get(k, 0) for t in tables.values()))
+    # Ties break by name so the tables do not reorder between runs (set order varies).
+    keys = sorted({k for t in tables.values() for k in t}, key=lambda k: (-max(t.get(k, 0) for t in tables.values()), k))
     rows = ["| Cause of a GCC execute case not passing | " + " | ".join(tables) + " |",
             "| --- | " + " | ".join("---:" for _ in tables) + " |"]
     for key in keys:
