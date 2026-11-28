@@ -1,0 +1,33 @@
+{
+  "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
+  "compiler_commit": "ab88b2eb06eb0b8c32696582033ffc12c7a99b77",
+  "linux_compiler_sha256": "c3d0d06cb1b49267a0f7db8902a480cfb1ea385fba1dced95e687e7d37f005ae",
+  "build": "release",
+  "campaigns": {
+    "native": {
+      "programs": 6000,
+      "seeds": [
+        100001,
+        106000
+      ],
+      "counts": {
+        "matched": 5298,
+        "no oracle checksum": 698,
+        "timeout failed": 4
+      }
+    },
+    "wasm": {
+      "programs": 3879,
+      "seeds": [
+        100001,
+        104399
+      ],
+      "counts": {
+        "matched": 3859,
+        "mismatch": 16,
+        "timeout failed": 4
+      }
+    }
+  },
+  "windows_compiler_sha256": "c2b7b3c1766608626453f1b9f1ec17bd3daab993562286cee1be99bc7b807fab"
+}
