@@ -76,10 +76,11 @@ def fuzz_table():
     if diff:
         c = diff["counts"]
         other = diff["total"] - sum(c.get(k, 0) for k in ("matched", "mismatch", "no oracle checksum", "oracle disagreement"))
-        rows.append(f"| check: seeds 1-{diff['total']}, both levels, 4 oracles | {diff['total']} | {c.get('matched', 0)} | "
+        kept = sum(1 for r in diff["cases"] if r.get("kept_regression"))
+        rows.append(f"| check: seeds 1-{diff['total'] - kept} and {kept} kept seed(s), both levels, 4 oracles | {diff['total']} | {c.get('matched', 0)} | "
                     f"{c.get('mismatch', 0)} | {c.get('no oracle checksum', 0)} | {c.get('oracle disagreement', 0)} | {other} | "
                     "[differential.json](results/differential.json) |")
-    for name, label in (("native", "campaign: x86-64, both levels"), ("wasm", "campaign: wasm32, both levels")):
+    for name, label in (("native", "campaign: x86-64 at -O0 and -O2, oracles GCC -O0, GCC -O2, Clang -O2"), ("wasm", "campaign: wasm32 at -O0 and -O2 against the x86-64 oracle checksum")):
         path = RESULTS / "fuzz" / f"{name}.jsonl"
         if not path.exists():
             continue

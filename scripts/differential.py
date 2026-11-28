@@ -22,7 +22,12 @@ def oracle_tools(archives, pins):
         yield root, env
 
 
-def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 1025)):
+# Seeds whose programs once exposed a miscompile. Csmith is pinned, so the seed
+# regenerates the same program, and each one is checked on every run.
+KEPT = {20176: "stack slot shared after register eviction (fixed in the linear-scan allocator)"}
+
+
+def campaign(archives, pins, includes, compiler="/compiler", seeds=(*range(1, 1025), *KEPT)):
     with oracle_tools(archives,pins) as (root,env):
         header = "-I" + str(root / "usr/include/csmith")
         versions = {d: subprocess.check_output([d, "--version"], env=env, text=True).splitlines()[0]
@@ -84,6 +89,8 @@ def campaign(archives, pins, includes, compiler="/compiler", seeds=range(1, 1025
             else:
                 status = "matched"
             shutil.rmtree(work)
+            if seed in KEPT:
+                row["kept_regression"] = KEPT[seed]
             return dict(row, status=status)
 
         with ThreadPoolExecutor(max_workers=4) as pool:
