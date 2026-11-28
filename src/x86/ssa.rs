@@ -467,7 +467,7 @@ impl Emitter {
             };
             for (k, &v) in emitted.iter().enumerate() {
                 let Def::Inst(i) = &ir.defs[v] else { continue };
-                let (Op::Load(p) | Op::Store(p, _)) = i.op else { continue };
+                let (Op::Load(p) | Op::Volatile(p) | Op::Store(p, _)) = i.op else { continue };
                 let p = analysis.alias[p];
                 if reads[p] != 1 {
                     continue;
@@ -555,7 +555,7 @@ impl Emitter {
                         }
                         continue;
                     }
-                    Op::Load(p) => {
+                    Op::Load(p) | Op::Volatile(p) => {
                         let address = self.address_of(&a, &folded, p);
                         self.load_into(&target, &address, i.ty);
                         if !into_rax {

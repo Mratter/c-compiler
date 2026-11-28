@@ -25,6 +25,7 @@ fn evaluate(inst: &Instruction<'_>, facts: &[Fact]) -> Fact {
         | Op::Frame(_)
         | Op::Symbol(_)
         | Op::Load(_)
+        | Op::Volatile(_)
         | Op::Store(..)
         | Op::Opaque(_)
         | Op::Call(_)

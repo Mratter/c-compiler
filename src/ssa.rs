@@ -445,7 +445,7 @@ impl<'a> Ssa<'a> {
         matches!(
             &self.defs[v],
             Def::Inst(Instruction {
-                op: Op::Store(..) | Op::Opaque(_) | Op::Call(_) | Op::Copy(_),
+                op: Op::Store(..) | Op::Opaque(_) | Op::Call(_) | Op::Copy(_) | Op::Volatile(_),
                 ..
             })
         )
@@ -642,6 +642,10 @@ impl<'a> Ssa<'a> {
     fn plain_scalar(&self, e: &Expr) -> bool {
         scalar(&e.ty()).is_some() && self.plain(e)
     }
+    // A volatile scalar object reached the same way as plain memory.
+    fn plain_volatile(&self, e: &Expr) -> bool {
+        e.ty().qualifiers().volatile && scalar(&e.ty().unqualified()).is_some() && self.plain(e)
+    }
 
     // Calls the x86-64 code generator makes itself: integer and pointer
     // arguments in registers, an integer, pointer or void result.
@@ -728,6 +732,9 @@ impl<'a> Ssa<'a> {
             Expr::Local(_) | Expr::Global(..) | Expr::Deref(..) | Expr::Member(..) if self.plain_scalar(e) => {
                 Op::Load(self.address(b, e)?)
             }
+            Expr::Local(_) | Expr::Global(..) | Expr::Deref(..) | Expr::Member(..) if self.plain_volatile(e) => {
+                Op::Volatile(self.address(b, e)?)
+            }
             Expr::Address(lv) => return self.address(b, lv),
             Expr::Cast(x, to) if operand(x) => {
                 let (from, to) = (kind(&x.ty().decay())?, kind(to)?);
@@ -812,7 +819,7 @@ impl<'a> Ssa<'a> {
                     let v = self.expr(b, value)?;
                     return Some(self.write(*b, l.offset, ty, v));
                 }
-                if !self.plain_scalar(target) {
+                if !self.plain_scalar(target) && !self.plain_volatile(target) {
                     return Some(self.opaque(b, OpaqueKind::Value(e), ty));
                 }
                 let a = self.address(b, target)?;

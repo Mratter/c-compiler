@@ -34,6 +34,8 @@ pub enum Op<'a> {
     // The address of a global object or function, by index in the symbol table.
     Symbol(usize),
     Load(Value),
+    // A load from a volatile object: it runs even when nothing reads it.
+    Volatile(Value),
     // Stores its second operand at the first; the instruction type is the width.
     Store(Value, Value),
     // Code from the direct generator, by index in the opaque table.
@@ -55,7 +57,9 @@ pub enum Op<'a> {
 impl Op<'_> {
     pub fn inputs(&self) -> impl Iterator<Item = Value> {
         let pair = match *self {
-            Op::Convert(a) | Op::Unary(_, a) | Op::Load(a) | Op::FloatCast(_, _, a) => [Some(a), None],
+            Op::Convert(a) | Op::Unary(_, a) | Op::Load(a) | Op::Volatile(a) | Op::FloatCast(_, _, a) => {
+                [Some(a), None]
+            }
             Op::Binary(_, _, a, b) | Op::Store(a, b) | Op::FloatBinary(_, _, a, b) => [Some(a), Some(b)],
             _ => [None, None],
         };

@@ -138,7 +138,7 @@ impl Body<'_> {
                     self.address(ir.symbols[s])?;
                     self.code.push(0xad);
                 }
-                Op::Load(p) => {
+                Op::Load(p) | Op::Volatile(p) => {
                     a.get(self, p);
                     self.code.push(0xa7);
                     self.load(&ty)?;
