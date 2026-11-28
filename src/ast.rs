@@ -316,6 +316,9 @@ impl Expr {
         match self {
             Self::BitField(_, bits) => Some(*bits),
             Self::Assign(t, _) | Self::Update { target: t, .. } => t.bits(),
+            // A comma takes the type of its right operand, bit-field width included,
+            // so `(x, s.narrow)` still promotes to int.
+            Self::Comma(_, r) => r.bits(),
             _ => None,
         }
     }
