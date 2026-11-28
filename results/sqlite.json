@@ -4,7 +4,7 @@
     "url": "https://www.sqlite.org/2024/sqlite-amalgamation-3460100.zip",
     "sha256": "77823cb110929c2bcb0f5d48e4833b5c59a8a6e40cdea3936b99e199dbbe5784"
   },
-  "compiler_sha256": "59da79432802040945f83881c989ce40a631f7089e43dbf291b55291732fe5b3",
+  "compiler_sha256": "16c437e8e41e44d704c9b21ab31cc92552561d00e34c5deb45c51e91918d7999",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "builds": [
     {

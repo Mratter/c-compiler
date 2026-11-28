@@ -4,7 +4,7 @@
     "url": "https://www.kernel.org/pub/software/scm/git/git-2.46.0.tar.xz",
     "sha256": "7f123462a28b7ca3ebe2607485f7168554c2b10dfc155c7ec46300666ac27f95"
   },
-  "compiler_sha256": "59da79432802040945f83881c989ce40a631f7089e43dbf291b55291732fe5b3",
+  "compiler_sha256": "16c437e8e41e44d704c9b21ab31cc92552561d00e34c5deb45c51e91918d7999",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "build": {
     "make_options": [

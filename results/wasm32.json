@@ -1,8 +1,8 @@
 {
   "backend": "wasm32",
-  "optimization": "off",
-  "compiler_sha256": "16e5a09f1500a0110250359c858b2111fcd5ce18983567f2f71b2ab37b373b23",
-  "runtime_sha256": "306aeaecf627dc6df6923b67b68a5249545f2d278eeea1fa5917ec9bf7386f94",
+  "optimization": "-O0",
+  "compiler_sha256": "b7b65aa06f93688d0b7b4b490d77b8863c1a8913d1d86f742340d8db46e948ce",
+  "runtime_sha256": "6c66ed995b186f16b5cb1c6b45381fe7369f8330ff6cbeb1792b36c1f31fd0fa",
   "engine": "v24.15.0",
   "sources": [
     {
@@ -27,12 +27,11 @@
   ],
   "regressions": {
     "name": "regressions",
-    "passed": 14,
-    "total": 19,
+    "passed": 17,
+    "total": 21,
     "counts": {
       "execution failed": 4,
-      "passed": 14,
-      "translation rejected": 1
+      "passed": 17
     },
     "cases": [
       {
@@ -49,8 +48,7 @@
       },
       {
         "case": "extended_precision.c",
-        "status": "translation rejected",
-        "reason": "unsupported WebAssembly ABI type"
+        "status": "passed"
       },
       {
         "case": "floating.c",
@@ -87,6 +85,10 @@
         "status": "passed"
       },
       {
+        "case": "old_style.c",
+        "status": "passed"
+      },
+      {
         "case": "pointers.c",
         "status": "passed"
       },
@@ -97,6 +99,10 @@
       },
       {
         "case": "register_name.c",
+        "status": "passed"
+      },
+      {
+        "case": "ssa_edges.c",
         "status": "passed"
       },
       {
@@ -121,13 +127,12 @@
   "suites": [
     {
       "name": "c-testsuite",
-      "passed": 211,
+      "passed": 214,
       "total": 220,
       "counts": {
         "execution failed": 1,
-        "passed": 211,
-        "translation rejected": 7,
-        "wrong output": 1
+        "passed": 214,
+        "translation rejected": 5
       },
       "cases": [
         {
@@ -946,8 +951,7 @@
         },
         {
           "case": "00204.c",
-          "status": "translation rejected",
-          "reason": "record parameter or result by value unsupported (after [; } void fa_hfa31 ( struct hfa31 a ) {], before [printf ( \"%.1Lf\\n\" , a . a )])"
+          "status": "passed"
         },
         {
           "case": "00205.c",
@@ -972,8 +976,7 @@
         },
         {
           "case": "00210.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '*' (after [( ( int ( __attribute__ ( ( __noinline__ ) )], before [* ) ( void ) ) function_pointer )])"
+          "status": "passed"
         },
         {
           "case": "00211.c",
@@ -981,8 +984,7 @@
         },
         {
           "case": "00212.c",
-          "status": "wrong output",
-          "reason": "b'KO no __*LP*__ defined.\\n'"
+          "status": "passed"
         },
         {
           "case": "00213.c",
@@ -1023,19 +1025,18 @@
     },
     {
       "name": "gcc-execute",
-      "passed": 1067,
+      "passed": 1158,
       "total": 1779,
       "counts": {
-        "execution failed": 4,
-        "passed": 1067,
-        "translation rejected": 456,
+        "execution failed": 5,
+        "passed": 1158,
+        "translation rejected": 364,
         "unsupported harness": 252
       },
       "cases": [
         {
           "case": "20000112-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'fmt' (after [void exit ( int ) ; static int special_format (], before [fmt ) const char * fmt ; {])"
+          "status": "passed"
         },
         {
           "case": "20000113-1.c",
@@ -1086,7 +1087,7 @@
         {
           "case": "20000314-3.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'name' (after [( ) ; return ; } static void attr_eq (], before [name , value ) char * name ,])"
+          "reason": "incompatible return type (after [( name ) , attr_string ( value ) ) ;], before [} static char * attr_string ( str )])"
         },
         {
           "case": "20000402-1.c",
@@ -1237,8 +1238,7 @@
         },
         {
           "case": "20000726-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'x' (after [; exit ( 0 ) ; } void adjust_xy (], before [x , y ) short * x ;])"
+          "status": "passed"
         },
         {
           "case": "20000731-1.c",
@@ -1267,13 +1267,11 @@
         },
         {
           "case": "20000808-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'p0' (after [; void bar ( ) { } void f (], before [p0 , p1 , p2 , p3 ,])"
+          "status": "passed"
         },
         {
           "case": "20000815-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'writes' (after [table_elt * table [ 32 ] ; void invalidate_memory (], before [writes ) struct write_data * writes ; {])"
+          "status": "passed"
         },
         {
           "case": "20000818-1.c",
@@ -1299,7 +1297,7 @@
         {
           "case": "20000914-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'convs' (after [void blah ( void ) { } void convert_like_real (], before [convs ) tree convs ; { switch (])"
+          "reason": "incompatible return type (after [) { case AMBIG_CONV : return blah ( ) ;], before [default : break ; } ; abort (])"
         },
         {
           "case": "20000917-1.c",
@@ -1339,8 +1337,7 @@
         },
         {
           "case": "20001026-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'data' (after [; realvaluetype d ; } ; static void build_real_from_int_cst_1 (], before [data ) void * data ; { struct])"
+          "status": "passed"
         },
         {
           "case": "20001027-1.c",
@@ -1719,8 +1716,7 @@
         },
         {
           "case": "20020406-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_printf' (after [int df , dg , du , dv ; __builtin_printf], before [( \"DUPFFexgcd called on degrees %d and %d\\n\" , DUPFFdeg ( f ) ,])"
+          "status": "passed"
         },
         {
           "case": "20020411-1.c",
@@ -1734,8 +1730,7 @@
         },
         {
           "case": "20020413-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported WebAssembly ABI type"
+          "status": "passed"
         },
         {
           "case": "20020418-1.c",
@@ -1810,7 +1805,7 @@
         {
           "case": "20020819-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'foo' (after [], before [foo ( ) { return 0 ; }])"
+          "reason": "undeclared object 'abort' (after [= ccp_bad != 0 ; if ( k ) abort], before [( ) ; } exit ( 0 )])"
         },
         {
           "case": "20020904-1.c",
@@ -1838,8 +1833,7 @@
         },
         {
           "case": "20021011-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strcpy' (after [int main ( void ) { int i ; __builtin_strcpy], before [( buf , \"mystring\" ) ; if (])"
+          "status": "passed"
         },
         {
           "case": "20021015-1.c",
@@ -1883,8 +1877,7 @@
         },
         {
           "case": "20021120-3.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_sprintf' (after [int y ) { register unsigned int z ; __builtin_sprintf], before [( c , \"%d\" , x / y])"
+          "status": "passed"
         },
         {
           "case": "20021127-1.c",
@@ -2072,8 +2065,7 @@
         },
         {
           "case": "20030914-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported WebAssembly ABI type"
+          "status": "passed"
         },
         {
           "case": "20030914-2.c",
@@ -2144,8 +2136,7 @@
         },
         {
           "case": "20040208-1.c",
-          "status": "translation rejected",
-          "reason": "main: unsupported wasm load width"
+          "status": "passed"
         },
         {
           "case": "20040218-1.c",
@@ -2310,7 +2301,7 @@
         {
           "case": "20041019-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'test_store_ccp' (after [], before [test_store_ccp ( int i ) { int *])"
+          "reason": "undeclared object 'abort' (after [10 ) ; if ( x == 12 ) abort], before [( ) ; x = test_store_copy_prop ( 9])"
         },
         {
           "case": "20041112-1.c",
@@ -2628,7 +2619,7 @@
         {
           "case": "20071018-1.c",
           "status": "translation rejected",
-          "reason": "undeclared object '__builtin_malloc' (after [foo * * f ) { * f = __builtin_malloc], before [( sizeof ( struct foo ) ) ;])"
+          "reason": "expected type, found '(' (after [foo ) ) ; } struct foo * __attribute__ (], before [( noinline , noclone ) ) foo (])"
         },
         {
           "case": "20071029-1.c",
@@ -2852,8 +2843,7 @@
         },
         {
           "case": "20111208-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__INT16_TYPE__' (after [( ( __nonnull__ ( 1 ) ) ) ; typedef], before [__INT16_TYPE__ int16_t ; typedef __INT32_TYPE__ int32_t ; extern])"
+          "status": "passed"
         },
         {
           "case": "20111212-1.c",
@@ -2879,12 +2869,12 @@
         {
           "case": "20120427-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'sreal_compare' (after [{ unsigned sig ; int exp ; } sreal ;], before [sreal_compare ( sreal * a , sreal *])"
+          "reason": "undeclared object 'abort' (after [a [ j ] ) != - 1 ) abort], before [( ) ; if ( i == j])"
         },
         {
           "case": "20120427-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'sreal_compare' (after [{ unsigned sig ; int exp ; } sreal ;], before [sreal_compare ( sreal * a , sreal *])"
+          "reason": "undeclared object 'abort' (after [a [ j ] ) != - 1 ) abort], before [( ) ; if ( i == j])"
         },
         {
           "case": "20120615-1.c",
@@ -2937,8 +2927,7 @@
         },
         {
           "case": "20141022-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_printf' (after [f ( 0 ) != 15 ) do { __builtin_printf], before [( \"assert.\\n\" ) ; __builtin_abort ( ) ;])"
+          "status": "passed"
         },
         {
           "case": "20141107-1.c",
@@ -2962,8 +2951,7 @@
         },
         {
           "case": "20170401-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'x' (after [; exit ( 0 ) ; } void adjust_xy (], before [x , y ) short * x ;])"
+          "status": "passed"
         },
         {
           "case": "20170419-1.c",
@@ -2976,8 +2964,7 @@
         },
         {
           "case": "20180112-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__UINT32_TYPE__' (after [extern void abort ( void ) ; typedef], before [__UINT32_TYPE__ u32 ; u32 bug ( u32 *])"
+          "status": "passed"
         },
         {
           "case": "20180131-1.c",
@@ -3043,13 +3030,12 @@
         },
         {
           "case": "20230630-3.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__INT32_TYPE__' (after [struct S {], before [__INT32_TYPE__ i : 24 ; char c1 :])"
+          "status": "passed"
         },
         {
           "case": "20230630-4.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__INT32_TYPE__' (after [struct S {], before [__INT32_TYPE__ i : 24 ; char c1 :])"
+          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [; char c8 : 1 ; } __attribute__ ( (], before [scalar_storage_order ( \"big-endian\" ) ) ) ; ;])"
         },
         {
           "case": "20230802-1.c",
@@ -3110,8 +3096,7 @@
         },
         {
           "case": "920501-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 't' (after [unsigned long factab [ 10 ] ; void facts (], before [t , a_int , x0 , p )])"
+          "status": "passed"
         },
         {
           "case": "920501-3.c",
@@ -3131,7 +3116,7 @@
         {
           "case": "920501-6.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'str' (after [exit ( int ) ; long long unsigned str2llu (], before [str ) char * str ; { long])"
+          "reason": "incompatible function argument (after [( \"1234111111\" ) , str2llu ( \"1234111127\" ) , tab], before [) ; if ( tab [ 0 ]])"
         },
         {
           "case": "920501-7.c",
@@ -3164,13 +3149,11 @@
         },
         {
           "case": "920604-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'a' (after [void exit ( int ) ; long long mod (], before [a , b ) long long a ,])"
+          "status": "passed"
         },
         {
           "case": "920612-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'j' (after [extern void exit ( int ) ; int f (], before [j ) int j ; { return ++])"
+          "status": "passed"
         },
         {
           "case": "920612-2.c",
@@ -3183,8 +3166,7 @@
         },
         {
           "case": "920625-1.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [++ ) { pi = __builtin_va_arg ( args , point], before [) ; if ( pts [ i ]])"
+          "status": "passed"
         },
         {
           "case": "920710-1.c",
@@ -3247,13 +3229,12 @@
         },
         {
           "case": "920908-1.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [x ) ; X = __builtin_va_arg ( ap , T], before [) ; if ( X . A !=])"
+          "status": "passed"
         },
         {
           "case": "920908-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'f' (after [: 8 ; unsigned c : 24 ; } ;], before [f ( struct T t ) { struct])"
+          "reason": "undeclared object 'abort' (after [if ( f ( t ) != 0x11 ) abort], before [( ) ; exit ( 0 ) ;])"
         },
         {
           "case": "920909-1.c",
@@ -3262,8 +3243,7 @@
         },
         {
           "case": "920922-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'p' (after [exit ( int ) ; unsigned long * f (], before [p ) unsigned long * p ; {])"
+          "status": "passed"
         },
         {
           "case": "920929-1.c",
@@ -3316,8 +3296,7 @@
         },
         {
           "case": "921112-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'x' (after [x [ 2 ] , v ; void f (], before [x , v ) union u * x])"
+          "status": "passed"
         },
         {
           "case": "921113-1.c",
@@ -3326,8 +3305,7 @@
         },
         {
           "case": "921117-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strcpy' (after [void ) { cell . flag = 99 ; __builtin_strcpy], before [( cell . text , \"0123456789\" ) ;])"
+          "status": "passed"
         },
         {
           "case": "921123-1.c",
@@ -3393,7 +3371,7 @@
         {
           "case": "930111-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'main' (after [], before [main ( ) { if ( wwrite (])"
+          "reason": "undeclared object 'wwrite' (after [main ( ) { if ( wwrite], before [( ( long long ) 0 ) !=])"
         },
         {
           "case": "930123-1.c",
@@ -3406,7 +3384,7 @@
         {
           "case": "930208-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'f' (after [b1 , b0 ; } c ; } T ;], before [f ( T u ) { ++ u])"
+          "reason": "undeclared object 'abort' (after [0 ; if ( f ( u ) ) abort], before [( ) ; exit ( 0 ) ;])"
         },
         {
           "case": "930406-1.c",
@@ -3494,8 +3472,7 @@
         },
         {
           "case": "930622-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported WebAssembly ABI type"
+          "status": "passed"
         },
         {
           "case": "930628-1.c",
@@ -3509,7 +3486,7 @@
         {
           "case": "930702-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'fp' (after [], before [fp ( double a , int b )])"
+          "reason": "undeclared object 'abort' (after [( a != 33 || b != 11 ) abort], before [( ) ; } main ( ) {])"
         },
         {
           "case": "930713-1.c",
@@ -3533,7 +3510,7 @@
         {
           "case": "930818-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'f' (after [static double one = 1.0 ;], before [f ( ) { int colinear ; colinear])"
+          "reason": "undeclared object 'abort' (after [one == 0.0 ) ; if ( colinear ) abort], before [( ) ; return colinear ; } main])"
         },
         {
           "case": "930916-1.c",
@@ -3570,8 +3547,7 @@
         },
         {
           "case": "931004-10.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [) { x = __builtin_va_arg ( ap , struct tiny], before [) ; if ( x . c !=])"
+          "status": "passed"
         },
         {
           "case": "931004-11.c",
@@ -3579,8 +3555,7 @@
         },
         {
           "case": "931004-12.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [) { x = __builtin_va_arg ( ap , struct tiny], before [) ; if ( x . c !=])"
+          "status": "passed"
         },
         {
           "case": "931004-13.c",
@@ -3588,13 +3563,11 @@
         },
         {
           "case": "931004-14.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [) { x = __builtin_va_arg ( ap , struct tiny], before [) ; if ( x . c !=])"
+          "status": "passed"
         },
         {
           "case": "931004-2.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [) { x = __builtin_va_arg ( ap , struct tiny], before [) ; if ( x . c !=])"
+          "status": "passed"
         },
         {
           "case": "931004-3.c",
@@ -3602,8 +3575,7 @@
         },
         {
           "case": "931004-4.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [) { x = __builtin_va_arg ( ap , struct tiny], before [) ; if ( x . c !=])"
+          "status": "passed"
         },
         {
           "case": "931004-5.c",
@@ -3611,8 +3583,7 @@
         },
         {
           "case": "931004-6.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [) { x = __builtin_va_arg ( ap , struct tiny], before [) ; if ( x . c !=])"
+          "status": "passed"
         },
         {
           "case": "931004-7.c",
@@ -3620,8 +3591,7 @@
         },
         {
           "case": "931004-8.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [) { x = __builtin_va_arg ( ap , struct tiny], before [) ; if ( x . c !=])"
+          "status": "passed"
         },
         {
           "case": "931004-9.c",
@@ -3629,8 +3599,7 @@
         },
         {
           "case": "931005-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 's1' (after [{ char x ; } T ; T f (], before [s1 ) T s1 ; { T s1a])"
+          "status": "passed"
         },
         {
           "case": "931009-1.c",
@@ -3645,12 +3614,12 @@
         {
           "case": "931017-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'main' (after [int v ;], before [main ( ) { f ( ) ;])"
+          "reason": "undeclared object 'f' (after [int v ; main ( ) { f], before [( ) ; exit ( 0 ) ;])"
         },
         {
           "case": "931018-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'main' (after [[ 0x1000 ] ; extern const unsigned long v ;], before [main ( ) { f ( v )])"
+          "reason": "undeclared object 'f' (after [const unsigned long v ; main ( ) { f], before [( v ) ; f ( v )])"
         },
         {
           "case": "931031-1.c",
@@ -3678,7 +3647,7 @@
         {
           "case": "931208-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'f' (after [], before [f ( ) { unsigned long x ,])"
+          "reason": "undeclared object 'abort' (after [{ if ( f ( ) != 498 ) abort], before [( ) ; exit ( 0 ) ;])"
         },
         {
           "case": "931228-1.c",
@@ -3705,18 +3674,15 @@
         },
         {
           "case": "941015-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'value' (after [; void exit ( int ) ; int foo1 (], before [value ) long long value ; { register])"
+          "status": "passed"
         },
         {
           "case": "941021-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'pdbl' (after [( int ) ; double glob_dbl ; void f (], before [pdbl , value ) double * pdbl ;])"
+          "status": "passed"
         },
         {
           "case": "941025-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'x' (after [; void exit ( int ) ; long f (], before [x , y ) long x , y])"
+          "status": "passed"
         },
         {
           "case": "941031-1.c",
@@ -3725,12 +3691,12 @@
         {
           "case": "941101-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'f' (after [], before [f ( ) { int var = 7])"
+          "reason": "undeclared object 'abort' (after [{ if ( f ( ) != 1 ) abort], before [( ) ; exit ( 0 ) ;])"
         },
         {
           "case": "941110-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'f' (after [], before [f ( const int x ) { int])"
+          "reason": "undeclared object 'abort' (after [) { if ( f ( 0 ) ) abort], before [( ) ; exit ( 0 ) ;])"
         },
         {
           "case": "941202-1.c",
@@ -3745,12 +3711,12 @@
         {
           "case": "950322-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'f' (after [], before [f ( unsigned char * a ) {])"
+          "reason": "undeclared object 'abort' (after [if ( f ( a ) != 2 ) abort], before [( ) ; exit ( 0 ) ;])"
         },
         {
           "case": "950426-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'main' (after [; } s1 , * p1 ; int i ;], before [main ( ) { s1 . m1 =])"
+          "reason": "undeclared object 'func1' (after [1 ; p1 = & s1 ; if ( func1], before [( & p1 -> m1 ) == -])"
         },
         {
           "case": "950426-2.c",
@@ -3767,7 +3733,7 @@
         {
           "case": "950512-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'x' (after [unsigned f1 (], before [x ) { return ( ( unsigned )])"
+          "reason": "undeclared object 'abort' (after [~ ( unsigned ) 0 ) >> 1 ) abort], before [( ) ; if ( f1 ( 0])"
         },
         {
           "case": "950605-1.c",
@@ -3789,7 +3755,7 @@
         {
           "case": "950621-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'f' (after [int b ; struct s * dummy ; } ;], before [f ( struct s * sp ) {])"
+          "reason": "undeclared object 'abort' (after [( f ( & x ) == 0 ) abort], before [( ) ; exit ( 0 ) ;])"
         },
         {
           "case": "950628-1.c",
@@ -3851,18 +3817,16 @@
         },
         {
           "case": "960209-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'a' (after [a_ptr ; int yabba = 1 ; int f (], before [a , b ) unsigned char a ;])"
+          "status": "passed"
         },
         {
           "case": "960215-1.c",
-          "status": "translation rejected",
-          "reason": "extended floating static data on wasm32"
+          "status": "passed"
         },
         {
           "case": "960218-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'g' (after [int gl ;], before [g ( x ) { gl = x])"
+          "reason": "undeclared object 'abort' (after [) ; if ( gl != - 4 ) abort], before [( ) ; exit ( 0 ) ;])"
         },
         {
           "case": "960219-1.c",
@@ -3912,7 +3876,7 @@
         {
           "case": "960402-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'f' (after [], before [f ( signed long long int x )])"
+          "reason": "undeclared object 'abort' (after [if ( f ( 0 ) != 0 ) abort], before [( ) ; exit ( 0 ) ;])"
         },
         {
           "case": "960405-1.c",
@@ -3926,8 +3890,7 @@
         },
         {
           "case": "960419-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'x' (after [int ) ; static int i ; void check (], before [x ) int x ; { if (])"
+          "status": "passed"
         },
         {
           "case": "960419-2.c",
@@ -3940,8 +3903,7 @@
         },
         {
           "case": "960513-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'd' (after [void exit ( int ) ; long double f (], before [d , i ) long double d ;])"
+          "status": "passed"
         },
         {
           "case": "960521-1.c",
@@ -3950,8 +3912,7 @@
         },
         {
           "case": "960608-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'flags' (after [e : 1 ; } a_struct ; int foo (], before [flags ) a_struct * flags ; { return])"
+          "status": "passed"
         },
         {
           "case": "960801-1.c",
@@ -3968,8 +3929,7 @@
         },
         {
           "case": "960909-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'x' (after [; void exit ( int ) ; int ffs (], before [x ) int x ; { int bit])"
+          "status": "passed"
         },
         {
           "case": "961004-1.c",
@@ -3985,8 +3945,7 @@
         },
         {
           "case": "961026-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'arg' (after [; void exit ( int ) ; int test (], before [arg ) int arg ; { if (])"
+          "status": "passed"
         },
         {
           "case": "961112-1.c",
@@ -4033,8 +3992,7 @@
         },
         {
           "case": "970923-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'a' (after [; void exit ( int ) ; int ts (], before [a ) int a ; { if (])"
+          "status": "passed"
         },
         {
           "case": "980205.c",
@@ -4058,8 +4016,7 @@
         },
         {
           "case": "980506-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'p' (after [decision * next ; } ; static void clear_modes (], before [p ) register struct decision * p ;])"
+          "status": "passed"
         },
         {
           "case": "980506-2.c",
@@ -4068,7 +4025,7 @@
         {
           "case": "980506-3.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'pattern' (after [char lookup_table [ 257 ] ; static int build_lookup (], before [pattern ) unsigned char * pattern ; {])"
+          "reason": "incompatible function argument (after [; { int m ; m = __builtin_strlen ( pattern], before [) - 1 ; __builtin_memset ( lookup_table ,])"
         },
         {
           "case": "980526-1.c",
@@ -4081,8 +4038,7 @@
         },
         {
           "case": "980526-3.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'x' (after [; void exit ( int ) ; int compare (], before [x , y ) unsigned int x ;])"
+          "status": "passed"
         },
         {
           "case": "980602-1.c",
@@ -4380,8 +4336,7 @@
         },
         {
           "case": "align-2.c",
-          "status": "translation rejected",
-          "reason": "extended floating static data on wasm32"
+          "status": "passed"
         },
         {
           "case": "align-3.c",
@@ -4505,8 +4460,7 @@
         },
         {
           "case": "bswap-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__UINT32_TYPE__' (after [typedef], before [__UINT32_TYPE__ unsigned ; struct bitfield { unsigned char])"
+          "status": "passed"
         },
         {
           "case": "bswap-3.c",
@@ -4673,7 +4627,7 @@
         {
           "case": "builtins/printf.c",
           "status": "translation rejected",
-          "reason": "<suite>\\builtins\\printf.c: undeclared object '__builtin_printf' (after [) ; printf ( \"%s\" , \"hello world\\n\" ) ; __builtin_printf], before [( \"%s\\n\" , \"hello\" ) ; __builtin_putchar (])"
+          "reason": "<suite>\\builtins\\printf.c: undeclared object '__builtin_printf_unlocked' (after [( \"hello\" ) ; printf_unlocked ( \"\" ) ; __builtin_printf_unlocked], before [( \"\" ) ; printf_unlocked ( \"%s\" ,])"
         },
         {
           "case": "builtins/snprintf-chk.c",
@@ -4706,13 +4660,12 @@
         },
         {
           "case": "builtins/strcat.c",
-          "status": "translation rejected",
-          "reason": "<suite>\\builtins\\strcat.c: undeclared object '__builtin_strcat' (after [; } while ( 0 ) ; if ( __builtin_strcat], before [( dst , \"\" ) != dst ||])"
+          "status": "passed"
         },
         {
           "case": "builtins/strchr.c",
           "status": "translation rejected",
-          "reason": "<suite>\\builtins\\strchr.c: undeclared object '__builtin_strchr' (after [!= 0 ) abort ( ) ; if ( __builtin_strchr], before [( foo , 'o' ) != foo +])"
+          "reason": "<suite>\\builtins\\strchr.c: undeclared object '__builtin_index' (after [+ 4 ) abort ( ) ; if ( __builtin_index], before [( foo , 'o' ) != foo +])"
         },
         {
           "case": "builtins/strcmp.c",
@@ -4730,8 +4683,7 @@
         },
         {
           "case": "builtins/strcpy.c",
-          "status": "translation rejected",
-          "reason": "<suite>\\builtins\\strcpy.c: undeclared object '__builtin_strcpy' (after [9 ) ) abort ( ) ; if ( __builtin_strcpy], before [( p , \"abcde\" ) != p ||])"
+          "status": "passed"
         },
         {
           "case": "builtins/strcspn.c",
@@ -4757,8 +4709,7 @@
         },
         {
           "case": "builtins/strncat.c",
-          "status": "translation rejected",
-          "reason": "<suite>\\builtins\\strncat.c: undeclared object '__builtin_strncat' (after [; } while ( 0 ) ; if ( __builtin_strncat], before [( dst , \"\" , 100 ) !=])"
+          "status": "passed"
         },
         {
           "case": "builtins/strncmp-2.c",
@@ -4766,8 +4717,8 @@
         },
         {
           "case": "builtins/strncmp.c",
-          "status": "translation rejected",
-          "reason": "<suite>\\builtins\\strncmp.c: undeclared object '__builtin_strncmp' (after [+ 5 ) abort ( ) ; if ( __builtin_strncmp], before [( \"hello\" , \"a\" , 100 ) <=])"
+          "status": "execution failed",
+          "reason": "unreachable\n"
         },
         {
           "case": "builtins/strncpy-chk.c",
@@ -4776,8 +4727,7 @@
         },
         {
           "case": "builtins/strncpy.c",
-          "status": "translation rejected",
-          "reason": "<suite>\\builtins\\strncpy.c: undeclared object '__builtin_strncpy' (after [, sizeof ( dst ) ) ; if ( __builtin_strncpy], before [( dst , src , 4 ) !=])"
+          "status": "passed"
         },
         {
           "case": "builtins/strnlen.c",
@@ -4802,7 +4752,7 @@
         {
           "case": "builtins/strrchr.c",
           "status": "translation rejected",
-          "reason": "<suite>\\builtins\\strrchr.c: undeclared object '__builtin_strrchr' (after [!= 0 ) abort ( ) ; if ( __builtin_strrchr], before [( foo , 'o' ) != foo +])"
+          "reason": "<suite>\\builtins\\strrchr.c: undeclared object '__builtin_rindex' (after [+ 7 ) abort ( ) ; if ( __builtin_rindex], before [( foo , 'o' ) != foo +])"
         },
         {
           "case": "builtins/strspn.c",
@@ -4847,17 +4797,17 @@
         {
           "case": "cmpsf-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'feq' (after [{ void * iov_base ; size_t iov_len ; } ;], before [feq ( float x , float y )])"
+          "reason": "undeclared object 'abort' (after [arg0 , arg1 ) != * res ++ ) abort], before [( ) ; if ( fne ( arg0])"
         },
         {
           "case": "cmpsi-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'f1' (after [], before [f1 ( unsigned int x , unsigned int])"
+          "reason": "undeclared object 'dummy' (after [y ) { if ( x == 0 ) dummy], before [( ) ; x -= y ; if])"
         },
         {
           "case": "cmpsi-2.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'feq' (after [], before [feq ( int x , int y )])"
+          "reason": "undeclared object 'abort' (after [arg0 , arg1 ) != * res ++ ) abort], before [( ) ; if ( fne ( arg0])"
         },
         {
           "case": "comp-goto-1.c",
@@ -4926,8 +4876,7 @@
         },
         {
           "case": "conversion.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'u' (after [; void exit ( int ) ; float u2f (], before [u ) unsigned int u ; { return])"
+          "status": "passed"
         },
         {
           "case": "cvt-1.c",
@@ -4973,7 +4922,7 @@
         {
           "case": "divmod-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found 'div1' (after [], before [div1 ( signed char x ) { return])"
+          "reason": "undeclared object 'abort' (after [<< 7 ) ) != 1 << 7 ) abort], before [( ) ; if ( div2 ( -])"
         },
         {
           "case": "doloop-1.c",
@@ -5068,8 +5017,7 @@
         },
         {
           "case": "ieee/20011123-1.c",
-          "status": "translation rejected",
-          "reason": "main: unsupported wasm load width"
+          "status": "passed"
         },
         {
           "case": "ieee/20030331-1.c",
@@ -5541,8 +5489,7 @@
         },
         {
           "case": "memchr-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_printf' (after [0 ) ? ( void ) 0 : ( __builtin_printf], before [( \"assertion failed on line %i: %s\\n\" , 38 , \"memchr (\\\"\\\" + 1, 0, 0) == 0\" ) ,])"
+          "status": "passed"
         },
         {
           "case": "memcpy-1.c",
@@ -5589,8 +5536,7 @@
         },
         {
           "case": "mul-sext.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__INT64_TYPE__' (after [typedef], before [__INT64_TYPE__ int64_t ; typedef __INT32_TYPE__ int32_t ; __attribute__])"
+          "status": "passed"
         },
         {
           "case": "multdi-1.c",
@@ -5668,8 +5614,7 @@
         },
         {
           "case": "pending-4.c",
-          "status": "translation rejected",
-          "reason": "expected type, found 'x' (after [; void exit ( int ) ; void dummy (], before [x , y ) int * x ;])"
+          "status": "passed"
         },
         {
           "case": "postmod-1.c",
@@ -5681,8 +5626,7 @@
         },
         {
           "case": "pr101188.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__UINT8_TYPE__' (after [typedef], before [__UINT8_TYPE__ uint8_t ; typedef __UINT16_TYPE__ uint16_t ; typedef])"
+          "status": "passed"
         },
         {
           "case": "pr101335.c",
@@ -5730,7 +5674,7 @@
         {
           "case": "pr104604.c",
           "status": "translation rejected",
-          "reason": "expected type, found '_Complex' (after [__attribute__ ( ( noipa ) ) unsigned char foo (], before [_Complex unsigned c ) { unsigned char v])"
+          "reason": "expected an identifier, found '_Complex' (after [__attribute__ ( ( noipa ) ) unsigned char foo (], before [_Complex unsigned c ) { unsigned char v])"
         },
         {
           "case": "pr104814.c",
@@ -5956,8 +5900,7 @@
         },
         {
           "case": "pr15262-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_malloc' (after [> 0.0 ) g = 1 ; locp = __builtin_malloc], before [( sizeof ( * locp ) ) ;])"
+          "status": "passed"
         },
         {
           "case": "pr15262-2.c",
@@ -5969,8 +5912,7 @@
         },
         {
           "case": "pr15296.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__INTPTR_TYPE__' (after [void ) ; void exit ( int ) ; typedef], before [__INTPTR_TYPE__ intptr_t ; typedef intptr_t W ; union])"
+          "status": "passed"
         },
         {
           "case": "pr16790-1.c",
@@ -6079,18 +6021,15 @@
         },
         {
           "case": "pr22098-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__UINTPTR_TYPE__' (after [) ; extern void exit ( int ) ; typedef], before [__UINTPTR_TYPE__ uintptr_t ; int main ( void )])"
+          "status": "passed"
         },
         {
           "case": "pr22098-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__UINTPTR_TYPE__' (after [) ; extern void exit ( int ) ; typedef], before [__UINTPTR_TYPE__ uintptr_t ; int main ( void )])"
+          "status": "passed"
         },
         {
           "case": "pr22098-3.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__UINTPTR_TYPE__' (after [) ; extern void exit ( int ) ; typedef], before [__UINTPTR_TYPE__ uintptr_t ; int n = 0 ;])"
+          "status": "passed"
         },
         {
           "case": "pr22141-1.c",
@@ -6453,8 +6392,7 @@
         },
         {
           "case": "pr36765.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_malloc' (after [( int i ) { int * p = __builtin_malloc], before [( 4 * sizeof ( int ) )])"
+          "status": "passed"
         },
         {
           "case": "pr37102.c",
@@ -6762,8 +6700,7 @@
         },
         {
           "case": "pr44575.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [] ; arg = __builtin_va_arg ( ap , struct S], before [) ; break ; default : ++ fails])"
+          "status": "passed"
         },
         {
           "case": "pr44683.c",
@@ -6785,8 +6722,7 @@
         },
         {
           "case": "pr44942.c",
-          "status": "translation rejected",
-          "reason": "unsupported WebAssembly ABI type"
+          "status": "passed"
         },
         {
           "case": "pr45034.c",
@@ -7065,7 +7001,7 @@
         {
           "case": "pr55875.c",
           "status": "translation rejected",
-          "reason": "expected type, found 't' (after [[ 251 ] ; __attribute__ ( ( noinline ) )], before [t ( int i ) { if (])"
+          "reason": "undeclared object 'exit' (after [i ) { if ( i == 0 ) exit], before [( 0 ) ; if ( i >])"
         },
         {
           "case": "pr56051.c",
@@ -7182,8 +7118,7 @@
         },
         {
           "case": "pr58209.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__INTPTR_TYPE__' (after [extern void abort ( void ) ; typedef], before [__INTPTR_TYPE__ T ; T buf [ 1024 ]])"
+          "status": "passed"
         },
         {
           "case": "pr58277-1.c",
@@ -7649,7 +7584,7 @@
         {
           "case": "pr69691.c",
           "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strchr' (after [int fn ( int x ) { if ( __builtin_strchr], before [( u , x ) || x ==])"
+          "reason": "undeclared object 'asm' (after [[ z ] & 1 ) == 1 ) asm], before [( \"\" ) ; } int main (])"
         },
         {
           "case": "pr70005.c",
@@ -7696,7 +7631,7 @@
         {
           "case": "pr71083.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__extension__' (after [], before [__extension__ typedef __UINT32_TYPE__ uint32_t ; struct lock_chain {])"
+          "reason": "expected type, found '__extension__' (after [], before [__extension__ typedef unsigned int uint32_t ; struct lock_chain])"
         },
         {
           "case": "pr71335.c",
@@ -7709,8 +7644,7 @@
         },
         {
           "case": "pr71550.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_printf' (after [int i ; if ( h && i ) __builtin_printf], before [( \"%d%d\" , c , f ) ;])"
+          "status": "passed"
         },
         {
           "case": "pr71554.c",
@@ -7720,7 +7654,7 @@
         {
           "case": "pr71626-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__INTPTR_TYPE__' (after [typedef], before [__INTPTR_TYPE__ V __attribute__ ( ( __vector_size__ ( sizeof])"
+          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef long int V __attribute__ ( (], before [__vector_size__ ( sizeof ( long int ) )])"
         },
         {
           "case": "pr71626-2.c",
@@ -7781,8 +7715,7 @@
         },
         {
           "case": "pr78586.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_sprintf' (after [a [ 30 ] ; unsigned long b = __builtin_sprintf], before [( a , \"%lu\" , x ) ;])"
+          "status": "passed"
         },
         {
           "case": "pr78617.c",
@@ -7825,13 +7758,11 @@
         },
         {
           "case": "pr79286.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_printf' (after [; b < 4 ; b ++ ) { __builtin_printf], before [( \"%d\\n\" , b , e ) ;])"
+          "status": "passed"
         },
         {
           "case": "pr79327.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_sprintf' (after [; char buf [ 64 ] ; if ( __builtin_sprintf], before [( buf , \"%#hho\" , a ) !=])"
+          "status": "passed"
         },
         {
           "case": "pr79354.c",
@@ -7902,8 +7833,7 @@
         },
         {
           "case": "pr81913.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__UINT8_TYPE__' (after [typedef], before [__UINT8_TYPE__ u8 ; typedef __UINT32_TYPE__ u32 ; static])"
+          "status": "passed"
         },
         {
           "case": "pr82192.c",
@@ -7941,8 +7871,7 @@
         },
         {
           "case": "pr83362.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__UINT8_TYPE__' (after [typedef], before [__UINT8_TYPE__ u8 ; typedef __UINT32_TYPE__ u32 ; u32])"
+          "status": "passed"
         },
         {
           "case": "pr83383.c",
@@ -7959,13 +7888,12 @@
         },
         {
           "case": "pr84339.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_malloc' (after [main ( ) { struct S * p = __builtin_malloc], before [( sizeof ( struct S ) + 16])"
+          "status": "passed"
         },
         {
           "case": "pr84478.c",
           "status": "translation rejected",
-          "reason": "undeclared object '__builtin_malloc' (after [; } int main ( ) { strpool = __builtin_malloc], before [( 4000 ) ; if ( ! strpool])"
+          "reason": "undeclared object 'asm' (after [; if ( ! strpool ) return 0 ; asm], before [volatile ( \"\" : : : \"memory\" )])"
         },
         {
           "case": "pr84521.c",
@@ -8037,8 +7965,7 @@
         },
         {
           "case": "pr86528.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strcpy' (after [__builtin_memcpy ( buf , data , len ) ; __builtin_strcpy], before [( buf + len , & appended [])"
+          "status": "passed"
         },
         {
           "case": "pr86659-1.c",
@@ -8113,7 +8040,7 @@
         {
           "case": "pr90025.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__UINT32_TYPE__' (after [} __attribute__ ( ( noipa ) ) void foo (], before [__UINT32_TYPE__ x ) { char s [ 32])"
+          "reason": "undeclared object '__builtin_bswap32' (after [int * ) s ) [ 2 ] = __builtin_bswap32], before [( x ) ; bar ( s )])"
         },
         {
           "case": "pr90311.c",
@@ -8178,8 +8105,7 @@
         },
         {
           "case": "pr93249.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strncpy' (after [2 ] = { 0x00 , 0x11 } ; __builtin_strncpy], before [( & b [ 2 ] , d])"
+          "status": "passed"
         },
         {
           "case": "pr93402.c",
@@ -8407,8 +8333,7 @@
         },
         {
           "case": "regstack-1.c",
-          "status": "translation rejected",
-          "reason": "extended floating static data on wasm32"
+          "status": "passed"
         },
         {
           "case": "restrict-1.c",
@@ -8417,8 +8342,7 @@
         },
         {
           "case": "return-addr.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__UINTPTR_TYPE__' (after [typedef], before [__UINTPTR_TYPE__ uintptr_t ; __attribute__ ( ( noclone ,])"
+          "status": "passed"
         },
         {
           "case": "scal-to-vec1.c",
@@ -8487,18 +8411,15 @@
         },
         {
           "case": "stdarg-1.c",
-          "status": "translation rejected",
-          "reason": "bar: unsupported wasm load width"
+          "status": "passed"
         },
         {
           "case": "stdarg-2.c",
-          "status": "translation rejected",
-          "reason": "foo: unsupported wasm load width"
+          "status": "passed"
         },
         {
           "case": "stdarg-3.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [0 ) s1 = __builtin_va_arg ( ap , struct S1], before [) ; __builtin_va_end ( ap ) ; }])"
+          "status": "passed"
         },
         {
           "case": "stdarg-4.c",
@@ -8520,8 +8441,7 @@
         },
         {
           "case": "strcpy-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strcpy' (after [; void f ( char * a ) { __builtin_strcpy], before [( a , \"Hi!THE\" ) ; } int])"
+          "status": "passed"
         },
         {
           "case": "strct-pack-1.c",
@@ -8545,13 +8465,11 @@
         },
         {
           "case": "strct-stdarg-1.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [) { x = __builtin_va_arg ( ap , struct tiny], before [) ; if ( x . c !=])"
+          "status": "passed"
         },
         {
           "case": "strct-varg-1.c",
-          "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [) ; va_values = __builtin_va_arg ( va , struct s], before [) ; if ( va_values . x !=])"
+          "status": "passed"
         },
         {
           "case": "string-opt-17.c",
@@ -8571,13 +8489,11 @@
         },
         {
           "case": "strlen-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_printf' (after [1 ) ? ( void ) 0 : ( __builtin_printf], before [( \"assertion on line %i: %s\\n\" , 19 , \"strlen (a[v0]) == 1\" ) ,])"
+          "status": "passed"
         },
         {
           "case": "strlen-3.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_printf' (after [1 ) ? ( void ) 0 : ( __builtin_printf], before [( \"assertion on line %i: %s\\n\" , 38 , \"strlen (a[0][0]) == 1\" ) ,])"
+          "status": "passed"
         },
         {
           "case": "strlen-4.c",
@@ -8585,18 +8501,15 @@
         },
         {
           "case": "strlen-5.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_printf' (after [( n == 5 ) ? 0 : ( __builtin_printf], before [( \"line %i: strlen (%s = \\\"%s\\\")\" \" == %u failed\\n\" , 35 , \"ca[0]\" ,])"
+          "status": "passed"
         },
         {
           "case": "strlen-6.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_printf' (after [( _n == 2 ) ? 0 : ( __builtin_printf], before [( \"line %i: strlen ((%s) = (\\\"%s\\\"))\" \" == %u failed\\n\" , 35 , \"i0 ? \\\"1\\\" : ca[0]\" ,])"
+          "status": "passed"
         },
         {
           "case": "strlen-7.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strcpy' (after [* d , const char * s ) { __builtin_strcpy], before [( d , s ) ; } struct])"
+          "status": "passed"
         },
         {
           "case": "strncmp-1.c",
@@ -8744,13 +8657,11 @@
         },
         {
           "case": "va-arg-5.c",
-          "status": "translation rejected",
-          "reason": "va_long_double: unsupported wasm load width"
+          "status": "passed"
         },
         {
           "case": "va-arg-6.c",
-          "status": "translation rejected",
-          "reason": "f: unsupported wasm load width"
+          "status": "passed"
         },
         {
           "case": "va-arg-7.c",
@@ -8769,7 +8680,7 @@
         {
           "case": "va-arg-pack-1.c",
           "status": "translation rejected",
-          "reason": "va_arg requires a supported scalar type (after [) ; a = __builtin_va_arg ( ap , struct A], before [) ; if ( __builtin_memcmp ( a .])"
+          "reason": "external inline definitions unsupported (after [( void ) { return 6 ; } extern inline], before [__attribute__ ( ( always_inline , gnu_inline ) )])"
         },
         {
           "case": "va-arg-trap-1.c",

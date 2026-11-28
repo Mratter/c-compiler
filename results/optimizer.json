@@ -1,0 +1,117 @@
+{
+  "source": "tests/optimizer/passes.c",
+  "source_sha256": "575b2302fdd21a56a6e249096d830a7185433d46e97abd54874c50a68e156152",
+  "expected": "1580371968\n",
+  "reference": "gcc -O2",
+  "variants": [
+    {
+      "disabled": null,
+      "flags": [
+        "-O2"
+      ],
+      "text_bytes": 733,
+      "ns": [
+        1392688,
+        2256970,
+        1345562,
+        1312917,
+        1334441,
+        1507981,
+        1369730
+      ],
+      "median_ns": 1369730
+    },
+    {
+      "disabled": "constants",
+      "flags": [
+        "-O2",
+        "--disable-ssa=constants"
+      ],
+      "text_bytes": 916,
+      "ns": [
+        1755634,
+        1488994,
+        1472916,
+        1495889,
+        2338776,
+        1476929,
+        2407186
+      ],
+      "median_ns": 1495889
+    },
+    {
+      "disabled": "copies",
+      "flags": [
+        "-O2",
+        "--disable-ssa=copies"
+      ],
+      "text_bytes": 968,
+      "ns": [
+        2844375,
+        2732533,
+        2557515,
+        2517765,
+        2585328,
+        2586208,
+        2554002
+      ],
+      "median_ns": 2585328
+    },
+    {
+      "disabled": "numbering",
+      "flags": [
+        "-O2",
+        "--disable-ssa=numbering"
+      ],
+      "text_bytes": 736,
+      "ns": [
+        1623670,
+        1413508,
+        1477809,
+        1386208,
+        1374978,
+        1382762,
+        1416195
+      ],
+      "median_ns": 1413508
+    },
+    {
+      "disabled": "dead",
+      "flags": [
+        "-O2",
+        "--disable-ssa=dead"
+      ],
+      "text_bytes": 776,
+      "ns": [
+        1727644,
+        1689469,
+        1618890,
+        1678695,
+        1562479,
+        1634335,
+        1647377
+      ],
+      "median_ns": 1647377
+    },
+    {
+      "disabled": "registers",
+      "flags": [
+        "-O2",
+        "--disable-ssa=registers"
+      ],
+      "text_bytes": 783,
+      "ns": [
+        1764648,
+        1392059,
+        1305099,
+        1332787,
+        1343938,
+        1358038,
+        1373246
+      ],
+      "median_ns": 1358038
+    }
+  ],
+  "compiler_sha256": "16c437e8e41e44d704c9b21ab31cc92552561d00e34c5deb45c51e91918d7999",
+  "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82"
+}
