@@ -6,7 +6,7 @@
     "/usr/include/x86_64-linux-gnu",
     "/usr/include"
   ],
-  "compiler_sha256": "16c437e8e41e44d704c9b21ab31cc92552561d00e34c5deb45c51e91918d7999",
+  "compiler_sha256": "89212f7efce15cfd67d6f755d169d4bb278e11bbb9fc3b20e5b5c57bd1d52c9a",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "sources": [
     {
@@ -24,14 +24,22 @@
   ],
   "regressions": {
     "name": "regressions",
-    "passed": 21,
-    "total": 21,
+    "passed": 29,
+    "total": 29,
     "counts": {
-      "passed": 21
+      "passed": 29
     },
     "cases": [
       {
         "case": "bit_fields.c",
+        "status": "passed"
+      },
+      {
+        "case": "bitfield_promotion.c",
+        "status": "passed"
+      },
+      {
+        "case": "complex.c",
         "status": "passed"
       },
       {
@@ -51,6 +59,10 @@
         "status": "passed"
       },
       {
+        "case": "floating_ssa.c",
+        "status": "passed"
+      },
+      {
         "case": "fourth_argument.c",
         "status": "passed"
       },
@@ -63,6 +75,14 @@
         "status": "passed"
       },
       {
+        "case": "gnu_attributes.c",
+        "status": "passed"
+      },
+      {
+        "case": "gnu_builtins.c",
+        "status": "passed"
+      },
+      {
         "case": "headers.c",
         "status": "passed"
       },
@@ -72,6 +92,10 @@
       },
       {
         "case": "integers.c",
+        "status": "passed"
+      },
+      {
+        "case": "label_values.c",
         "status": "passed"
       },
       {
@@ -107,7 +131,15 @@
         "status": "passed"
       },
       {
+        "case": "variable_arrays.c",
+        "status": "passed"
+      },
+      {
         "case": "variadic.c",
+        "status": "passed"
+      },
+      {
+        "case": "vectors.c",
         "status": "passed"
       },
       {
@@ -119,11 +151,11 @@
   "suites": [
     {
       "name": "c-testsuite",
-      "passed": 217,
+      "passed": 219,
       "total": 220,
       "counts": {
-        "passed": 217,
-        "translation rejected": 3
+        "passed": 219,
+        "translation rejected": 1
       },
       "cases": [
         {
@@ -953,8 +985,7 @@
         },
         {
           "case": "00207.c",
-          "status": "translation rejected",
-          "reason": "expected integer constant expression (after [f1 ( int argc ) { char test [ argc], before [] ; if ( 0 ) label :])"
+          "status": "passed"
         },
         {
           "case": "00208.c",
@@ -990,8 +1021,7 @@
         },
         {
           "case": "00216.c",
-          "status": "translation rejected",
-          "reason": "empty record unsupported (after [typedef unsigned char u8 ; typedef struct { }], before [empty_s ; struct contains_empty { u8 a ;])"
+          "status": "passed"
         },
         {
           "case": "00217.c",
@@ -1013,14 +1043,14 @@
     },
     {
       "name": "gcc-execute",
-      "passed": 1146,
+      "passed": 1553,
       "total": 1779,
       "counts": {
-        "execution failed": 18,
-        "link failed": 8,
-        "passed": 1146,
-        "translation rejected": 355,
-        "unsupported harness": 252
+        "execution failed": 35,
+        "link failed": 11,
+        "passed": 1553,
+        "translation rejected": 99,
+        "unsupported harness": 81
       },
       "cases": [
         {
@@ -1096,8 +1126,7 @@
         },
         {
           "case": "20000412-3.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'f' (after ['0' ; xxx . y = 0xf ; return f], before [( xxx , xxx ) ; } int])"
+          "status": "passed"
         },
         {
           "case": "20000412-4.c",
@@ -1209,8 +1238,7 @@
         },
         {
           "case": "20000717-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "20000717-4.c",
@@ -1246,8 +1274,7 @@
         },
         {
           "case": "20000801-3.c",
-          "status": "translation rejected",
-          "reason": "empty record unsupported (after [void exit ( int ) ; typedef struct { }], before [empty ; typedef struct { int i ;])"
+          "status": "passed"
         },
         {
           "case": "20000801-4.c",
@@ -1272,7 +1299,7 @@
         {
           "case": "20000822-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target trampolines"
+          "reason": "requires trampolines"
         },
         {
           "case": "20000910-1.c",
@@ -1297,13 +1324,11 @@
         },
         {
           "case": "20001009-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [; b -- ) { c = 1 ; asm], before [( \"\" : : \"r\" ( c )])"
+          "status": "passed"
         },
         {
           "case": "20001011-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__FUNCTION__' (after [main ( void ) { if ( foo ( __FUNCTION__], before [) ) abort ( ) ; return 0])"
+          "status": "passed"
         },
         {
           "case": "20001013-1.c",
@@ -1337,7 +1362,7 @@
         {
           "case": "20001101.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target untyped_assembly"
+          "reason": "requires untyped_assembly"
         },
         {
           "case": "20001108-1.c",
@@ -1353,8 +1378,7 @@
         },
         {
           "case": "20001121-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "passed"
         },
         {
           "case": "20001124-1.c",
@@ -1406,13 +1430,12 @@
         },
         {
           "case": "20010119-1.c",
-          "status": "translation rejected",
-          "reason": "external inline definitions unsupported (after [void baz ( unsigned x ) { } extern inline], before [void foo ( int a , int b])"
+          "status": "passed"
         },
         {
           "case": "20010122-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if \"requires frame pointers\" { *-*-* } \"-fomit-frame-pointer\" \"\""
+          "reason": "requires return_address"
         },
         {
           "case": "20010123-1.c",
@@ -1420,8 +1443,7 @@
         },
         {
           "case": "20010129-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-mtune=i686\" { target { { i?86-*-* x86_64-*-* } && ia32 } }"
+          "status": "passed"
         },
         {
           "case": "20010206-1.c",
@@ -1430,7 +1452,7 @@
         {
           "case": "20010209-1.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression (after [int foo ( void ) { int x [ b], before [] ; int bar ( int t [])"
+          "reason": "expected ';', found '{' (after [; int bar ( int t [ b ] )], before [{ int i ; for ( i =])"
         },
         {
           "case": "20010221-1.c",
@@ -1487,8 +1509,7 @@
         },
         {
           "case": "20010605-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__complex__' (after [baz ( ) ; int main ( ) { __complex__], before [double x ; __complex__ float y ; __complex__])"
+          "status": "passed"
         },
         {
           "case": "20010711-1.c",
@@ -1504,13 +1525,11 @@
         },
         {
           "case": "20010904-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [int a ; int b ; } __attribute__ ( (], before [aligned ( 32 ) ) ) X ;])"
+          "status": "passed"
         },
         {
           "case": "20010904-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [int a ; int b ; } __attribute__ ( (], before [aligned ( 32 ) ) ) X ;])"
+          "status": "passed"
         },
         {
           "case": "20010910-1.c",
@@ -1522,8 +1541,7 @@
         },
         {
           "case": "20010924-1.c",
-          "status": "translation rejected",
-          "reason": "initializing flexible array member unsupported (after [a3p [ ] ; } a3 = { 'o' ,], before [\"wx\" } ; struct { char a4c ;])"
+          "status": "passed"
         },
         {
           "case": "20010925-1.c",
@@ -1531,8 +1549,7 @@
         },
         {
           "case": "20011008-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "20011019-1.c",
@@ -1597,8 +1614,7 @@
         },
         {
           "case": "20020107-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "passed"
         },
         {
           "case": "20020108-1.c",
@@ -1658,8 +1674,7 @@
         },
         {
           "case": "20020227-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__complex__' (after [void ) ; void exit ( int ) ; typedef], before [__complex__ float cf ; struct x { char])"
+          "status": "passed"
         },
         {
           "case": "20020307-1.c",
@@ -1667,8 +1682,7 @@
         },
         {
           "case": "20020314-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'alloca' (after [; y = c * d ; p = alloca], before [( 16 ) ; f ( p ,])"
+          "status": "passed"
         },
         {
           "case": "20020320-1.c",
@@ -1696,8 +1710,7 @@
         },
         {
           "case": "20020404-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"pointers can be truncated\" { m32c-*-* }"
+          "status": "passed"
         },
         {
           "case": "20020406-1.c",
@@ -1705,13 +1718,12 @@
         },
         {
           "case": "20020411-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__complex__' (after [void ) ; extern void exit ( int ) ;], before [__complex__ float foo ( void ) { __complex__])"
+          "status": "passed"
         },
         {
           "case": "20020412-1.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression (after [, ... ) { struct { char x [ size], before [] ; } d ; va_list ap ;])"
+          "reason": "variably modified member (after [... ) { struct { char x [ size ]], before [; } d ; va_list ap ; int])"
         },
         {
           "case": "20020413-1.c",
@@ -1719,8 +1731,7 @@
         },
         {
           "case": "20020418-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_trap' (after [p -> a < 52 , 0 ) ) __builtin_trap], before [( ) ; top : p -> a])"
+          "status": "passed"
         },
         {
           "case": "20020423-1.c",
@@ -1752,8 +1763,7 @@
         },
         {
           "case": "20020529-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"PTX assembler bug\" { nvptx-*-* } { \"-O0\" } { \"\" }"
+          "status": "passed"
         },
         {
           "case": "20020611-1.c",
@@ -1778,7 +1788,7 @@
         {
           "case": "20020720-1.c",
           "status": "link failed",
-          "reason": "/usr/bin/ld: unit0.o: in function `foo':\n(.text+0x8e): undefined reference to `link_error'\ncollect2: error: ld returned 1 exit status"
+          "reason": "/usr/bin/ld: unit0.o: in function `foo':\n(.text+0x72): undefined reference to `link_error'\ncollect2: error: ld returned 1 exit status"
         },
         {
           "case": "20020805-1.c",
@@ -1790,8 +1800,7 @@
         },
         {
           "case": "20020819-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [= ccp_bad != 0 ; if ( k ) abort], before [( ) ; } exit ( 0 )])"
+          "status": "passed"
         },
         {
           "case": "20020904-1.c",
@@ -1884,8 +1893,7 @@
         },
         {
           "case": "20030109-1.c",
-          "status": "translation rejected",
-          "reason": "initializing flexible array member unsupported (after [x = { . b = 40 , . z], before [= { } } ; int main (])"
+          "status": "passed"
         },
         {
           "case": "20030117-1.c",
@@ -1901,8 +1909,8 @@
         },
         {
           "case": "20030125-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-weak \"\""
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "20030128-1.c",
@@ -1914,13 +1922,12 @@
         },
         {
           "case": "20030209-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-stack-size \"8*100*100\""
+          "status": "passed"
         },
         {
           "case": "20030216-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"requires higher optimization\" { *-*-* } \"-O1\" \"\""
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `main':\n(.text+0x3c): undefined reference to `link_error'\ncollect2: error: ld returned 1 exit status"
         },
         {
           "case": "20030218-1.c",
@@ -1932,8 +1939,7 @@
         },
         {
           "case": "20030222-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"asm requires register allocation\" { nvptx-*-* }"
+          "status": "passed"
         },
         {
           "case": "20030224-2.c",
@@ -1954,12 +1960,11 @@
         {
           "case": "20030323-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target return_address"
+          "reason": "requires return_address"
         },
         {
           "case": "20030330-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_constant_p' (after [500 ; delay_time += delay ) { if ( __builtin_constant_p], before [( delay ) ) link_error ( ) ;])"
+          "status": "passed"
         },
         {
           "case": "20030401-1.c",
@@ -2018,7 +2023,7 @@
         {
           "case": "20030811-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target return_address"
+          "reason": "requires return_address"
         },
         {
           "case": "20030821-1.c",
@@ -2042,8 +2047,7 @@
         },
         {
           "case": "20030910-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__complex' (after [( int ) ; int main ( ) { __complex], before [double dc ; double * dp = &])"
+          "status": "passed"
         },
         {
           "case": "20030913-1.c",
@@ -2084,8 +2088,7 @@
         },
         {
           "case": "20031012-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "20031020-1.c",
@@ -2105,8 +2108,7 @@
         },
         {
           "case": "20031211-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'foo' (after [a a ; a . bitfield = 131 ; foo], before [( a . bitfield ) ; exit (])"
+          "status": "passed"
         },
         {
           "case": "20031214-1.c",
@@ -2130,13 +2132,11 @@
         },
         {
           "case": "20040223-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [y ) { if ( y != 1234 ) abort], before [( ) ; } int main ( )])"
+          "status": "passed"
         },
         {
           "case": "20040302-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "passed"
         },
         {
           "case": "20040307-1.c",
@@ -2145,7 +2145,7 @@
         {
           "case": "20040308-1.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression (after [n ) { struct S { int i [ n], before [] ; unsigned int b : 1 ;])"
+          "reason": "variably modified member (after [) { struct S { int i [ n ]], before [; unsigned int b : 1 ; int])"
         },
         {
           "case": "20040309-1.c",
@@ -2194,12 +2194,12 @@
         {
           "case": "20040411-1.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression (after [j ) { typedef int c [ i + 2], before [] ; int x [ 10 ] ,])"
+          "reason": "variably modified typedef unsupported (after [) { typedef int c [ i + 2 ]], before [; int x [ 10 ] , y])"
         },
         {
           "case": "20040423-1.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression (after [{ typedef struct { int c [ i + 2], before [] ; } c ; int x [])"
+          "reason": "variably modified member (after [typedef struct { int c [ i + 2 ]], before [; } c ; int x [ 10])"
         },
         {
           "case": "20040520-1.c",
@@ -2208,8 +2208,7 @@
         },
         {
           "case": "20040625-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [* next ; } ; struct s * __attribute__ (], before [( noinline ) ) maybe_next ( struct s])"
+          "status": "passed"
         },
         {
           "case": "20040629-1.c",
@@ -2241,28 +2240,23 @@
         },
         {
           "case": "20040709-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_classify_type' (after [p ++ = myrnd ( ) ; if ( __builtin_classify_type], before [( sA . l ) == 8 )])"
+          "status": "passed"
         },
         {
           "case": "20040709-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_classify_type' (after [p ++ = myrnd ( ) ; if ( __builtin_classify_type], before [( sA . l ) == 8 )])"
+          "status": "passed"
         },
         {
           "case": "20040709-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-fno-common\""
+          "status": "passed"
         },
         {
           "case": "20040805-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-stack-size \"0x12000\""
+          "status": "passed"
         },
         {
           "case": "20040811-1.c",
-          "status": "translation rejected",
-          "reason": "expected integer constant expression (after [: ; int x [ n % 1000 + 1], before [] ; x [ 0 ] = 1])"
+          "status": "passed"
         },
         {
           "case": "20040820-1.c",
@@ -2286,8 +2280,7 @@
         },
         {
           "case": "20041019-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [10 ) ; if ( x == 12 ) abort], before [( ) ; x = test_store_copy_prop ( 9])"
+          "status": "passed"
         },
         {
           "case": "20041112-1.c",
@@ -2300,12 +2293,12 @@
         {
           "case": "20041114-1.c",
           "status": "link failed",
-          "reason": "/usr/bin/ld: unit0.o: in function `foo':\n(.text+0xc9): undefined reference to `link_failure'\ncollect2: error: ld returned 1 exit status"
+          "reason": "/usr/bin/ld: unit0.o: in function `foo':\n(.text+0xac): undefined reference to `link_failure'\ncollect2: error: ld returned 1 exit status"
         },
         {
           "case": "20041124-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '_Complex' (after [; void exit ( int ) ; struct s {], before [_Complex unsigned short x ; } ; struct])"
+          "reason": "complex integer types unsupported (after [( int ) ; struct s { _Complex unsigned short], before [x ; } ; struct s gs =])"
         },
         {
           "case": "20041126-1.c",
@@ -2314,7 +2307,7 @@
         {
           "case": "20041201-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '_Complex' (after [typedef struct {], before [_Complex char a ; _Complex char b ;])"
+          "reason": "complex integer types unsupported (after [typedef struct { _Complex char], before [a ; _Complex char b ; } Scc2])"
         },
         {
           "case": "20041210-1.c",
@@ -2330,8 +2323,7 @@
         },
         {
           "case": "20041214-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target indirect_jumps"
+          "status": "passed"
         },
         {
           "case": "20041218-1.c",
@@ -2340,7 +2332,7 @@
         {
           "case": "20041218-2.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression (after [n ) { struct s { char b [ n], before [] ; } __attribute__ ( ( packed )])"
+          "reason": "variably modified member (after [) { struct s { char b [ n ]], before [; } __attribute__ ( ( packed ) )])"
         },
         {
           "case": "20050104-1.c",
@@ -2352,8 +2344,7 @@
         },
         {
           "case": "20050107-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'mode' (after [void ) ; struct S { B __attribute__ ( (], before [mode ( byte ) ) ) a ;])"
+          "status": "passed"
         },
         {
           "case": "20050111-1.c",
@@ -2361,18 +2352,16 @@
         },
         {
           "case": "20050119-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'mode' (after [} E ; struct S { E __attribute__ ( (], before [mode ( __byte__ ) ) ) a ;])"
+          "status": "passed"
         },
         {
           "case": "20050119-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'mode' (after [} E ; struct S { E __attribute__ ( (], before [mode ( __byte__ ) ) ) a ;])"
+          "status": "passed"
         },
         {
           "case": "20050121-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '_Complex' (after [long long llong ; __attribute__ ( ( pure ) )], before [_Complex float foo_float ( int x ) {])"
+          "reason": "complex integer types unsupported (after [; } __attribute__ ( ( pure ) ) _Complex char], before [foo_char ( int x ) { _Complex char])"
         },
         {
           "case": "20050124-1.c",
@@ -2388,8 +2377,7 @@
         },
         {
           "case": "20050203-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [} static void bar ( int x ) { asm], before [( \"\" ) ; } int main (])"
+          "status": "passed"
         },
         {
           "case": "20050215-1.c",
@@ -2405,18 +2393,15 @@
         },
         {
           "case": "20050316-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [( void ) ; typedef int V2SI __attribute__ ( (], before [vector_size ( 8 ) ) ) ; typedef])"
+          "status": "passed"
         },
         {
           "case": "20050316-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-mno-mmx -Wno-psabi\" { target { x86_64-*-* i?86-*-* } }"
+          "status": "passed"
         },
         {
           "case": "20050316-3.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [( void ) ; typedef int V2SI __attribute__ ( (], before [vector_size ( 8 ) ) ) ; typedef])"
+          "status": "passed"
         },
         {
           "case": "20050410-1.c",
@@ -2432,13 +2417,11 @@
         },
         {
           "case": "20050604-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-mno-mmx\" { target { x86_64-*-* i?86-*-* } }"
+          "status": "passed"
         },
         {
           "case": "20050607-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [( void ) ; typedef int V2SI __attribute__ ( (], before [vector_size ( 8 ) ) ) ; int])"
+          "status": "passed"
         },
         {
           "case": "20050613-1.c",
@@ -2463,7 +2446,7 @@
         {
           "case": "20051012-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target untyped_assembly"
+          "reason": "requires untyped_assembly"
         },
         {
           "case": "20051021-1.c",
@@ -2511,8 +2494,7 @@
         },
         {
           "case": "20060420-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [( void ) ; typedef float v4flt __attribute__ ( (], before [vector_size ( 16 ) ) ) ; void])"
+          "status": "passed"
         },
         {
           "case": "20060905-1.c",
@@ -2532,13 +2514,11 @@
         },
         {
           "case": "20060930-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [. t ) ) ; } void * __attribute__ (], before [( noinline ) ) bar ( void *])"
+          "status": "passed"
         },
         {
           "case": "20061031-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [) ) void ff ( int i ) { asm], before [volatile ( \"\" ) ; } __attribute__ (])"
+          "status": "passed"
         },
         {
           "case": "20061101-1.c",
@@ -2550,8 +2530,8 @@
         },
         {
           "case": "20061220-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"asm statements do not work as expected\" { rl78-*-* }"
+          "status": "translation rejected",
+          "reason": "expected ';', found '{' (after [int x = 0 ; void nested ( void )], before [{ x = 254 ; } nested (])"
         },
         {
           "case": "20070201-1.c",
@@ -2579,8 +2559,7 @@
         },
         {
           "case": "20070614-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '_Complex' (after [extern void abort ( void ) ;], before [_Complex v = 3.0 + 1.0iF ; void])"
+          "status": "passed"
         },
         {
           "case": "20070623-1.c",
@@ -2597,7 +2576,7 @@
         {
           "case": "20070919-1.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression (after [y ) { struct S { char w [ y], before [] ; } * p = x ,])"
+          "reason": "variably modified member (after [) { struct S { char w [ y ]], before [; } * p = x , a])"
         },
         {
           "case": "20071011-1.c",
@@ -2605,8 +2584,7 @@
         },
         {
           "case": "20071018-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [foo ) ) ; } struct foo * __attribute__ (], before [( noinline , noclone ) ) foo (])"
+          "status": "passed"
         },
         {
           "case": "20071029-1.c",
@@ -2622,8 +2600,7 @@
         },
         {
           "case": "20071120-1.c",
-          "status": "translation rejected",
-          "reason": "empty record unsupported (after [* base ; } ; typedef struct deferred_access_check { }], before [VEC_deferred_access_check_gc ; typedef struct deferred_access { VEC_deferred_access_check_gc *])"
+          "status": "passed"
         },
         {
           "case": "20071202-1.c",
@@ -2635,13 +2612,11 @@
         },
         {
           "case": "20071210-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "passed"
         },
         {
           "case": "20071211-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__asm__' (after [= ( 1 << 24 ) - 1 ; __asm__], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "20071213-1.c",
@@ -2657,13 +2632,11 @@
         },
         {
           "case": "20071220-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "passed"
         },
         {
           "case": "20071220-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "passed"
         },
         {
           "case": "20080117-1.c",
@@ -2671,8 +2644,7 @@
         },
         {
           "case": "20080122-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [; i < len ; i ++ ) { asm], before [( \"\" ) ; in_buf [ 2 *])"
+          "status": "passed"
         },
         {
           "case": "20080222-1.c",
@@ -2688,8 +2660,7 @@
         },
         {
           "case": "20080502-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_signbit' (after [) foo ( long double x ) { return __builtin_signbit], before [( x ) ? 3.1415926535897932384626433832795029L : 0.0 ;])"
+          "status": "passed"
         },
         {
           "case": "20080506-1.c",
@@ -2745,13 +2716,11 @@
         },
         {
           "case": "20090113-2.c",
-          "status": "translation rejected",
-          "reason": "empty record unsupported (after [struct obstack { }], before [; struct bitmap_head_def ; typedef struct bitmap_head_def *])"
+          "status": "passed"
         },
         {
           "case": "20090113-3.c",
-          "status": "translation rejected",
-          "reason": "empty record unsupported (after [struct obstack { }], before [; struct bitmap_head_def ; typedef struct bitmap_head_def *])"
+          "status": "passed"
         },
         {
           "case": "20090207-1.c",
@@ -2813,12 +2782,11 @@
         {
           "case": "20101011-1.c",
           "status": "unsupported harness",
-          "reason": "dg-options \"-fnon-call-exceptions\""
+          "reason": "dg-additional-options \"-DSIGNAL_SUPPRESS\" { target { ! signal } }"
         },
         {
           "case": "20101013-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [abort ( void ) ; static void * __attribute__ (], before [( noinline , noclone ) ) get_addr_base_and_unit_offset (])"
+          "status": "passed"
         },
         {
           "case": "20101025-1.c",
@@ -2834,8 +2802,7 @@
         },
         {
           "case": "20111212-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [{ unsigned int sec ; } sent __attribute__ ( (], before [packed ) ) ; } ; void __attribute__])"
+          "status": "passed"
         },
         {
           "case": "20111227-1.c",
@@ -2855,13 +2822,11 @@
         },
         {
           "case": "20120427-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [a [ j ] ) != - 1 ) abort], before [( ) ; if ( i == j])"
+          "status": "passed"
         },
         {
           "case": "20120427-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [a [ j ] ) != - 1 ) abort], before [( ) ; if ( i == j])"
+          "status": "passed"
         },
         {
           "case": "20120615-1.c",
@@ -2946,8 +2911,7 @@
         },
         {
           "case": "20171008-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [c2 , c3 , c4 ; } __attribute__ ( (], before [aligned ( 4 ) ) ) ; static])"
+          "status": "passed"
         },
         {
           "case": "20180112-1.c",
@@ -2976,8 +2940,7 @@
         },
         {
           "case": "20190820-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__aligned__' (after [3 * sizeof ( num ) ] __attribute__ ( (], before [__aligned__ ( 2 ) ) ) ; char])"
+          "status": "passed"
         },
         {
           "case": "20190901-1.c",
@@ -2989,18 +2952,16 @@
         },
         {
           "case": "20210505-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target indirect_jumps"
+          "status": "passed"
         },
         {
           "case": "20221006-1.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression (after [int data [ 64 ] ; int M1 [ len], before [] [ len ] ; int M2 [])"
+          "reason": "expected integer constant expression (after [64 ] ; int M1 [ len ] [ len], before [] ; int M2 [ len ] [])"
         },
         {
           "case": "20230509-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_unreachable' (after [b ) { if ( a < 0 ) __builtin_unreachable], before [( ) ; if ( a > 30])"
+          "status": "passed"
         },
         {
           "case": "20230510-1.c",
@@ -3013,7 +2974,7 @@
         {
           "case": "20230630-2.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [; char c4 : 1 ; } __attribute__ ( (], before [scalar_storage_order ( \"big-endian\" ) ) ) ; ;])"
+          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [1 ; } __attribute__ ( ( scalar_storage_order ( \"big-endian\" )], before [) ) ; ; int main ( void])"
         },
         {
           "case": "20230630-3.c",
@@ -3022,7 +2983,7 @@
         {
           "case": "20230630-4.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [; char c8 : 1 ; } __attribute__ ( (], before [scalar_storage_order ( \"big-endian\" ) ) ) ; ;])"
+          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [1 ; } __attribute__ ( ( scalar_storage_order ( \"big-endian\" )], before [) ) ; ; int main ( void])"
         },
         {
           "case": "20230802-1.c",
@@ -3038,48 +2999,43 @@
         },
         {
           "case": "920302-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "translation rejected",
+          "reason": "incompatible function argument (after [= optab [ 2 ] ; execute ( & p], before [) ; if ( __builtin_strcmp ( buf ,])"
         },
         {
           "case": "920409-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920410-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-stack-size \"40000 * 4 + 256\""
+          "status": "passed"
         },
         {
           "case": "920411-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920415-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "translation rejected",
+          "reason": "expected ';', found '{' (after [) { __label__ l ; void * x ( )], before [{ return && l ; } goto *])"
         },
         {
           "case": "920428-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920428-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "reason": "requires trampolines"
         },
         {
           "case": "920429-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920501-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target untyped_assembly"
+          "reason": "requires untyped_assembly"
         },
         {
           "case": "920501-2.c",
@@ -3087,18 +3043,15 @@
         },
         {
           "case": "920501-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "passed"
         },
         {
           "case": "920501-4.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "passed"
         },
         {
           "case": "920501-5.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "passed"
         },
         {
           "case": "920501-6.c",
@@ -3108,17 +3061,15 @@
         {
           "case": "920501-7.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "reason": "requires trampolines"
         },
         {
           "case": "920501-8.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-Wl,-u,_printf_float\" { target newlib_nano_io }"
+          "status": "passed"
         },
         {
           "case": "920501-9.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920506-1.c",
@@ -3126,13 +3077,11 @@
         },
         {
           "case": "920520-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920603-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920604-1.c",
@@ -3145,7 +3094,7 @@
         {
           "case": "920612-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target trampolines"
+          "reason": "requires trampolines"
         },
         {
           "case": "920618-1.c",
@@ -3169,18 +3118,16 @@
         },
         {
           "case": "920721-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
+          "status": "passed"
         },
         {
           "case": "920721-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920721-4.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "translation rejected",
+          "reason": "expected ';', found '{' (after [, default_lab ; void * do_switch ( int num )], before [{ switch ( num ) { case 1])"
         },
         {
           "case": "920726-1.c",
@@ -3188,18 +3135,16 @@
         },
         {
           "case": "920728-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "translation rejected",
+          "reason": "missing return value (after [) obj & 7 ) != 7 ) return ;], before [REST_OF_CODE_JUST_HERE_TO_TRIGGER_THE_BUG : { unsigned char t = obj])"
         },
         {
           "case": "920730-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920731-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920810-1.c",
@@ -3207,8 +3152,7 @@
         },
         {
           "case": "920812-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920829-1.c",
@@ -3220,13 +3164,11 @@
         },
         {
           "case": "920908-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [if ( f ( t ) != 0x11 ) abort], before [( ) ; exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "920909-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "920922-1.c",
@@ -3234,8 +3176,7 @@
         },
         {
           "case": "920929-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
+          "status": "passed"
         },
         {
           "case": "921006-1.c",
@@ -3247,8 +3188,7 @@
         },
         {
           "case": "921013-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "921016-1.c",
@@ -3257,7 +3197,7 @@
         {
           "case": "921017-1.c",
           "status": "unsupported harness",
-          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
+          "reason": "requires trampolines"
         },
         {
           "case": "921019-1.c",
@@ -3277,8 +3217,7 @@
         },
         {
           "case": "921110-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'exit' (after [abort } ; int main ( void ) { exit], before [( 0 ) ; }])"
+          "status": "passed"
         },
         {
           "case": "921112-1.c",
@@ -3286,8 +3225,7 @@
         },
         {
           "case": "921113-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-stack-size \"128 * 128 * 4 + 1024\""
+          "status": "passed"
         },
         {
           "case": "921117-1.c",
@@ -3295,8 +3233,7 @@
         },
         {
           "case": "921123-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "921123-2.c",
@@ -3304,13 +3241,12 @@
         },
         {
           "case": "921124-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "921202-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target untyped_assembly"
+          "reason": "requires untyped_assembly"
         },
         {
           "case": "921202-2.c",
@@ -3322,8 +3258,7 @@
         },
         {
           "case": "921207-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "921208-1.c",
@@ -3332,32 +3267,28 @@
         {
           "case": "921208-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target untyped_assembly"
+          "reason": "requires untyped_assembly"
         },
         {
           "case": "921215-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target trampolines"
+          "reason": "requires trampolines"
         },
         {
           "case": "921218-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "921218-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930106-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "930111-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'wwrite' (after [main ( ) { if ( wwrite], before [( ( long long ) 0 ) !=])"
+          "status": "passed"
         },
         {
           "case": "930123-1.c",
@@ -3369,13 +3300,11 @@
         },
         {
           "case": "930208-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [0 ; if ( f ( u ) ) abort], before [( ) ; exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "930406-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "930408-1.c",
@@ -3387,43 +3316,35 @@
         },
         {
           "case": "930429-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930513-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-Wl,-u,_printf_float\" { target newlib_nano_io }"
+          "status": "passed"
         },
         {
           "case": "930513-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930518-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930526-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "passed"
         },
         {
           "case": "930527-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930529-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options { \"-fwrapv\" }"
+          "status": "passed"
         },
         {
           "case": "930603-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930603-2.c",
@@ -3431,8 +3352,7 @@
         },
         {
           "case": "930603-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930608-1.c",
@@ -3448,13 +3368,11 @@
         },
         {
           "case": "930621-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930622-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930622-2.c",
@@ -3466,28 +3384,23 @@
         },
         {
           "case": "930630-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930702-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [( a != 33 || b != 11 ) abort], before [( ) ; } main ( ) {])"
+          "status": "passed"
         },
         {
           "case": "930713-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930718-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930719-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930725-1.c",
@@ -3495,28 +3408,23 @@
         },
         {
           "case": "930818-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [one == 0.0 ) ; if ( colinear ) abort], before [( ) ; return colinear ; } main])"
+          "status": "passed"
         },
         {
           "case": "930916-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930921-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930929-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930930-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "930930-2.c",
@@ -3525,7 +3433,7 @@
         {
           "case": "931002-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target trampolines"
+          "reason": "requires trampolines"
         },
         {
           "case": "931004-1.c",
@@ -3589,38 +3497,31 @@
         },
         {
           "case": "931009-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "931012-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "931017-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'f' (after [int v ; main ( ) { f], before [( ) ; exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "931018-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'f' (after [const unsigned long v ; main ( ) { f], before [( v ) ; f ( v )])"
+          "status": "passed"
         },
         {
           "case": "931031-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "931102-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "931102-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "931110-1.c",
@@ -3632,23 +3533,19 @@
         },
         {
           "case": "931208-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [{ if ( f ( ) != 498 ) abort], before [( ) ; exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "931228-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "940115-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "940122-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "941014-1.c",
@@ -3676,33 +3573,27 @@
         },
         {
           "case": "941101-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [{ if ( f ( ) != 1 ) abort], before [( ) ; exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "941110-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [) { if ( f ( 0 ) ) abort], before [( ) ; exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "941202-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
+          "status": "passed"
         },
         {
           "case": "950221-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "950322-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [if ( f ( a ) != 2 ) abort], before [( ) ; exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "950426-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'func1' (after [1 ; p1 = & s1 ; if ( func1], before [( & p1 -> m1 ) == -])"
+          "status": "passed"
         },
         {
           "case": "950426-2.c",
@@ -3718,13 +3609,11 @@
         },
         {
           "case": "950512-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [~ ( unsigned ) 0 ) >> 1 ) abort], before [( ) ; if ( f1 ( 0])"
+          "status": "passed"
         },
         {
           "case": "950605-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "950607-1.c",
@@ -3740,8 +3629,7 @@
         },
         {
           "case": "950621-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [( f ( & x ) == 0 ) abort], before [( ) ; exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "950628-1.c",
@@ -3797,8 +3685,7 @@
         },
         {
           "case": "960117-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [; union T_VALS { TEXT * id __attribute__ ( (], before [aligned ( 2 ) , packed ) )])"
+          "status": "passed"
         },
         {
           "case": "960209-1.c",
@@ -3810,8 +3697,7 @@
         },
         {
           "case": "960218-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [) ; if ( gl != - 4 ) abort], before [( ) ; exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "960219-1.c",
@@ -3839,8 +3725,7 @@
         },
         {
           "case": "960312-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [a1 = x -> a [ 1 ] ; asm], before [( \"\" : : \"r\" ( t2 )])"
+          "status": "passed"
         },
         {
           "case": "960317-1.c",
@@ -3860,8 +3745,7 @@
         },
         {
           "case": "960402-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [if ( f ( 0 ) != 0 ) abort], before [( ) ; exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "960405-1.c",
@@ -3883,8 +3767,7 @@
         },
         {
           "case": "960512-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__complex__' (after [( void ) ; void exit ( int ) ;], before [__complex__ double f ( ) { int a])"
+          "status": "passed"
         },
         {
           "case": "960513-1.c",
@@ -3892,8 +3775,7 @@
         },
         {
           "case": "960521-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "960608-1.c",
@@ -3909,8 +3791,7 @@
         },
         {
           "case": "960830-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "960909-1.c",
@@ -3934,8 +3815,7 @@
         },
         {
           "case": "961112-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "961122-1.c",
@@ -3959,8 +3839,7 @@
         },
         {
           "case": "961223-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "passed"
         },
         {
           "case": "970214-1.c",
@@ -4014,8 +3893,7 @@
         },
         {
           "case": "980526-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "passed"
         },
         {
           "case": "980526-2.c",
@@ -4039,13 +3917,11 @@
         },
         {
           "case": "980605-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "980608-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "passed"
         },
         {
           "case": "980612-1.c",
@@ -4070,8 +3946,7 @@
         },
         {
           "case": "980709-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-xfail-if \"Can not call system libm.a with -msoft-float\" { powerpc-*-aix* rs6000-*-aix* } { \"-msoft-float\" } { \"\" }"
+          "status": "passed"
         },
         {
           "case": "980716-1.c",
@@ -4091,8 +3966,7 @@
         },
         {
           "case": "981130-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-xfail-if \"alias analysis conflicts with instruction scheduling\" { m32r-*-* } { \"-O2\" \"-O1\" \"-O0\" \"-Os\"} { \"\" }"
+          "status": "passed"
         },
         {
           "case": "981206-1.c",
@@ -4100,8 +3974,7 @@
         },
         {
           "case": "990106-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "990106-2.c",
@@ -4126,13 +3999,12 @@
         },
         {
           "case": "990130-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [; } static void foo ( void ) { asm], before [( \"\" : \"+r\" ( * bar (])"
+          "status": "passed"
         },
         {
           "case": "990208-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "990211-1.c",
@@ -4148,8 +4020,7 @@
         },
         {
           "case": "990326-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [14 , a : 14 ; } __attribute__ ( (], before [aligned ) ) ; int c1 ( )])"
+          "status": "passed"
         },
         {
           "case": "990404-1.c",
@@ -4157,8 +4028,8 @@
         },
         {
           "case": "990413-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"\" { ! { i?86-*-* x86_64-*-* } }"
+          "status": "translation rejected",
+          "reason": "inline assembly with instructions unsupported (after [{ register long double __value ; asm __volatile__ ( \"fpatan\\n\\t\"], before [: \"=t\" ( __value ) : \"0\" (])"
         },
         {
           "case": "990513-1.c",
@@ -4202,8 +4073,7 @@
         },
         {
           "case": "990826-0.c",
-          "status": "unsupported harness",
-          "reason": "dg-xfail-if \"Can not call system libm.a with -msoft-float\" { powerpc-*-aix* rs6000-*-aix* } { \"-msoft-float\" } { \"\" }"
+          "status": "passed"
         },
         {
           "case": "990827-1.c",
@@ -4285,27 +4155,23 @@
         {
           "case": "991228-1.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__extension__' (after [( void ) ; void exit ( int ) ;], before [__extension__ union { double d ; int i])"
+          "reason": "undeclared object 'd' (after [i [ 2 ] ; } u = { d], before [: - 0.25 } ; long long endianness_test])"
         },
         {
           "case": "alias-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'optimize' (after [( float * ) & val ; __attribute__ ( (], before [optimize ( \"-fno-strict-aliasing\" ) ) ) void typepun])"
+          "status": "passed"
         },
         {
           "case": "alias-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-alias \"\""
+          "status": "passed"
         },
         {
           "case": "alias-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-alias \"\""
+          "status": "passed"
         },
         {
           "case": "alias-4.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-alias \"\""
+          "status": "passed"
         },
         {
           "case": "alias-access-path-1.c",
@@ -4318,7 +4184,7 @@
         {
           "case": "align-1.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [( void ) ; typedef int new_int __attribute__ ( (], before [aligned ( 16 ) ) ) ; struct])"
+          "reason": "aligned attribute on a typedef unsupported (after [new_int __attribute__ ( ( aligned ( 16 ) ) )], before [; struct S { int x ; }])"
         },
         {
           "case": "align-2.c",
@@ -4326,18 +4192,17 @@
         },
         {
           "case": "align-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"small alignment\" { pdp11-*-* }"
+          "status": "translation rejected",
+          "reason": "alignment of incomplete type (after [main ( ) { if ( __alignof__ ( func )], before [!= 256 ) abort ( ) ; return])"
         },
         {
           "case": "align-nest.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
+          "status": "translation rejected",
+          "reason": "variably modified member (after [myint ; struct S { int i [ n ]], before [; unsigned int b : 1 ; myint])"
         },
         {
           "case": "alloca-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
+          "status": "passed"
         },
         {
           "case": "anon-1.c",
@@ -4365,8 +4230,8 @@
         },
         {
           "case": "bcp-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "bf-layout-1.c",
@@ -4374,8 +4239,7 @@
         },
         {
           "case": "bf-pack-1.c",
-          "status": "translation rejected",
-          "reason": "expected ';', found '__attribute__' (after [unsigned half : 16 ; unsigned long whole : 32], before [__attribute__ ( ( packed ) ) ; }])"
+          "status": "passed"
         },
         {
           "case": "bf-sign-1.c",
@@ -4387,8 +4251,7 @@
         },
         {
           "case": "bf64-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-xfail-if \"ABI specifies bitfields cannot exceed 32 bits\" { mcore-*-* }"
+          "status": "passed"
         },
         {
           "case": "bitfld-1.c",
@@ -4412,8 +4275,7 @@
         },
         {
           "case": "bitfld-5.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [long a , unsigned long long b ) { asm], before [( \"\" ) ; if ( a !=])"
+          "status": "passed"
         },
         {
           "case": "bitfld-6.c",
@@ -4441,8 +4303,7 @@
         },
         {
           "case": "bswap-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_bswap64' (after [g ( unsigned long long a ) { return __builtin_bswap64], before [( a ) ; } unsigned long long])"
+          "status": "passed"
         },
         {
           "case": "bswap-2.c",
@@ -4450,58 +4311,49 @@
         },
         {
           "case": "bswap-3.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_bswap32' (after [( unsigned int a ) { return ( ( __builtin_bswap32], before [( a ) ) >> 24 ) &])"
+          "status": "passed"
         },
         {
           "case": "built-in-setjmp.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target indirect_jumps"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_longjmp' (after [( noinline ) ) sub2 ( void ) { __builtin_longjmp], before [( buf , 1 ) ; } int])"
         },
         {
           "case": "builtin-bitops-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_ffs' (after [) ) ; i ++ ) { if ( __builtin_ffs], before [( ints [ i ] ) != my_ffs])"
+          "status": "passed"
         },
         {
           "case": "builtin-constant.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_constant_p' (after [size = sizeof ( int ) ; foo ( __builtin_constant_p], before [( size ) ? \"1\" : \"0\" )])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtin-prefetch-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_prefetch' (after [void good_const ( const int * p ) { __builtin_prefetch], before [( p , 0 , 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "builtin-prefetch-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_prefetch' (after [= & str ; void simple_global ( ) { __builtin_prefetch], before [( glob_int_arr , 0 , 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "builtin-prefetch-3.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_prefetch' (after [= & vol_str ; void simple_vol_global ( ) { __builtin_prefetch], before [( glob_vol_int_arr , 0 , 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "builtin-prefetch-4.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_prefetch' (after [int * p ) { int * q ; __builtin_prefetch], before [( ( q = p ) , 0])"
+          "status": "passed"
         },
         {
           "case": "builtin-prefetch-5.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_prefetch' (after [; void arg_ptr ( char * p ) { __builtin_prefetch], before [( p , 0 , 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "builtin-prefetch-6.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_prefetch' (after [0 ; i < 65 ; i ++ ) __builtin_prefetch], before [( bad_addr [ i ] , 0 ,])"
+          "status": "passed"
         },
         {
           "case": "builtin-types-compatible-p.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_types_compatible_p' (after [int i ; double d ; float rootbeer [ __builtin_types_compatible_p], before [( int , typeof ( i ) )])"
+          "status": "passed"
         },
         {
           "case": "builtins/20010124-1.c",
@@ -4515,18 +4367,18 @@
         },
         {
           "case": "builtins/abs-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__INTMAX_TYPE__' (after [typedef], before [__INTMAX_TYPE__ intmax_t ; extern int abs ( int])"
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `main_test':\n(.text+0x198): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x1ea): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x23c): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x294): undefined reference to `link_error'\n/usr/bin/l"
         },
         {
           "case": "builtins/abs-3.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__INTMAX_TYPE__' (after [typedef], before [__INTMAX_TYPE__ intmax_t ; extern void abort ( void])"
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `main_test':\n(.text+0x198): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x1ea): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x23c): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x294): undefined reference to `link_error'\n/usr/bin/l"
         },
         {
           "case": "builtins/complex-1.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '_Complex' (after [extern float], before [_Complex conjf ( float _Complex ) ; extern])"
+          "status": "link failed",
+          "reason": "/usr/bin/ld: unit0.o: in function `main_test':\n(.text+0x452): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x533): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x67e): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x703): undefined reference to `link_error'\n/usr/bin/l"
         },
         {
           "case": "builtins/fprintf.c",
@@ -4540,13 +4392,13 @@
         },
         {
           "case": "builtins/memchr.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_memchr' (after [+ 11 ) abort ( ) ; if ( __builtin_memchr], before [( foo1 , 'r' , 11 ) !=])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/memcmp.c",
           "status": "link failed",
-          "reason": "/usr/bin/ld: unit0.o: in function `main_test':\n(.text+0x261): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x2b0): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x2ff): undefined reference to `link_error'\ncollect2: error: ld returned 1 exit status"
+          "reason": "/usr/bin/ld: unit0.o: in function `main_test':\n(.text+0x188): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x1cb): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x20e): undefined reference to `link_error'\ncollect2: error: ld returned 1 exit status"
         },
         {
           "case": "builtins/memcpy-chk.c",
@@ -4565,8 +4417,8 @@
         },
         {
           "case": "builtins/memmove.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_bcopy' (after [!= s1 + 2 ) abort ( ) ; __builtin_bcopy], before [( \"ABCDE\" , p + 4 , 1])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/memops-asm.c",
@@ -4575,8 +4427,7 @@
         },
         {
           "case": "builtins/mempcpy-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_mempcpy' (after [19 ) ) abort ( ) ; if ( __builtin_mempcpy], before [( buf3 , \"ABCDEF\" , 6 ) !=])"
+          "status": "passed"
         },
         {
           "case": "builtins/mempcpy-chk.c",
@@ -4585,8 +4436,8 @@
         },
         {
           "case": "builtins/mempcpy.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_mempcpy' (after [8 ) ) abort ( ) ; if ( __builtin_mempcpy], before [( p , \"ABCDE\" , 6 ) !=])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/memset-chk.c",
@@ -4599,8 +4450,7 @@
         },
         {
           "case": "builtins/pr22237.c",
-          "status": "translation rejected",
-          "reason": "arithmetic on void pointer (after [dst < src ) { if ( dst + n], before [> src ) abort ( ) ; }])"
+          "status": "passed"
         },
         {
           "case": "builtins/pr23484-chk.c",
@@ -4614,8 +4464,8 @@
         },
         {
           "case": "builtins/printf.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_printf_unlocked' (after [( \"hello\" ) ; printf_unlocked ( \"\" ) ; __builtin_printf_unlocked], before [( \"\" ) ; printf_unlocked ( \"%s\" ,])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/snprintf-chk.c",
@@ -4654,8 +4504,8 @@
         },
         {
           "case": "builtins/strchr.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_index' (after [+ 4 ) abort ( ) ; if ( __builtin_index], before [( foo , 'o' ) != foo +])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strcmp.c",
@@ -4664,8 +4514,8 @@
         },
         {
           "case": "builtins/strcpy-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [* p ; int i ; char * __attribute__ (], before [( noinline ) ) test ( void )])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strcpy-chk.c",
@@ -4679,8 +4529,8 @@
         },
         {
           "case": "builtins/strcspn.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strcspn' (after [+ 1 ) abort ( ) ; if ( __builtin_strcspn], before [( s1 , \"z\" ) != 11 )])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strlen-2.c",
@@ -4734,28 +4584,26 @@
         },
         {
           "case": "builtins/strpbrk.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strpbrk' (after [+ 7 ) abort ( ) ; if ( __builtin_strpbrk], before [( foo + 6 , \"o\" ) !=])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strpcpy-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_stpcpy' (after [17 ) ) abort ( ) ; if ( __builtin_stpcpy], before [( ( char * ) buf3 , \"ABCDEFG\"])"
+          "status": "passed"
         },
         {
           "case": "builtins/strpcpy.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_stpcpy' (after [8 ) ) abort ( ) ; if ( __builtin_stpcpy], before [( p , \"abcde\" ) != p +])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strrchr.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_rindex' (after [+ 7 ) abort ( ) ; if ( __builtin_rindex], before [( foo , 'o' ) != foo +])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/strspn.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strspn' (after [+ 1 ) abort ( ) ; if ( __builtin_strspn], before [( s1 , \"hello\" ) != 5 )])"
+          "status": "passed"
         },
         {
           "case": "builtins/strstr-asm.c",
@@ -4764,8 +4612,8 @@
         },
         {
           "case": "builtins/strstr.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_strstr' (after [+ 6 ) abort ( ) ; if ( __builtin_strstr], before [( foo + 1 , \"world\" ) !=])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "builtins/vsnprintf-chk.c",
@@ -4780,42 +4628,36 @@
         {
           "case": "call-trap-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target untyped_assembly"
+          "reason": "requires untyped_assembly"
         },
         {
           "case": "cbrt.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'mode' (after [; unsigned sign ; typedef unsigned unsigned32 __attribute__ ( (], before [mode ( SI ) ) ) ; union])"
+          "status": "passed"
         },
         {
           "case": "cmpdi-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "cmpsf-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [arg0 , arg1 ) != * res ++ ) abort], before [( ) ; if ( fne ( arg0])"
+          "status": "passed"
         },
         {
           "case": "cmpsi-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'dummy' (after [y ) { if ( x == 0 ) dummy], before [( ) ; x -= y ; if])"
+          "status": "passed"
         },
         {
           "case": "cmpsi-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [arg0 , arg1 ) != * res ++ ) abort], before [( ) ; if ( fne ( arg0])"
+          "status": "passed"
         },
         {
           "case": "comp-goto-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "passed"
         },
         {
           "case": "comp-goto-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "reason": "requires trampolines"
         },
         {
           "case": "compare-1.c",
@@ -4828,17 +4670,15 @@
         {
           "case": "compare-3.c",
           "status": "link failed",
-          "reason": "/usr/bin/ld: unit0.o: in function `test1':\n(.text+0xbc): undefined reference to `link_error0'\n/usr/bin/ld: unit0.o: in function `test2':\n(.text+0x180): undefined reference to `link_error0'\n/usr/bin/ld: unit0.o: in function `test3':\n(.text+0x244): undefined reference to `link_error0'\n/usr/bin/ld: uni"
+          "reason": "/usr/bin/ld: unit0.o: in function `test1':\n(.text+0xa5): undefined reference to `link_error0'\n/usr/bin/ld: unit0.o: in function `test2':\n(.text+0x156): undefined reference to `link_error0'\n/usr/bin/ld: unit0.o: in function `test3':\n(.text+0x207): undefined reference to `link_error0'\n/usr/bin/ld: uni"
         },
         {
           "case": "complex-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__complex__' (after [g2 ( double x ) { return 0.0 ; }], before [__complex__ double xcexp ( __complex__ double x )])"
+          "status": "passed"
         },
         {
           "case": "complex-2.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__complex__' (after [( void ) ; void exit ( int ) ;], before [__complex__ double f ( __complex__ double x ,])"
+          "status": "passed"
         },
         {
           "case": "complex-3.c",
@@ -4846,23 +4686,21 @@
         },
         {
           "case": "complex-4.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__complex__' (after [int main ( void ) { if ( ( __complex__], before [double ) 0.0 != ( __complex__ double )])"
+          "status": "passed"
         },
         {
           "case": "complex-5.c",
           "status": "translation rejected",
-          "reason": "expected ';', found 'p' (after [) ; void exit ( int ) ; float __complex__], before [p ( float __complex__ a , float __complex__])"
+          "reason": ".Lliteral2 initializer at byte 0: expected floating constant expression (after [_Complex x = 1.0 + 14.0 * ( 1.0fi )], before [; float _Complex y = 7.0 + 5.0])"
         },
         {
           "case": "complex-6.c",
           "status": "translation rejected",
-          "reason": "expected type, found '__complex__' (after [( FILE * , int ) ; int e ;], before [__complex__ float ctest_float ( __complex__ float x )])"
+          "reason": "complex integer types unsupported (after [\" failed\\n\" ) ; ++ e ; } } _Complex int], before [ctest_int ( _Complex int x ) { _Complex])"
         },
         {
           "case": "complex-7.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '_Complex' (after [volatile], before [_Complex float f1 = 1.1f + 2.2if ;])"
+          "status": "passed"
         },
         {
           "case": "compndlit-1.c",
@@ -4883,8 +4721,7 @@
         },
         {
           "case": "dbra-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "divcmp-1.c",
@@ -4920,8 +4757,7 @@
         },
         {
           "case": "divmod-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'abort' (after [<< 7 ) ) != 1 << 7 ) abort], before [( ) ; if ( div2 ( -])"
+          "status": "passed"
         },
         {
           "case": "doloop-1.c",
@@ -4934,7 +4770,7 @@
         {
           "case": "eeprof-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target return_address"
+          "reason": "requires return_address"
         },
         {
           "case": "enum-1.c",
@@ -4954,13 +4790,11 @@
         },
         {
           "case": "ffs-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_ffs' (after [; int main ( void ) { if ( __builtin_ffs], before [( a ) != 0 ) abort (])"
+          "status": "passed"
         },
         {
           "case": "ffs-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_ffs' (after [) ) ; i ++ ) { if ( __builtin_ffs], before [( ffstesttab [ i ] . input )])"
+          "status": "passed"
         },
         {
           "case": "float-floor.c",
@@ -4976,8 +4810,7 @@
         },
         {
           "case": "fprintf-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-prune-output \"warning: warning: \\[^\\n\\r\\]* possibly used unsafely\""
+          "status": "passed"
         },
         {
           "case": "fprintf-chk-1.c",
@@ -4987,7 +4820,7 @@
         {
           "case": "frame-address.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target return_address"
+          "reason": "requires return_address"
         },
         {
           "case": "func-ptr-1.c",
@@ -5012,8 +4845,7 @@
         },
         {
           "case": "ieee/20010226-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__LDBL_EPSILON__' (after [mant_long ; int main ( ) { if ( __LDBL_EPSILON__], before [> 0x1p-31L ) return 0 ; m1 =])"
+          "status": "passed"
         },
         {
           "case": "ieee/20011123-1.c",
@@ -5055,18 +4887,17 @@
         },
         {
           "case": "ieee/builtin-nan-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_nan' (after [void * , size_t ) ; double n1 = __builtin_nan], before [( \"0x1\" ) ; double n2 = __builtin_nan])"
+          "status": "passed"
         },
         {
           "case": "ieee/cdivchkd.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '_Complex' (after [int ilogb ( double ) ; int match ( double], before [_Complex , double _Complex ) ; int match])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "ieee/cdivchkf.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '_Complex' (after [int ilogb ( double ) ; int match ( float], before [_Complex , float _Complex ) ; int match])"
+          "status": "execution failed",
+          "reason": "exit -6"
         },
         {
           "case": "ieee/cdivchkld.c",
@@ -5075,8 +4906,7 @@
         },
         {
           "case": "ieee/compare-fp-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isunordered' (after [, int ok ) { if ( ( ( __builtin_isunordered], before [( ( x ) , ( y )])"
+          "status": "passed"
         },
         {
           "case": "ieee/compare-fp-2.c",
@@ -5094,13 +4924,11 @@
         },
         {
           "case": "ieee/copysign1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_copysignf' (after [( float x , float y ) { return __builtin_copysignf], before [( x , y ) ; } struct])"
+          "status": "passed"
         },
         {
           "case": "ieee/copysign2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_inff' (after [, - 2.0 , 2.0 , - 0.0 , __builtin_inff], before [( ) } ; static const float Zf])"
+          "status": "passed"
         },
         {
           "case": "ieee/fp-cmp-1.c",
@@ -5119,8 +4947,7 @@
         },
         {
           "case": "ieee/fp-cmp-4.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isunordered' (after [double y , int true ) { if ( __builtin_isunordered], before [( x , y ) ) { if])"
+          "status": "passed"
         },
         {
           "case": "ieee/fp-cmp-4e.c",
@@ -5128,18 +4955,15 @@
         },
         {
           "case": "ieee/fp-cmp-4f.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isunordered' (after [float y , int true ) { if ( __builtin_isunordered], before [( x , y ) ) { if])"
+          "status": "passed"
         },
         {
           "case": "ieee/fp-cmp-4l.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isunordered' (after [double y , int true ) { if ( __builtin_isunordered], before [( x , y ) ) { if])"
+          "status": "passed"
         },
         {
           "case": "ieee/fp-cmp-5.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isunordered' (after [( double x , double y ) { return __builtin_isunordered], before [( x , y ) ; } static])"
+          "status": "passed"
         },
         {
           "case": "ieee/fp-cmp-6.c",
@@ -5153,8 +4977,7 @@
         },
         {
           "case": "ieee/fp-cmp-8.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isunordered' (after [, double a , double b ) { return __builtin_isunordered], before [( x , y ) ? a :])"
+          "status": "passed"
         },
         {
           "case": "ieee/fp-cmp-8e.c",
@@ -5162,13 +4985,11 @@
         },
         {
           "case": "ieee/fp-cmp-8f.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isunordered' (after [, float a , float b ) { return __builtin_isunordered], before [( x , y ) ? a :])"
+          "status": "passed"
         },
         {
           "case": "ieee/fp-cmp-8l.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isunordered' (after [double a , long double b ) { return __builtin_isunordered], before [( x , y ) ? a :])"
+          "status": "passed"
         },
         {
           "case": "ieee/fp-cmp-9.c",
@@ -5177,8 +4998,7 @@
         },
         {
           "case": "ieee/fp-cmp-cond-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_nan' (after [int main ( void ) { float a = __builtin_nan], before [( \"\" ) ; if ( f (])"
+          "status": "passed"
         },
         {
           "case": "ieee/hugeval.c",
@@ -5187,23 +5007,19 @@
         },
         {
           "case": "ieee/inf-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_inff' (after [; int main ( ) { float fi = __builtin_inff], before [( ) ; double di = __builtin_inf (])"
+          "status": "passed"
         },
         {
           "case": "ieee/inf-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_inf' (after [, double i ) { if ( f == __builtin_inf], before [( ) ) abort ( ) ; if])"
+          "status": "passed"
         },
         {
           "case": "ieee/inf-3.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_huge_val' (after [, double i ) { if ( f == __builtin_huge_val], before [( ) ) abort ( ) ; if])"
+          "status": "passed"
         },
         {
           "case": "ieee/inf-4.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isfinite' (after [c = a - b ; if ( ! __builtin_isfinite], before [( c ) ) { if ( __builtin_isnan])"
+          "status": "passed"
         },
         {
           "case": "ieee/minuszero.c",
@@ -5233,13 +5049,11 @@
         },
         {
           "case": "ieee/mzero6.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_copysign' (after [; } int main ( ) { if ( __builtin_copysign], before [( 1.0 , func ( 0.0 / -])"
+          "status": "passed"
         },
         {
           "case": "ieee/pr108540-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isinf' (after [( x ) { case 42 : if ( __builtin_isinf], before [( d ) ) { if ( d])"
+          "status": "passed"
         },
         {
           "case": "ieee/pr108540-2.c",
@@ -5251,8 +5065,7 @@
         },
         {
           "case": "ieee/pr109386.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_fabsf' (after [x , float y ) { float u = __builtin_fabsf], before [( x ) ; float v = __builtin_fabsf])"
+          "status": "passed"
         },
         {
           "case": "ieee/pr28634.c",
@@ -5270,8 +5083,7 @@
         },
         {
           "case": "ieee/pr36332.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_infl' (after [( long double ld ) { return ld == __builtin_infl], before [( ) ; } int main ( )])"
+          "status": "passed"
         },
         {
           "case": "ieee/pr38016.c",
@@ -5280,8 +5092,7 @@
         },
         {
           "case": "ieee/pr50310.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_isgreater' (after [s3 [ 0 * 4 + i ] = __builtin_isgreater], before [( s1 [ i ] , s2 [])"
+          "status": "passed"
         },
         {
           "case": "ieee/pr67218.c",
@@ -5289,13 +5100,11 @@
         },
         {
           "case": "ieee/pr72824-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [typedef float V __attribute__ ( (], before [vector_size ( 4 * sizeof ( float )])"
+          "status": "passed"
         },
         {
           "case": "ieee/pr72824.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_copysignf' (after [( x , - 0.f ) ; if ( __builtin_copysignf], before [( 1.0 , x [ 3 ] )])"
+          "status": "passed"
         },
         {
           "case": "ieee/pr84235.c",
@@ -5321,18 +5130,15 @@
         },
         {
           "case": "index-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"strict reloc overflow checking\" { msp430-*-* } { \"*\" } { \"-mcpu=msp430\" \"-mlarge\"}"
+          "status": "passed"
         },
         {
           "case": "inst-check.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "int-compare.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "ipa-sra-1.c",
@@ -5376,8 +5182,7 @@
         },
         {
           "case": "loop-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "loop-2b.c",
@@ -5385,13 +5190,11 @@
         },
         {
           "case": "loop-2c.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline -Wno-pointer-to-int-cast\""
+          "status": "passed"
         },
         {
           "case": "loop-2d.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "loop-2e.c",
@@ -5399,28 +5202,23 @@
         },
         {
           "case": "loop-2f.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"the executable is at the same position the test tries to remap\" { m68k-*-linux* }"
+          "status": "passed"
         },
         {
           "case": "loop-2g.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"the executable is at the same position the test tries to remap\" { m68k-*-linux* }"
+          "status": "passed"
         },
         {
           "case": "loop-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "loop-3b.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "loop-3c.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "loop-4.c",
@@ -5464,28 +5262,23 @@
         },
         {
           "case": "lto-tbaa-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-fno-early-inlining -fno-ipa-cp\""
+          "status": "passed"
         },
         {
           "case": "mayalias-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__may_alias__' (after [exit ( int ) ; typedef short __attribute__ ( (], before [__may_alias__ ) ) short_a ; int main (])"
+          "status": "passed"
         },
         {
           "case": "mayalias-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__may_alias__' (after [typedef struct __attribute__ ( (], before [__may_alias__ ) ) { short x ; }])"
+          "status": "passed"
         },
         {
           "case": "mayalias-3.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__may_alias__' (after [typedef struct __attribute__ ( (], before [__may_alias__ ) ) { short x ; }])"
+          "status": "passed"
         },
         {
           "case": "medce-1.c",
-          "status": "link failed",
-          "reason": "/usr/bin/ld: unit0.o: in function `foo':\n(.text+0x8a): undefined reference to `link_error'\ncollect2: error: ld returned 1 exit status"
+          "status": "passed"
         },
         {
           "case": "memchr-1.c",
@@ -5493,8 +5286,7 @@
         },
         {
           "case": "memcpy-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "memcpy-2.c",
@@ -5526,8 +5318,7 @@
         },
         {
           "case": "mod-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "mode-dependent-address.c",
@@ -5543,13 +5334,12 @@
         },
         {
           "case": "multi-ix.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "nest-align-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-mno-eabi\" { target powerpc-*-eabi* }"
+          "status": "translation rejected",
+          "reason": "aligned attribute on a typedef unsupported (after [; typedef int aligned __attribute__ ( ( aligned ) )], before [; extern void abort ( void ) ;])"
         },
         {
           "case": "nest-stdar-1.c",
@@ -5559,32 +5349,31 @@
         {
           "case": "nestfunc-1.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target trampolines"
+          "reason": "requires trampolines"
         },
         {
           "case": "nestfunc-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target trampolines"
+          "reason": "requires trampolines"
         },
         {
           "case": "nestfunc-3.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target trampolines"
+          "reason": "requires trampolines"
         },
         {
           "case": "nestfunc-4.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "nestfunc-5.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target trampolines"
+          "reason": "requires trampolines"
         },
         {
           "case": "nestfunc-6.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target trampolines"
+          "reason": "requires trampolines"
         },
         {
           "case": "nestfunc-7.c",
@@ -5593,23 +5382,19 @@
         },
         {
           "case": "p18298.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "passed"
         },
         {
           "case": "packed-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [= 17 ; struct { short i __attribute__ ( (], before [packed ) ) ; } t ; void])"
+          "status": "passed"
         },
         {
           "case": "packed-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [unsigned short a ; unsigned long b __attribute__ ( (], before [packed ) ) ; } s ; s])"
+          "status": "passed"
         },
         {
           "case": "packed-aligned.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [} __attribute ( ( packed ) ) __attribute ( (], before [aligned ) ) ; extern void abort (])"
+          "status": "passed"
         },
         {
           "case": "pending-4.c",
@@ -5650,8 +5435,7 @@
         },
         {
           "case": "pr103376.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [) ) void foo ( int x ) { asm], before [volatile ( \"\" : : \"r\" ( x])"
+          "status": "passed"
         },
         {
           "case": "pr103405.c",
@@ -5673,7 +5457,7 @@
         {
           "case": "pr104604.c",
           "status": "translation rejected",
-          "reason": "expected an identifier, found '_Complex' (after [__attribute__ ( ( noipa ) ) unsigned char foo (], before [_Complex unsigned c ) { unsigned char v])"
+          "reason": "complex integer types unsupported (after [( noipa ) ) unsigned char foo ( _Complex unsigned], before [c ) { unsigned char v = g])"
         },
         {
           "case": "pr104814.c",
@@ -5695,8 +5479,7 @@
         },
         {
           "case": "pr105984.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_mul_overflow_p' (after [foo ( unsigned char c ) { g -= __builtin_mul_overflow_p], before [( 4 , ( unsigned char ) ~])"
+          "status": "passed"
         },
         {
           "case": "pr106032.c",
@@ -5720,18 +5503,15 @@
         },
         {
           "case": "pr108064.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [) { short a [ 4 ] __attribute__ ( (], before [aligned ( 16 ) ) ) = {])"
+          "status": "passed"
         },
         {
           "case": "pr108292.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef unsigned V __attribute__ ( (], before [__vector_size__ ( 64 ) ) ) ; V])"
+          "status": "passed"
         },
         {
           "case": "pr108498-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [, 0xaa , sizeof ( buf ) ) ; asm], before [volatile ( \"\" : : \"r\" ( buf])"
+          "status": "passed"
         },
         {
           "case": "pr108498-2.c",
@@ -5739,13 +5519,12 @@
         },
         {
           "case": "pr108789.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_add_overflow' (after [a , const unsigned * b ) { return __builtin_add_overflow], before [( * a , * b , r])"
+          "status": "passed"
         },
         {
           "case": "pr109040.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef unsigned short __attribute__ ( (], before [__vector_size__ ( 32 ) ) ) V ;])"
+          "reason": "incompatible initializer (after [V ) { 2124 , 8 } & m )], before [; unsigned short uc = v [ 0])"
         },
         {
           "case": "pr109778.c",
@@ -5783,8 +5562,7 @@
         },
         {
           "case": "pr110252-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [8 - 2 ) ) != 0 ) ; asm], before [( \"\" : \"+r\" ( e ) )])"
+          "status": "passed"
         },
         {
           "case": "pr110252-3.c",
@@ -5801,17 +5579,17 @@
         {
           "case": "pr110817-1.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef unsigned long __attribute__ ( (], before [__vector_size__ ( 8 ) ) ) V ;])"
+          "reason": "incompatible initializer (after [~ ( ( V ) { } <= 0 )], before [; if ( v [ 0 ] )])"
         },
         {
           "case": "pr110817-2.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef unsigned char u8 ; typedef unsigned __attribute__ ( (], before [__vector_size__ ( 8 ) ) ) V ;])"
+          "reason": "incompatible initializer (after [v > 0 ) > ( v != c )], before [; if ( x [ 0 ] ||])"
         },
         {
           "case": "pr110817-3.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef unsigned __attribute__ ( (], before [__vector_size__ ( 1 * sizeof ( unsigned )])"
+          "reason": "incompatible initializer (after [v > 0 ) > ( v != c )], before [; volatile signed int t = x [])"
         },
         {
           "case": "pr110914.c",
@@ -5855,8 +5633,7 @@
         },
         {
           "case": "pr111863-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \" -fno-tree-ccp -fno-tree-dominator-opts -fno-tree-vrp\""
+          "status": "passed"
         },
         {
           "case": "pr112581-1.c",
@@ -5880,13 +5657,11 @@
         },
         {
           "case": "pr114396.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-fwrapv -fno-vect-cost-model\""
+          "status": "passed"
         },
         {
           "case": "pr114552.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [noinline ) ) void foo ( void ) { asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr114965.c",
@@ -5894,8 +5669,7 @@
         },
         {
           "case": "pr115033.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_trap' (after [( & t ) ; if ( resultIsStatic ) __builtin_trap], before [( ) ; __builtin_exit ( 0 ) ;])"
+          "status": "passed"
         },
         {
           "case": "pr15262-1.c",
@@ -5923,8 +5697,7 @@
         },
         {
           "case": "pr17133.c",
-          "status": "translation rejected",
-          "reason": "arithmetic on void pointer (after [( ( ( unsigned int ) ( foo + bar], before [) ) ) & ~ 1 ) ;])"
+          "status": "passed"
         },
         {
           "case": "pr17252.c",
@@ -5933,7 +5706,7 @@
         {
           "case": "pr17377.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target return_address"
+          "reason": "requires return_address"
         },
         {
           "case": "pr19005.c",
@@ -5941,8 +5714,7 @@
         },
         {
           "case": "pr19449.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_choose_expr' (after [void ) ; int y ; int z = __builtin_choose_expr], before [( ! __builtin_constant_p ( y ) , 3])"
+          "status": "passed"
         },
         {
           "case": "pr19515.c",
@@ -5982,13 +5754,11 @@
         },
         {
           "case": "pr20621-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-stack-size \"0x10000\""
+          "status": "passed"
         },
         {
           "case": "pr21173.c",
-          "status": "translation rejected",
-          "reason": "arithmetic on void pointer (after [) a [ i ] += p - & q], before [; } int main ( void ) {])"
+          "status": "passed"
         },
         {
           "case": "pr21331.c",
@@ -6015,8 +5785,8 @@
         },
         {
           "case": "pr22061-4.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
+          "status": "translation rejected",
+          "reason": "expected integer constant expression (after [foo ( int a [ 2 ] [ N ++], before [] ) { } int a [ 2])"
         },
         {
           "case": "pr22098-1.c",
@@ -6036,8 +5806,7 @@
         },
         {
           "case": "pr22141-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [d ; } t ; } u __attribute__ ( (], before [aligned ) ) ; struct U { struct])"
+          "status": "passed"
         },
         {
           "case": "pr22348.c",
@@ -6061,18 +5830,16 @@
         },
         {
           "case": "pr23135.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options stack_size"
+          "status": "passed"
         },
         {
           "case": "pr23324.c",
           "status": "translation rejected",
-          "reason": "empty record unsupported (after [abort ( void ) ; static union at6 { }], before [vv6 = { } ; static struct et6])"
+          "reason": "record parameter or result by value unsupported (after [, long long int cp6 , int dp6 ) {], before [if ( ! ( wv6 . mv6 .])"
         },
         {
           "case": "pr23467.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"small alignment\" { pdp11-*-* }"
+          "status": "passed"
         },
         {
           "case": "pr23604.c",
@@ -6085,7 +5852,7 @@
         {
           "case": "pr24135.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target trampolines"
+          "reason": "requires trampolines"
         },
         {
           "case": "pr24141.c",
@@ -6149,8 +5916,7 @@
         },
         {
           "case": "pr28865.c",
-          "status": "translation rejected",
-          "reason": "initializing flexible array member unsupported (after [} ; union B b = { { 1 ,], before [\"123456789012345678901234567890\" } } ; union B c =])"
+          "status": "passed"
         },
         {
           "case": "pr28982a.c",
@@ -6158,8 +5924,7 @@
         },
         {
           "case": "pr28982b.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-stack-size \"0x80100\""
+          "status": "passed"
         },
         {
           "case": "pr29006.c",
@@ -6242,8 +6007,7 @@
         },
         {
           "case": "pr33382.c",
-          "status": "translation rejected",
-          "reason": "initializing flexible array member unsupported (after [; } ; struct Foo x = { 1 ,], before [{ 2 , 0 , 2 , 3])"
+          "status": "passed"
         },
         {
           "case": "pr33631.c",
@@ -6263,13 +6027,11 @@
         },
         {
           "case": "pr33870-1.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [. x . pDirty ; } PgHdr * __attribute__ (], before [( noinline ) ) sort_pagelist ( PgHdr *])"
+          "status": "passed"
         },
         {
           "case": "pr33870.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [return result . pDirty ; } PgHdr * __attribute__ (], before [( noinline ) ) sort_pagelist ( PgHdr *])"
+          "status": "passed"
         },
         {
           "case": "pr33992.c",
@@ -6293,8 +6055,7 @@
         },
         {
           "case": "pr34130.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_abs' (after [( int i ) { return - 2 * __builtin_abs], before [( i - 2 ) ; } int])"
+          "status": "passed"
         },
         {
           "case": "pr34154.c",
@@ -6303,13 +6064,11 @@
         },
         {
           "case": "pr34176.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [abort ( void ) ; struct mult_index * __attribute__ (], before [( noinline ) ) foo ( size_t n])"
+          "status": "passed"
         },
         {
           "case": "pr34415.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [const char * __attribute__ (], before [( noinline ) ) foo ( const char])"
+          "status": "passed"
         },
         {
           "case": "pr34456.c",
@@ -6345,8 +6104,7 @@
         },
         {
           "case": "pr35456.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"signed zero not supported\" { \"vax-*-*\" }"
+          "status": "passed"
         },
         {
           "case": "pr35472.c",
@@ -6374,8 +6132,7 @@
         },
         {
           "case": "pr36321.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"requires alloca\" { ! alloca } { \"-O0\" } { \"\" }"
+          "status": "passed"
         },
         {
           "case": "pr36339.c",
@@ -6407,8 +6164,7 @@
         },
         {
           "case": "pr37780.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_ctz' (after [( 8 * sizeof ( int ) ) : __builtin_ctz], before [( i ) ; } int __attribute__ (])"
+          "status": "passed"
         },
         {
           "case": "pr37882.c",
@@ -6437,7 +6193,7 @@
         {
           "case": "pr38151.c",
           "status": "translation rejected",
-          "reason": "expected type, found '_Complex' (after [void ) ; struct S2848 { unsigned int a ;], before [_Complex int b ; struct { } __attribute__])"
+          "reason": "complex integer types unsupported (after [; struct S2848 { unsigned int a ; _Complex int], before [b ; struct { } __attribute__ ( (])"
         },
         {
           "case": "pr38212.c",
@@ -6453,8 +6209,7 @@
         },
         {
           "case": "pr38533.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [) { int e = 0 , f ; asm], before [volatile ( \"\" : \"=r\" ( f )])"
+          "status": "passed"
         },
         {
           "case": "pr38819.c",
@@ -6462,8 +6217,7 @@
         },
         {
           "case": "pr38969.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__complex__' (after [void abort ( void ) ;], before [__complex__ float __attribute__ ( ( noinline ) )])"
+          "status": "passed"
         },
         {
           "case": "pr39100.c",
@@ -6475,8 +6229,8 @@
         },
         {
           "case": "pr39228.c",
-          "status": "unsupported harness",
-          "reason": "dg-add-options ieee"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_isinff' (after [{ float c = 1.01f * b ; return __builtin_isinff], before [( c ) ; } static inline int])"
         },
         {
           "case": "pr39233.c",
@@ -6497,8 +6251,7 @@
         },
         {
           "case": "pr40022.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [* foo ( struct A * x ) { asm], before [volatile ( \"\" : : \"g\" ( x])"
+          "status": "passed"
         },
         {
           "case": "pr40057.c",
@@ -6506,8 +6259,7 @@
         },
         {
           "case": "pr40386.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fno-ira-share-spill-slots -Wno-shift-overflow\""
+          "status": "passed"
         },
         {
           "case": "pr40404.c",
@@ -6519,13 +6271,11 @@
         },
         {
           "case": "pr40579.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [abort ( void ) ; static char * __attribute__ (], before [( noinline ) ) itos ( int num])"
+          "status": "passed"
         },
         {
           "case": "pr40657.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [) void bar ( int * x ) { asm], before [volatile ( \"\" : \"=m\" ( x )])"
+          "status": "passed"
         },
         {
           "case": "pr40668.c",
@@ -6537,8 +6287,7 @@
         },
         {
           "case": "pr41239.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [* w , const char * v ) { asm], before [volatile ( \"\" : : \"r\" ( w])"
+          "status": "passed"
         },
         {
           "case": "pr41317.c",
@@ -6558,8 +6307,7 @@
         },
         {
           "case": "pr41750.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [; } return got ; } int * __attribute__ (], before [( noinline , noclone ) ) elf64_ia64_check_relocs (])"
+          "status": "passed"
         },
         {
           "case": "pr41917.c",
@@ -6572,7 +6320,7 @@
         {
           "case": "pr41935.c",
           "status": "translation rejected",
-          "reason": "expected integer constant expression (after [, int j ) { typedef int T [ n], before [] ; struct S { int a ;])"
+          "reason": "variably modified typedef unsupported (after [int j ) { typedef int T [ n ]], before [; struct S { int a ; T])"
         },
         {
           "case": "pr42006.c",
@@ -6592,8 +6340,7 @@
         },
         {
           "case": "pr42248.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '_Complex' (after [typedef struct {], before [_Complex double a ; _Complex double b ;])"
+          "status": "passed"
         },
         {
           "case": "pr42269-2.c",
@@ -6609,13 +6356,11 @@
         },
         {
           "case": "pr42570.c",
-          "status": "translation rejected",
-          "reason": "invalid array element type or size (after [uint8_t ; uint8_t foo [ 1 ] [ 0 ]], before [; extern void abort ( void ) ;])"
+          "status": "passed"
         },
         {
           "case": "pr42614.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_abs' (after [, unsigned char * b ) { if ( __builtin_abs], before [( ( a == 0 ) ) )])"
+          "status": "passed"
         },
         {
           "case": "pr42691.c",
@@ -6627,23 +6372,19 @@
         },
         {
           "case": "pr42833.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__INT_LEAST8_TYPE__' (after [typedef], before [__INT_LEAST8_TYPE__ int8_t ; typedef __UINT_LEAST32_TYPE__ uint32_t ; typedef])"
+          "status": "passed"
         },
         {
           "case": "pr43008.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [* p ; } ; struct X * __attribute__ (], before [( malloc ) ) my_alloc ( void )])"
+          "status": "passed"
         },
         {
           "case": "pr43220.c",
-          "status": "translation rejected",
-          "reason": "expected integer constant expression (after [; { int x [ n % 1000 + 1], before [] ; x [ 0 ] = 1])"
+          "status": "passed"
         },
         {
           "case": "pr43236.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-ftree-loop-distribution\""
+          "status": "passed"
         },
         {
           "case": "pr43269.c",
@@ -6651,8 +6392,7 @@
         },
         {
           "case": "pr43385.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [( void ) { int z = 0 ; asm], before [( \"\" : \"+r\" ( z ) )])"
+          "status": "passed"
         },
         {
           "case": "pr43438.c",
@@ -6661,7 +6401,7 @@
         {
           "case": "pr43560.c",
           "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [main ( ) { struct S * p ; asm], before [( \"\" : \"=r\" ( p ) :])"
+          "reason": "incompatible assignment or invalid lvalue (after [p ) : \"0\" ( & s ) ) ;], before [test ( p ) ; return 0 ;])"
         },
         {
           "case": "pr43629.c",
@@ -6677,8 +6417,7 @@
         },
         {
           "case": "pr43987.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'may_alias' (after [c ; FILE * l ; } __attribute__ ( (], before [may_alias ) ) T ; void add_input_file (])"
+          "status": "passed"
         },
         {
           "case": "pr44164.c",
@@ -6702,8 +6441,7 @@
         },
         {
           "case": "pr44683.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_copysign' (after [== x ) ) return 1 ; if ( __builtin_copysign], before [( 1.0 , x ) < 0.0 )])"
+          "status": "passed"
         },
         {
           "case": "pr44828.c",
@@ -6711,8 +6449,7 @@
         },
         {
           "case": "pr44852.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [char * s , char * s0 ) { asm], before [( \"\" ) ; while ( * --])"
+          "status": "passed"
         },
         {
           "case": "pr44858.c",
@@ -6736,8 +6473,7 @@
         },
         {
           "case": "pr45695.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [) ) void g ( int x ) { asm], before [volatile ( \"\" : \"+r\" ( x )])"
+          "status": "passed"
         },
         {
           "case": "pr46019.c",
@@ -6745,8 +6481,7 @@
         },
         {
           "case": "pr46309.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [( ) { unsigned int x , y ; asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr46316.c",
@@ -6771,7 +6506,7 @@
         {
           "case": "pr47237.c",
           "status": "unsupported harness",
-          "reason": "dg-xfail-run-if \"can cause stack underflow\" { nios2-*-* amdgcn-*-* }"
+          "reason": "requires untyped_assembly"
         },
         {
           "case": "pr47299.c",
@@ -6787,8 +6522,7 @@
         },
         {
           "case": "pr47925.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [bar ( int ignored , int n ) { asm], before [volatile ( \"\" ) ; } int __attribute__])"
+          "status": "passed"
         },
         {
           "case": "pr48197.c",
@@ -6796,8 +6530,7 @@
         },
         {
           "case": "pr48571-1.c",
-          "status": "translation rejected",
-          "reason": "arithmetic on void pointer (after [int ) i * ( sizeof ( int ) )], before [) = 2 * * ( unsigned int])"
+          "status": "passed"
         },
         {
           "case": "pr48717.c",
@@ -6845,13 +6578,11 @@
         },
         {
           "case": "pr49218.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [i <= 10 ) do { ++ i ; asm], before [( \"\" ) ; } while ( i])"
+          "status": "passed"
         },
         {
           "case": "pr49279.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [* p ) { struct S * r ; asm], before [volatile ( \"\" : \"=r\" ( r )])"
+          "status": "passed"
         },
         {
           "case": "pr49281.c",
@@ -6859,8 +6590,7 @@
         },
         {
           "case": "pr49390.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [) { struct S * c = 0 ; asm], before [( \"\" : \"+r\" ( c ) :])"
+          "status": "passed"
         },
         {
           "case": "pr49419.c",
@@ -6868,8 +6598,7 @@
         },
         {
           "case": "pr49644.c",
-          "status": "translation rejected",
-          "reason": "expected an identifier, found '_Complex' (after [abort ( void ) ; int main ( ) {], before [_Complex double a [ 12 ] , *])"
+          "status": "passed"
         },
         {
           "case": "pr49712.c",
@@ -6881,8 +6610,7 @@
         },
         {
           "case": "pr49886.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [c ) ; } static struct Pcc_cell * __attribute__ (], before [( noinline , noclone ) ) getnull (])"
+          "status": "passed"
         },
         {
           "case": "pr50865.c",
@@ -6898,8 +6626,8 @@
         },
         {
           "case": "pr51447.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "translation rejected",
+          "reason": "expected type, found 'register' (after [extern void abort ( void ) ;], before [register void * ptr asm ( \"rbx\" )])"
         },
         {
           "case": "pr51466.c",
@@ -6907,23 +6635,19 @@
         },
         {
           "case": "pr51581-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [; i < 4096 ; i ++ ) { asm], before [( \"\" ) ; a [ i ]])"
+          "status": "passed"
         },
         {
           "case": "pr51581-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [; i < 4096 ; i ++ ) { asm], before [( \"\" ) ; a [ i ]])"
+          "status": "passed"
         },
         {
           "case": "pr51877.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [noclone ) ) void baz ( void ) { asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr51933.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [noinline ) ) void foo ( void ) { asm], before [volatile ( \"\" : : \"g\" ( &])"
+          "status": "passed"
         },
         {
           "case": "pr52129.c",
@@ -6935,8 +6659,7 @@
         },
         {
           "case": "pr52286.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [main ( ) { int a , b ; asm], before [( \"\" : \"=r\" ( a ) :])"
+          "status": "passed"
         },
         {
           "case": "pr52760.c",
@@ -6964,13 +6687,11 @@
         },
         {
           "case": "pr53645-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "pr53645.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "pr53688.c",
@@ -6998,8 +6719,7 @@
         },
         {
           "case": "pr55875.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'exit' (after [i ) { if ( i == 0 ) exit], before [( 0 ) ; if ( i >])"
+          "status": "passed"
         },
         {
           "case": "pr56051.c",
@@ -7007,8 +6727,7 @@
         },
         {
           "case": "pr56205.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [* fmt , ... ) { va_list ap ; asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr56250.c",
@@ -7021,12 +6740,11 @@
         {
           "case": "pr56837.c",
           "status": "translation rejected",
-          "reason": "expected type, found '_Complex' (after [extern void abort ( void ) ;], before [_Complex int a [ 1024 ] ; __attribute__])"
+          "reason": "complex integer types unsupported (after [extern void abort ( void ) ; _Complex int], before [a [ 1024 ] ; __attribute__ ( (])"
         },
         {
           "case": "pr56866.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [0x4567 ; wc [ 0 ] = 0x73 ; asm], before [volatile ( \"\" : : \"g\" ( wq])"
+          "status": "passed"
         },
         {
           "case": "pr56899.c",
@@ -7038,13 +6756,11 @@
         },
         {
           "case": "pr56982.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target indirect_jumps"
+          "status": "passed"
         },
         {
           "case": "pr57124.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fno-strict-overflow\""
+          "status": "passed"
         },
         {
           "case": "pr57130.c",
@@ -7068,23 +6784,19 @@
         },
         {
           "case": "pr57344-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [x != - 3161 ) __builtin_abort ( ) ; asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr57344-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [x != - 3161 ) __builtin_abort ( ) ; asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr57344-3.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [x != - 3161LL ) __builtin_abort ( ) ; asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr57344-4.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [x != - 1220975898975746LL ) __builtin_abort ( ) ; asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr57568.c",
@@ -7120,8 +6832,7 @@
         },
         {
           "case": "pr58277-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [, noclone ) ) void baz ( ) { asm], before [( \"\" ) ; } static int foo])"
+          "status": "passed"
         },
         {
           "case": "pr58277-2.c",
@@ -7145,8 +6856,7 @@
         },
         {
           "case": "pr58419.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [( __noinline__ ) ) void dummy ( ) { asm], before [volatile ( \"\" ) ; } int a])"
+          "status": "passed"
         },
         {
           "case": "pr58431.c",
@@ -7238,8 +6948,8 @@
         },
         {
           "case": "pr60003.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target indirect_jumps"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_longjmp' (after [noclone ) ) void baz ( void ) { __builtin_longjmp], before [( & jmp_buf , 1 ) ; }])"
         },
         {
           "case": "pr60017.c",
@@ -7247,13 +6957,11 @@
         },
         {
           "case": "pr60062.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'optimize' (after [0 ) __builtin_abort ( ) ; } __attribute__ ( (], before [optimize ( 0 ) ) ) int main])"
+          "status": "passed"
         },
         {
           "case": "pr60072.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'optimize' (after [int c = 1 ; __attribute__ ( (], before [optimize ( 1 ) ) ) static int])"
+          "status": "passed"
         },
         {
           "case": "pr60454.c",
@@ -7265,8 +6973,7 @@
         },
         {
           "case": "pr60960.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [typedef unsigned char v4qi __attribute__ ( (], before [vector_size ( 4 ) ) ) ; __attribute__])"
+          "status": "passed"
         },
         {
           "case": "pr61306-1.c",
@@ -7298,8 +7005,7 @@
         },
         {
           "case": "pr61725.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_ffs' (after [128 ; x ++ ) { int a = __builtin_ffs], before [( x ) ; if ( x ==])"
+          "status": "passed"
         },
         {
           "case": "pr62151.c",
@@ -7315,8 +7021,7 @@
         },
         {
           "case": "pr63641.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [; int main ( ) { int i ; asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr63659.c",
@@ -7328,13 +7033,12 @@
         },
         {
           "case": "pr64006.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_mul_overflow' (after [i < y ; i ++ ) if ( __builtin_mul_overflow], before [( s , x [ i ] ,])"
+          "status": "passed"
         },
         {
           "case": "pr64242.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target indirect_jumps"
+          "status": "translation rejected",
+          "reason": "undeclared object '__builtin_longjmp' (after [5 * sizeof ( void * ) ) ; __builtin_longjmp], before [( buf , 1 ) ; } volatile])"
         },
         {
           "case": "pr64255.c",
@@ -7366,13 +7070,11 @@
         },
         {
           "case": "pr65053-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [} while ( u != - 1 ) { asm], before [( \"\" : \"+g\" ( u ) )])"
+          "status": "passed"
         },
         {
           "case": "pr65053-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [unsigned int x ; int main ( ) { asm], before [volatile ( \"\" : \"+g\" ( x )])"
+          "status": "passed"
         },
         {
           "case": "pr65170.c",
@@ -7420,18 +7122,15 @@
         },
         {
           "case": "pr65427.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [typedef int V __attribute__ ( (], before [vector_size ( 8 * sizeof ( int )])"
+          "status": "passed"
         },
         {
           "case": "pr65648.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [( int x , int * y ) { asm], before [volatile ( \"\" : : \"r\" ( x])"
+          "status": "passed"
         },
         {
           "case": "pr65956.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [) int fn2 ( char * x ) { asm], before [volatile ( \"\" : \"+g\" ( x )])"
+          "status": "passed"
         },
         {
           "case": "pr66187.c",
@@ -7496,8 +7195,7 @@
         },
         {
           "case": "pr68328.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [noclone ) ) int foo ( void ) { asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr68376-1.c",
@@ -7509,23 +7207,19 @@
         },
         {
           "case": "pr68381.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-O -fexpensive-optimizations -fno-tree-bit-ccp\""
+          "status": "passed"
         },
         {
           "case": "pr68390.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-O2\""
+          "status": "passed"
         },
         {
           "case": "pr68506.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fno-builtin-abort\""
+          "status": "passed"
         },
         {
           "case": "pr68532.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-O2 -ftree-vectorize -fno-vect-cost-model\""
+          "status": "passed"
         },
         {
           "case": "pr68624.c",
@@ -7557,8 +7251,7 @@
         },
         {
           "case": "pr69320-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [!= 10 ; if ( h > g ) asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr69320-3.c",
@@ -7578,8 +7271,7 @@
         },
         {
           "case": "pr69691.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [[ z ] & 1 ) == 1 ) asm], before [( \"\" ) ; } int main (])"
+          "status": "passed"
         },
         {
           "case": "pr70005.c",
@@ -7603,8 +7295,8 @@
         },
         {
           "case": "pr70460.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target indirect_jumps"
+          "status": "translation rejected",
+          "reason": ".Lstatic1 initializer at byte 0: expected integer constant expression (after [- && lab0 , && lab2 - && lab0 }], before [; void * a = && lab0 +])"
         },
         {
           "case": "pr70566.c",
@@ -7620,13 +7312,11 @@
         },
         {
           "case": "pr70903.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [typedef unsigned char V8 __attribute__ ( (], before [vector_size ( 32 ) ) ) ; typedef])"
+          "status": "passed"
         },
         {
           "case": "pr71083.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '__extension__' (after [], before [__extension__ typedef unsigned int uint32_t ; struct lock_chain])"
+          "status": "passed"
         },
         {
           "case": "pr71335.c",
@@ -7634,8 +7324,8 @@
         },
         {
           "case": "pr71494.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target label_values"
+          "status": "translation rejected",
+          "reason": "expected ';', found '{' (after [int i = 0 ; void test ( void )], before [{ label = && out2 ; goto *])"
         },
         {
           "case": "pr71550.c",
@@ -7643,18 +7333,15 @@
         },
         {
           "case": "pr71554.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_mul_overflow' (after [2 ) ; signed int r ; if ( __builtin_mul_overflow], before [( x , y , & r )])"
+          "status": "passed"
         },
         {
           "case": "pr71626-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef long int V __attribute__ ( (], before [__vector_size__ ( sizeof ( long int ) )])"
+          "status": "passed"
         },
         {
           "case": "pr71626-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-fpic\" { target fpic }"
+          "status": "passed"
         },
         {
           "case": "pr71631.c",
@@ -7671,8 +7358,7 @@
         },
         {
           "case": "pr77718.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [char a [ 64 ] __attribute__ ( (], before [aligned ( 8 ) ) ) ; __attribute__])"
+          "status": "passed"
         },
         {
           "case": "pr77766.c",
@@ -7697,8 +7383,7 @@
         },
         {
           "case": "pr78438.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [11 ) ; } int main ( ) { asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr78477.c",
@@ -7718,8 +7403,7 @@
         },
         {
           "case": "pr78622.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"Requires %hhd format\" { hppa*-*-hpux* }"
+          "status": "passed"
         },
         {
           "case": "pr78675.c",
@@ -7731,8 +7415,7 @@
         },
         {
           "case": "pr78726.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [4 || 8 != 8 ) return 0 ; asm], before [volatile ( \"\" : : \"g\" ( &])"
+          "status": "passed"
         },
         {
           "case": "pr78791.c",
@@ -7744,8 +7427,7 @@
         },
         {
           "case": "pr79043.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'optimize' (after [& val ; static void __attribute__ ( ( always_inline ,], before [optimize ( \"-fno-strict-aliasing\" ) ) ) typepun (])"
+          "status": "passed"
         },
         {
           "case": "pr79121.c",
@@ -7761,13 +7443,11 @@
         },
         {
           "case": "pr79354.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [int h = 5 ; f = 1 ; asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr79388.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-fno-tree-coalesce-vars\""
+          "status": "passed"
         },
         {
           "case": "pr79450.c",
@@ -7779,8 +7459,7 @@
         },
         {
           "case": "pr79737-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [{ foo ( ) ; bar ( ) ; asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr80153.c",
@@ -7788,8 +7467,7 @@
         },
         {
           "case": "pr80421.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [( const char * t , ... ) { asm], before [volatile ( \"\" : : \"r\" ( t])"
+          "status": "passed"
         },
         {
           "case": "pr80501.c",
@@ -7798,12 +7476,11 @@
         {
           "case": "pr80692.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target dfp"
+          "reason": "requires dfp"
         },
         {
           "case": "pr81281.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_unreachable' (after [- ( 1U + 2147483647 ) >= 2 ) __builtin_unreachable], before [( ) ; int d = p +])"
+          "status": "passed"
         },
         {
           "case": "pr81423.c",
@@ -7823,8 +7500,7 @@
         },
         {
           "case": "pr81588.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__asm' (after [) ) int bar ( int x ) { __asm], before [volatile ( \"\" : : \"g\" ( x])"
+          "status": "passed"
         },
         {
           "case": "pr81913.c",
@@ -7837,7 +7513,7 @@
         {
           "case": "pr82210.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [{ int i ; struct S { __attribute__ ( (], before [aligned ( 16 ) ) ) struct T])"
+          "reason": "variably modified member (after [T { short c ; } a [ size ]], before [; int b [ size ] ; }])"
         },
         {
           "case": "pr82387.c",
@@ -7853,8 +7529,7 @@
         },
         {
           "case": "pr82954.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [8 , 4 , 2 , 1 } ; asm], before [volatile ( \"\" : : \"g\" ( p])"
+          "status": "passed"
         },
         {
           "case": "pr83269.c",
@@ -7878,8 +7553,7 @@
         },
         {
           "case": "pr84169.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_mul_overflow' (after [f , T g , T h ) { __builtin_mul_overflow], before [( ( unsigned char ) h , -])"
+          "status": "passed"
         },
         {
           "case": "pr84339.c",
@@ -7887,28 +7561,25 @@
         },
         {
           "case": "pr84478.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [; if ( ! strpool ) return 0 ; asm], before [volatile ( \"\" : : : \"memory\" )])"
+          "status": "passed"
         },
         {
           "case": "pr84521.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target indirect_jumps"
+          "reason": "dg-additional-options \"-fomit-frame-pointer -fno-inline\""
         },
         {
           "case": "pr84524.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [; j < 8 ; j ++ ) { asm], before [volatile ( \"\" : \"+r\" ( v )])"
+          "status": "passed"
         },
         {
           "case": "pr84748.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target int128"
+          "reason": "requires int128"
         },
         {
           "case": "pr85095.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_add_overflow' (after [unsigned long b ) { unsigned long i = __builtin_add_overflow], before [( a , b , & a )])"
+          "status": "passed"
         },
         {
           "case": "pr85156.c",
@@ -7917,13 +7588,12 @@
         },
         {
           "case": "pr85169.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [typedef char V __attribute__ ( (], before [vector_size ( 64 ) ) ) ; static])"
+          "status": "passed"
         },
         {
           "case": "pr85331.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [typedef double V __attribute__ ( (], before [vector_size ( 2 * sizeof ( double )])"
+          "reason": "undeclared object '__builtin_shuffle' (after [{ 10000000001LL , 0LL } ; * r = __builtin_shuffle], before [( y , m ) ; } int])"
         },
         {
           "case": "pr85529-1.c",
@@ -7947,8 +7617,7 @@
         },
         {
           "case": "pr85756.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [) ) void bar ( int a ) { asm], before [volatile ( \"\" : : \"r\" ( a])"
+          "status": "passed"
         },
         {
           "case": "pr86231.c",
@@ -7965,12 +7634,12 @@
         {
           "case": "pr86659-1.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [typedef struct __attribute ( (], before [scalar_storage_order ( \"big-endian\" ) ) ) { unsigned])"
+          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [typedef struct __attribute ( ( scalar_storage_order ( \"big-endian\" )], before [) ) { unsigned long long field0 :])"
         },
         {
           "case": "pr86659-2.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [typedef struct __attribute ( (], before [scalar_storage_order ( \"little-endian\" ) ) ) { unsigned])"
+          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [typedef struct __attribute ( ( scalar_storage_order ( \"little-endian\" )], before [) ) { unsigned long long field0 :])"
         },
         {
           "case": "pr86714.c",
@@ -7992,7 +7661,7 @@
         {
           "case": "pr87623.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [a ; unsigned char b ; } __attribute__ ( (], before [scalar_storage_order ( \"big-endian\" ) ) ) ; typedef])"
+          "reason": "unsupported declaration attribute 'scalar_storage_order' (after [b ; } __attribute__ ( ( scalar_storage_order ( \"big-endian\" )], before [) ) ; typedef struct be t_be ;])"
         },
         {
           "case": "pr88693.c",
@@ -8008,8 +7677,7 @@
         },
         {
           "case": "pr88904.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [if ( ! v ) __builtin_abort ( ) ; asm], before [volatile ( \"\" : \"+g\" ( x )])"
+          "status": "passed"
         },
         {
           "case": "pr89195.c",
@@ -8021,8 +7689,7 @@
         },
         {
           "case": "pr89434.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_mul_overflow' (after [unsigned long long u ) { unsigned x ; __builtin_mul_overflow], before [( - 1 , g , & x])"
+          "status": "passed"
         },
         {
           "case": "pr89634.c",
@@ -8034,13 +7701,11 @@
         },
         {
           "case": "pr90025.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_bswap32' (after [int * ) s ) [ 2 ] = __builtin_bswap32], before [( x ) ; bar ( s )])"
+          "status": "passed"
         },
         {
           "case": "pr90311.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_add_overflow' (after [unsigned long long x ; unsigned int c ; __builtin_add_overflow], before [( ( unsigned char ) a , b])"
+          "status": "passed"
         },
         {
           "case": "pr90348.c",
@@ -8048,8 +7713,7 @@
         },
         {
           "case": "pr90949.c",
-          "status": "translation rejected",
-          "reason": "expected type, found '(' (after [] = { } ; struct Node * __attribute__ (], before [( noipa , noinline ) ) my_malloc (])"
+          "status": "passed"
         },
         {
           "case": "pr91137.c",
@@ -8057,18 +7721,15 @@
         },
         {
           "case": "pr91450-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_mul_overflow' (after [{ unsigned long long r ; if ( ! __builtin_mul_overflow], before [( a , b , & r )])"
+          "status": "passed"
         },
         {
           "case": "pr91450-2.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_mul_overflow' (after [) { unsigned long long r ; if ( __builtin_mul_overflow], before [( a , b , & r )])"
+          "status": "passed"
         },
         {
           "case": "pr91597.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [, B , C } ; struct __attribute__ ( (], before [aligned ( 4 ) ) ) S {])"
+          "status": "passed"
         },
         {
           "case": "pr91632.c",
@@ -8076,8 +7737,7 @@
         },
         {
           "case": "pr91635.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_add_overflow' (after [foo ( unsigned short c ) { c <<= __builtin_add_overflow], before [( - c , - 1 , &])"
+          "status": "passed"
         },
         {
           "case": "pr92140.c",
@@ -8085,18 +7745,17 @@
         },
         {
           "case": "pr92618.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef long long __m128i __attribute__ ( (], before [__vector_size__ ( 2 * sizeof ( long long])"
+          "status": "passed"
         },
         {
           "case": "pr92904.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [a , b ; } ; struct __attribute__ ( (], before [aligned ( 16 ) ) ) T {])"
+          "reason": "automatic object alignment above 16 unsupported (after [( int x , ... ) { struct V r], before [; va_list ap ; __builtin_va_start ( ap ,])"
         },
         {
           "case": "pr93213.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target int128"
+          "reason": "requires int128"
         },
         {
           "case": "pr93249.c",
@@ -8112,8 +7771,7 @@
         },
         {
           "case": "pr93494.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_add_overflow' (after [long long y = 0 ; int x = __builtin_add_overflow], before [( y , 0ULL , & a )])"
+          "status": "passed"
         },
         {
           "case": "pr93582.c",
@@ -8137,13 +7795,11 @@
         },
         {
           "case": "pr93945.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [noipa ) ) int bar ( void ) { asm], before [volatile ( \"\" : : \"g\" ( &])"
+          "status": "passed"
         },
         {
           "case": "pr94130.c",
-          "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [* ) a ) __builtin_abort ( ) ; else asm], before [volatile ( \"\" : : \"g\" ( a])"
+          "status": "passed"
         },
         {
           "case": "pr94134.c",
@@ -8151,18 +7807,15 @@
         },
         {
           "case": "pr94412.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef unsigned V __attribute__ ( (], before [__vector_size__ ( sizeof ( unsigned ) * 2])"
+          "status": "passed"
         },
         {
           "case": "pr94524-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef signed char __attribute__ ( (], before [__vector_size__ ( 16 ) ) ) V ;])"
+          "status": "passed"
         },
         {
           "case": "pr94524-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef signed char __attribute__ ( (], before [__vector_size__ ( 16 ) ) ) V ;])"
+          "status": "passed"
         },
         {
           "case": "pr94567.c",
@@ -8171,7 +7824,7 @@
         {
           "case": "pr94591.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute '__vector_size__' (after [typedef unsigned __attribute__ ( (], before [__vector_size__ ( 8 ) ) ) V2SI_u ;])"
+          "reason": "undeclared object '__builtin_shuffle' (after [( V2SI_d * v ) { * v = __builtin_shuffle], before [( * v , ( V2SI_d ) (])"
         },
         {
           "case": "pr94724.c",
@@ -8195,18 +7848,15 @@
         },
         {
           "case": "pr97073.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-mno-stv\" { target i?86-*-* x86_64-*-* }"
+          "status": "passed"
         },
         {
           "case": "pr97325.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_ffs' (after [unsigned long long c ) { return c ? __builtin_ffs], before [( - ( unsigned short ) c )])"
+          "status": "passed"
         },
         {
           "case": "pr97386-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_bswap16' (after [char foo ( unsigned int c ) { return __builtin_bswap16], before [( ( unsigned long long ) ( 0xccccLLU])"
+          "status": "passed"
         },
         {
           "case": "pr97386-2.c",
@@ -8218,18 +7868,15 @@
         },
         {
           "case": "pr97421-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-fmodulo-sched\""
+          "status": "passed"
         },
         {
           "case": "pr97421-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-fmodulo-sched -fno-dce -fno-strict-aliasing\""
+          "status": "passed"
         },
         {
           "case": "pr97421-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-fmodulo-sched\""
+          "status": "passed"
         },
         {
           "case": "pr97695.c",
@@ -8245,8 +7892,7 @@
         },
         {
           "case": "pr97888-1.c",
-          "status": "translation rejected",
-          "reason": "undeclared object '__builtin_unreachable' (after [, i = 0 ; if ( g ) __builtin_unreachable], before [( ) ; if ( c ) h])"
+          "status": "passed"
         },
         {
           "case": "pr97888-2.c",
@@ -8300,7 +7946,7 @@
         {
           "case": "printf-2.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target unwrapped"
+          "reason": "requires unwrapped"
         },
         {
           "case": "printf-chk-1.c",
@@ -8322,7 +7968,7 @@
         {
           "case": "pure-1.c",
           "status": "link failed",
-          "reason": "/usr/bin/ld: unit0.o: in function `main':\n(.text+0x2cf): undefined reference to `link_error0'\n/usr/bin/ld: (.text+0x34a): undefined reference to `link_error1'\n/usr/bin/ld: (.text+0x3c5): undefined reference to `link_error2'\n/usr/bin/ld: (.text+0x440): undefined reference to `link_error3'\n/usr/bin/ld"
+          "reason": "/usr/bin/ld: unit0.o: in function `main':\n(.text+0x265): undefined reference to `link_error0'\n/usr/bin/ld: (.text+0x295): undefined reference to `link_error1'\n/usr/bin/ld: (.text+0x2c5): undefined reference to `link_error2'\n/usr/bin/ld: (.text+0x2f5): undefined reference to `link_error3'\n/usr/bin/ld"
         },
         {
           "case": "pushpop_macro.c",
@@ -8334,8 +7980,7 @@
         },
         {
           "case": "restrict-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "passed"
         },
         {
           "case": "return-addr.c",
@@ -8344,17 +7989,16 @@
         {
           "case": "scal-to-vec1.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [char * argv [ ] ) { __attribute__ ( (], before [vector_size ( ( 8 ) * sizeof (])"
+          "reason": "expected '}', found '2.' (after [float ) ) ) ) float ) { 2. ,], before [2. , 2. , 2. } + f0])"
         },
         {
           "case": "scal-to-vec2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [char * argv [ ] ) { __attribute__ ( (], before [vector_size ( ( 16 ) * sizeof (])"
+          "status": "passed"
         },
         {
           "case": "scal-to-vec3.c",
           "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [char * argv [ ] ) { __attribute__ ( (], before [vector_size ( ( 4 ) * sizeof (])"
+          "reason": "expected '}', found '2.' (after [float ) ) ) ) float ) { 2. ,], before [2. , 2. , 2. } + f0])"
         },
         {
           "case": "scope-1.c",
@@ -8362,8 +8006,7 @@
         },
         {
           "case": "shiftdi-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-require-effective-target longlong64"
+          "status": "passed"
         },
         {
           "case": "shiftdi.c",
@@ -8372,7 +8015,7 @@
         {
           "case": "shiftopt-1.c",
           "status": "link failed",
-          "reason": "/usr/bin/ld: unit0.o: in function `utest':\n(.text+0x57): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x81): undefined reference to `link_error'\n/usr/bin/ld: (.text+0xc4): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x107): undefined reference to `link_error'\n/usr/bin/ld: (.te"
+          "reason": "/usr/bin/ld: unit0.o: in function `utest':\n(.text+0x56): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x67): undefined reference to `link_error'\n/usr/bin/ld: (.text+0x89): undefined reference to `link_error'\n/usr/bin/ld: (.text+0xab): undefined reference to `link_error'\n/usr/bin/ld: (.tex"
         },
         {
           "case": "signed1bitfield-1.c",
@@ -8380,13 +8023,11 @@
         },
         {
           "case": "simd-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'mode' (after [exit ( int ) ; typedef int __attribute__ ( (], before [mode ( SI ) ) ) __attribute__ (])"
+          "status": "passed"
         },
         {
           "case": "simd-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [exit ( int ) ; typedef short __attribute__ ( (], before [vector_size ( 16 ) ) ) vecint ;])"
+          "status": "passed"
         },
         {
           "case": "simd-4.c",
@@ -8395,13 +8036,11 @@
         },
         {
           "case": "simd-5.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [( void ) ; typedef short Q __attribute__ ( (], before [vector_size ( 8 ) ) ) ; Q])"
+          "status": "passed"
         },
         {
           "case": "simd-6.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'vector_size' (after [int ) ; typedef unsigned char v8qi __attribute__ ( (], before [vector_size ( 8 ) ) ) ; v8qi])"
+          "status": "passed"
         },
         {
           "case": "ssad-run.c",
@@ -8421,13 +8060,12 @@
         },
         {
           "case": "stdarg-4.c",
-          "status": "translation rejected",
-          "reason": "external inline definitions unsupported (after [( void ) ; long x , y ; inline], before [void __attribute__ ( ( always_inline ) ) f1i])"
+          "status": "passed"
         },
         {
           "case": "stkalign.c",
           "status": "translation rejected",
-          "reason": "undeclared object 'asm' (after [, \"<source>/stkalign.c\" , 14 , __func__ ) ) ; asm], before [( \"\" : \"=g\" ( x ) ,])"
+          "reason": "incompatible assignment or invalid lvalue (after [s ) : \"0\" ( & x ) ) ;], before [return n ? test ( n - 1])"
         },
         {
           "case": "strcmp-1.c",
@@ -8443,23 +8081,19 @@
         },
         {
           "case": "strct-pack-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [) ; typedef struct { short s __attribute__ ( (], before [aligned ( 2 ) , packed ) )])"
+          "status": "passed"
         },
         {
           "case": "strct-pack-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [) ; typedef struct { short a __attribute__ ( (], before [aligned ( 2 ) , packed ) )])"
+          "status": "passed"
         },
         {
           "case": "strct-pack-3.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "strct-pack-4.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [; typedef struct { unsigned char a __attribute__ ( (], before [packed ) ) ; unsigned short b __attribute__])"
+          "status": "passed"
         },
         {
           "case": "strct-stdarg-1.c",
@@ -8511,8 +8145,7 @@
         },
         {
           "case": "strncmp-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-xfail-if \"kernel strncmp does not perform unsigned comparisons\" { vxworks_kernel }"
+          "status": "passed"
         },
         {
           "case": "struct-aliasing-1.c",
@@ -8520,8 +8153,7 @@
         },
         {
           "case": "struct-cpy-1.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'aligned' (after [[ 38 ] ; struct termios t __attribute__ ( (], before [aligned ( 8 ) ) ) ; }])"
+          "status": "passed"
         },
         {
           "case": "struct-ini-1.c",
@@ -8546,8 +8178,7 @@
         },
         {
           "case": "struct-ret-2.c",
-          "status": "translation rejected",
-          "reason": "unsupported declaration attribute 'packed' (after [; typedef struct { unsigned char a __attribute__ ( (], before [packed ) ) ; unsigned short b __attribute__])"
+          "status": "passed"
         },
         {
           "case": "switch-1.c",
@@ -8555,13 +8186,11 @@
         },
         {
           "case": "tstdi-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-additional-options \"-std=gnu89\""
+          "status": "passed"
         },
         {
           "case": "unroll-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "passed"
         },
         {
           "case": "usad-run.c",
@@ -8570,7 +8199,7 @@
         {
           "case": "user-printf.c",
           "status": "unsupported harness",
-          "reason": "dg-require-effective-target unwrapped"
+          "reason": "requires unwrapped"
         },
         {
           "case": "usmul.c",
@@ -8636,7 +8265,7 @@
         {
           "case": "va-arg-22.c",
           "status": "translation rejected",
-          "reason": "incomplete local object (after [foo ( int size , ... ) { A0 a0], before [; A1 a1 ; A2 a2 ; A3])"
+          "reason": "va_arg requires a complete object type (after [a0 = __builtin_va_arg ( ap , typeof ( a0 )], before [) ; for ( i = 0 ;])"
         },
         {
           "case": "va-arg-23.c",
@@ -8664,13 +8293,11 @@
         },
         {
           "case": "va-arg-7.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "passed"
         },
         {
           "case": "va-arg-8.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-fgnu89-inline\""
+          "status": "passed"
         },
         {
           "case": "va-arg-9.c",
@@ -8679,7 +8306,7 @@
         {
           "case": "va-arg-pack-1.c",
           "status": "translation rejected",
-          "reason": "external inline definitions unsupported (after [( void ) { return 6 ; } extern inline], before [__attribute__ ( ( always_inline , gnu_inline ) )])"
+          "reason": "undeclared object '__builtin_va_arg_pack' (after [( x , foo3 ( ) , 5 , __builtin_va_arg_pack], before [( ) ) ; return foo2 ( x])"
         },
         {
           "case": "va-arg-trap-1.c",
@@ -8696,8 +8323,7 @@
         },
         {
           "case": "vla-dealloc-1.c",
-          "status": "translation rejected",
-          "reason": "expected integer constant expression (after [; } int x [ n % 1000 + 1], before [] ; x [ 0 ] = 1])"
+          "status": "passed"
         },
         {
           "case": "vprintf-1.c",
@@ -8738,8 +8364,7 @@
         },
         {
           "case": "wchar_t-1.c",
-          "status": "unsupported harness",
-          "reason": "dg-options \"-finput-charset=utf-8\""
+          "status": "passed"
         },
         {
           "case": "widechar-1.c",
@@ -8755,13 +8380,12 @@
         },
         {
           "case": "zero-struct-1.c",
-          "status": "translation rejected",
-          "reason": "empty record unsupported (after [struct g { }], before [; char y [ 3 ] ; char])"
+          "status": "passed"
         },
         {
           "case": "zero-struct-2.c",
           "status": "translation rejected",
-          "reason": "empty record unsupported (after [void ) ; int ii ; typedef struct { }], before [raw_spinlock_t ; typedef struct { raw_spinlock_t raw_lock ;])"
+          "reason": "record parameter or result by value unsupported (after [; } spinlock_t ; raw_spinlock_t one_raw_spinlock ( void ) {], before [raw_spinlock_t raw_lock ; ii ++ ; return raw_lock])"
         },
         {
           "case": "zerolen-1.c",
@@ -8769,8 +8393,7 @@
         },
         {
           "case": "zerolen-2.c",
-          "status": "unsupported harness",
-          "reason": "dg-skip-if \"assumes absence of larger-than-word padding\" { epiphany-*-* }"
+          "status": "passed"
         }
       ]
     }

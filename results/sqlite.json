@@ -4,11 +4,12 @@
     "url": "https://www.sqlite.org/2024/sqlite-amalgamation-3460100.zip",
     "sha256": "77823cb110929c2bcb0f5d48e4833b5c59a8a6e40cdea3936b99e199dbbe5784"
   },
-  "compiler_sha256": "16c437e8e41e44d704c9b21ab31cc92552561d00e34c5deb45c51e91918d7999",
+  "compiler_sha256": "89212f7efce15cfd67d6f755d169d4bb278e11bbb9fc3b20e5b5c57bd1d52c9a",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "builds": [
     {
       "driver": "gcc",
+      "optimization": "default",
       "objects": [
         {
           "source": "sqlite3.c",
@@ -57,6 +58,56 @@
     },
     {
       "driver": "/compiler",
+      "optimization": "-O0",
+      "objects": [
+        {
+          "source": "sqlite3.c",
+          "status": "passed"
+        },
+        {
+          "source": "workload.c",
+          "status": "passed"
+        }
+      ],
+      "workload": {
+        "status": "passed",
+        "groups": [
+          {
+            "query": "join",
+            "rows": 7,
+            "sha256": "25500b663d03b86e626ae8ace2289ca743ab443c2012b0e4f5adf97ec8d88b05"
+          },
+          {
+            "query": "window",
+            "rows": 215,
+            "sha256": "0204cd1880a1ec92d310c172ae98abb5a3e0fae7c4c06bb58d8fa7c02c707b2a"
+          },
+          {
+            "query": "blob",
+            "rows": 67,
+            "sha256": "953c9b1963a677fd19784d9616f0c693c13749b22076c771ac51c8b10e5aba94"
+          },
+          {
+            "query": "index",
+            "rows": 23,
+            "sha256": "02ca1a1970b0175d6a1d61f522603ab9ffcdf1800618e2ba04b01952fc6f410d"
+          },
+          {
+            "query": "reopen",
+            "rows": 1,
+            "sha256": "524cb45e4be94999712c4baa80bd5a5f1871409501866de04f2b2cba672bdf46"
+          },
+          {
+            "query": "integrity",
+            "rows": 1,
+            "sha256": "d7e0db483f3cc15d4954d8863916cee07335cd88aa3ea57990c8c4bfbf487b41"
+          }
+        ]
+      }
+    },
+    {
+      "driver": "/compiler",
+      "optimization": "-O2",
       "objects": [
         {
           "source": "sqlite3.c",

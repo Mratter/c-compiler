@@ -1,5 +1,5 @@
 {
-  "compiler_sha256": "16c437e8e41e44d704c9b21ab31cc92552561d00e34c5deb45c51e91918d7999",
+  "compiler_sha256": "89212f7efce15cfd67d6f755d169d4bb278e11bbb9fc3b20e5b5c57bd1d52c9a",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "versions": {
     "csmith": "csmith 2.3.0",
@@ -18,103 +18,204 @@
           "driver": "gcc",
           "optimization": "-O0",
           "times_ns": [
-            44298074,
-            41379215,
-            42782697,
-            43388773,
-            41411879,
-            41478521,
-            43698453
+            44938760,
+            42794228,
+            48890357,
+            41713969,
+            41866280,
+            45840892,
+            42550421
           ],
+          "compile_ns": 599543409,
           "text_bytes": 84273,
           "status": "passed",
           "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
-          "median_ns": 42782697
+          "median_ns": 42794228
         },
         {
           "driver": "gcc",
           "optimization": "-O2",
           "times_ns": [
-            17877026,
-            16982027,
-            17679708,
-            18035251,
-            16634399,
-            16595740,
-            18770996
+            16664464,
+            21088621,
+            18439371,
+            18661385,
+            17725835,
+            16266516,
+            17360007
           ],
+          "compile_ns": 1666285966,
           "text_bytes": 57735,
           "status": "passed",
           "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
-          "median_ns": 17679708
+          "median_ns": 17725835
         },
         {
           "driver": "clang-14",
           "optimization": "-O0",
           "times_ns": [
-            47776364,
-            41611126,
-            44636254,
-            44220845,
-            40869843,
-            45796942,
-            41410598
+            39480045,
+            45814864,
+            41120410,
+            41447915,
+            42613089,
+            40627322,
+            40913342
           ],
+          "compile_ns": 484396179,
           "text_bytes": 91932,
           "status": "passed",
           "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
-          "median_ns": 44220845
+          "median_ns": 41120410
         },
         {
           "driver": "clang-14",
           "optimization": "-O2",
           "times_ns": [
-            16029673,
-            13481494,
-            13703585,
-            13123963,
-            13328600,
-            14378557,
-            13351025
+            13462990,
+            14799804,
+            14309236,
+            14153435,
+            14468720,
+            14291579,
+            14586654
           ],
+          "compile_ns": 1532258112,
           "text_bytes": 67004,
           "status": "passed",
           "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
-          "median_ns": 13481494
+          "median_ns": 14309236
         },
         {
           "driver": "/compiler",
           "optimization": "-O0",
           "times_ns": [
-            89505839,
-            96855859,
-            81714326,
-            82991345,
-            82632552,
-            86153694,
-            82781136
+            91038312,
+            85782437,
+            89463690,
+            97285843,
+            87585566,
+            90131181,
+            85067080
           ],
-          "text_bytes": 249405,
+          "compile_ns": 658841481,
+          "text_bytes": 249131,
           "status": "passed",
           "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
-          "median_ns": 82991345
+          "median_ns": 89463690
         },
         {
           "driver": "/compiler",
           "optimization": "-O2",
           "times_ns": [
-            83025237,
-            82670620,
-            85380392,
-            83303723,
-            87458588,
-            83727247,
-            87536958
+            43229845,
+            41495899,
+            43698370,
+            43117287,
+            43581001,
+            55083682,
+            42305729
           ],
-          "text_bytes": 252325,
+          "compile_ns": 776818135,
+          "text_bytes": 167335,
           "status": "passed",
           "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
-          "median_ns": 83727247
+          "median_ns": 43229845
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            45592985,
+            48289664,
+            48356989,
+            49378635,
+            46240679,
+            48418574,
+            50927597
+          ],
+          "disabled_pass": "constants",
+          "compile_ns": 771021504,
+          "text_bytes": 187486,
+          "status": "passed",
+          "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
+          "median_ns": 48356989
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            83215486,
+            82800049,
+            83129533,
+            90744283,
+            87804413,
+            100631954,
+            95070177
+          ],
+          "disabled_pass": "copies",
+          "compile_ns": 922210686,
+          "text_bytes": 505045,
+          "status": "passed",
+          "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
+          "median_ns": 87804413
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            45431547,
+            45063330,
+            44336238,
+            48859216,
+            59288561,
+            43500221,
+            43388595
+          ],
+          "disabled_pass": "numbering",
+          "compile_ns": 749026336,
+          "text_bytes": 167310,
+          "status": "passed",
+          "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
+          "median_ns": 45063330
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            56147633,
+            46210199,
+            43231473,
+            44341337,
+            55265318,
+            42506009,
+            43618732
+          ],
+          "disabled_pass": "dead",
+          "compile_ns": 795428812,
+          "text_bytes": 167349,
+          "status": "passed",
+          "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
+          "median_ns": 44341337
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            135565334,
+            114299403,
+            140366485,
+            106212730,
+            116562069,
+            112746799,
+            118469423
+          ],
+          "disabled_pass": "registers",
+          "compile_ns": 790002282,
+          "text_bytes": 350834,
+          "status": "passed",
+          "output_sha256": "602cdf4891cd1492bc85dfce88b389b18092cc4b457c22812973bbfc5e30e325",
+          "median_ns": 116562069
         }
       ]
     },
@@ -129,103 +230,204 @@
           "driver": "gcc",
           "optimization": "-O0",
           "times_ns": [
-            196694323,
-            195723467,
-            199803553,
-            201028972,
-            198770175,
-            193681878,
-            194761081
+            195230581,
+            192019833,
+            193923549,
+            195469541,
+            195786377,
+            193809909,
+            209890997
           ],
+          "compile_ns": 1510340533,
           "text_bytes": 249578,
           "status": "passed",
           "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
-          "median_ns": 196694323
+          "median_ns": 195230581
         },
         {
           "driver": "gcc",
           "optimization": "-O2",
           "times_ns": [
-            106959603,
-            109791494,
-            108096489,
-            109593391,
-            113955648,
-            107207494,
-            112924835
+            115382212,
+            107233629,
+            107614202,
+            106610048,
+            107721451,
+            106872685,
+            107855783
           ],
+          "compile_ns": 4999538056,
           "text_bytes": 179649,
           "status": "passed",
           "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
-          "median_ns": 109593391
+          "median_ns": 107614202
         },
         {
           "driver": "clang-14",
           "optimization": "-O0",
           "times_ns": [
-            185561642,
-            183556237,
-            179596116,
-            185669009,
-            184956811,
-            192379097,
-            184818331
+            181108425,
+            186247102,
+            175040373,
+            176967611,
+            176666225,
+            176743928,
+            189686752
           ],
+          "compile_ns": 1169633712,
           "text_bytes": 266010,
           "status": "passed",
           "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
-          "median_ns": 184956811
+          "median_ns": 176967611
         },
         {
           "driver": "clang-14",
           "optimization": "-O2",
           "times_ns": [
-            97668986,
-            97063429,
-            99499105,
-            95390586,
-            97688220,
-            104465477,
-            100805903
+            102081148,
+            96065752,
+            95485838,
+            95737201,
+            95829794,
+            96327091,
+            102246452
           ],
+          "compile_ns": 3715769739,
           "text_bytes": 194360,
           "status": "passed",
           "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
-          "median_ns": 97688220
+          "median_ns": 96065752
         },
         {
           "driver": "/compiler",
           "optimization": "-O0",
           "times_ns": [
-            792919191,
-            798140563,
-            798145764,
-            799466045,
-            808967981,
-            805277916,
-            793874135
+            833623710,
+            824917759,
+            779604755,
+            785992081,
+            783110247,
+            775151495,
+            805640570
           ],
+          "compile_ns": 1603589286,
           "text_bytes": 627250,
           "status": "passed",
           "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
-          "median_ns": 798145764
+          "median_ns": 785992081
         },
         {
           "driver": "/compiler",
           "optimization": "-O2",
           "times_ns": [
-            755149664,
-            765709553,
-            769856127,
-            756052433,
-            761458368,
-            762755652,
-            755757515
+            715937927,
+            712371979,
+            699619642,
+            699326521,
+            698165647,
+            694888265,
+            713202865
           ],
-          "text_bytes": 568469,
+          "compile_ns": 1850035624,
+          "text_bytes": 402663,
           "status": "passed",
           "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
-          "median_ns": 761458368
+          "median_ns": 699619642
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            734223184,
+            724464563,
+            720726450,
+            713428921,
+            714222480,
+            715531636,
+            734602701
+          ],
+          "disabled_pass": "constants",
+          "compile_ns": 1879561612,
+          "text_bytes": 479203,
+          "status": "passed",
+          "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
+          "median_ns": 720726450
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            1387517233,
+            1297964347,
+            1297360337,
+            1291329823,
+            1287222673,
+            1301852690,
+            1310559994
+          ],
+          "disabled_pass": "copies",
+          "compile_ns": 2338580942,
+          "text_bytes": 1485956,
+          "status": "passed",
+          "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
+          "median_ns": 1297964347
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            724944235,
+            694850218,
+            695050641,
+            696413779,
+            692973221,
+            694637281,
+            714154922
+          ],
+          "disabled_pass": "numbering",
+          "compile_ns": 1908639252,
+          "text_bytes": 401312,
+          "status": "passed",
+          "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
+          "median_ns": 695050641
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            718887358,
+            701073281,
+            707018009,
+            703177581,
+            700179622,
+            704666519,
+            727474787
+          ],
+          "disabled_pass": "dead",
+          "compile_ns": 1817793685,
+          "text_bytes": 404047,
+          "status": "passed",
+          "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
+          "median_ns": 704666519
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            951335838,
+            936698510,
+            937016613,
+            931649727,
+            930612595,
+            935982888,
+            961094529
+          ],
+          "disabled_pass": "registers",
+          "compile_ns": 1947966582,
+          "text_bytes": 665535,
+          "status": "passed",
+          "output_sha256": "8900c1935a06ab0b9e82177154c8510e65dcf7de1749ac8d7f5b7020933bee94",
+          "median_ns": 936698510
         }
       ]
     },
@@ -240,103 +442,204 @@
           "driver": "gcc",
           "optimization": "-O0",
           "times_ns": [
-            59176269,
-            62127202,
-            84803835,
-            63065574,
-            60211953,
-            63243153,
-            58788225
+            64535393,
+            59097607,
+            74035582,
+            60168335,
+            57475916,
+            57164662,
+            56255041
           ],
+          "compile_ns": 2641274950,
           "text_bytes": 926141,
           "status": "passed",
           "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
-          "median_ns": 62127202
+          "median_ns": 59097607
         },
         {
           "driver": "gcc",
           "optimization": "-O2",
           "times_ns": [
-            52735790,
-            53139449,
-            57451788,
-            55393293,
-            54008965,
-            53794604,
-            54979258
+            51300314,
+            55355977,
+            51898677,
+            53910185,
+            50643120,
+            52659519,
+            50095897
           ],
+          "compile_ns": 17068351828,
           "text_bytes": 825113,
           "status": "passed",
           "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
-          "median_ns": 54008965
+          "median_ns": 51898677
         },
         {
           "driver": "clang-14",
           "optimization": "-O0",
           "times_ns": [
-            58132504,
-            66819456,
-            64745658,
-            60093240,
-            59262868,
-            65284452,
-            62870541
+            57278504,
+            59627133,
+            58224863,
+            61578269,
+            57215839,
+            58819042,
+            56386536
           ],
+          "compile_ns": 924296308,
           "text_bytes": 958695,
           "status": "passed",
           "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
-          "median_ns": 62870541
+          "median_ns": 58224863
         },
         {
           "driver": "clang-14",
           "optimization": "-O2",
           "times_ns": [
-            53022878,
-            52533833,
-            53562067,
-            54883779,
-            55721125,
-            54737252,
-            58278573
+            51977351,
+            55222830,
+            52550003,
+            51963164,
+            50992023,
+            51577956,
+            50031378
           ],
+          "compile_ns": 15693461581,
           "text_bytes": 947744,
           "status": "passed",
           "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
-          "median_ns": 54737252
+          "median_ns": 51963164
         },
         {
           "driver": "/compiler",
           "optimization": "-O0",
           "times_ns": [
-            79323496,
-            83802198,
-            80212583,
-            82570469,
-            81446902,
-            87369143,
-            84774094
+            76884095,
+            84249291,
+            79925412,
+            78537278,
+            78306408,
+            79364301,
+            81227606
           ],
-          "text_bytes": 2286101,
+          "compile_ns": 1175732516,
+          "text_bytes": 2285372,
           "status": "passed",
           "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
-          "median_ns": 82570469
+          "median_ns": 79364301
         },
         {
           "driver": "/compiler",
           "optimization": "-O2",
           "times_ns": [
-            80113333,
-            83594449,
-            79951199,
-            82153673,
-            82584205,
-            81895796,
-            79793920
+            75098452,
+            81816482,
+            77825349,
+            75534582,
+            74373623,
+            73977024,
+            74599876
           ],
-          "text_bytes": 2307030,
+          "compile_ns": 2287738267,
+          "text_bytes": 1697194,
           "status": "passed",
           "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
-          "median_ns": 81895796
+          "median_ns": 75098452
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            76631475,
+            76548875,
+            77514738,
+            75455314,
+            80525436,
+            79992417,
+            72626706
+          ],
+          "disabled_pass": "constants",
+          "compile_ns": 2272063038,
+          "text_bytes": 1845599,
+          "status": "passed",
+          "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
+          "median_ns": 76631475
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            116743983,
+            127740790,
+            106860256,
+            120230708,
+            105126974,
+            116869413,
+            121381915
+          ],
+          "disabled_pass": "copies",
+          "compile_ns": 3889816623,
+          "text_bytes": 6482317,
+          "status": "passed",
+          "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
+          "median_ns": 116869413
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            76287344,
+            82572344,
+            74042242,
+            75279758,
+            74969604,
+            78113725,
+            85453624
+          ],
+          "disabled_pass": "numbering",
+          "compile_ns": 2188501980,
+          "text_bytes": 1686993,
+          "status": "passed",
+          "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
+          "median_ns": 76287344
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            85944213,
+            81042149,
+            75629299,
+            73858922,
+            72570425,
+            76282766,
+            73940372
+          ],
+          "disabled_pass": "dead",
+          "compile_ns": 2320272943,
+          "text_bytes": 1697489,
+          "status": "passed",
+          "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
+          "median_ns": 75629299
+        },
+        {
+          "driver": "/compiler",
+          "optimization": "-O2",
+          "times_ns": [
+            105889830,
+            97593058,
+            94947721,
+            94379047,
+            93049016,
+            95082956,
+            105413071
+          ],
+          "disabled_pass": "registers",
+          "compile_ns": 2687783862,
+          "text_bytes": 2966625,
+          "status": "passed",
+          "output_sha256": "474687928d17faab3923539899397cd3284786fdb44ecfe18e04644ae31706b9",
+          "median_ns": 95082956
         }
       ]
     },
@@ -351,103 +654,109 @@
           "driver": "gcc",
           "optimization": "-O0",
           "times_ns": [
-            52578254,
-            52728134,
-            53938111,
-            53518498,
-            53447529,
-            53350929,
-            54405204
+            61067891,
+            53687504,
+            54110491,
+            52385337,
+            61490697,
+            54312611,
+            54550549
           ],
+          "build_wall_ns": 11590813052,
           "text_bytes": 3300414,
           "status": "passed",
           "output_sha256": "d7ddeb755a09e6b2b05cd1aa0e3c80ce3ecce1dd9500dca1cbf421b241e91506",
-          "median_ns": 53447529
+          "median_ns": 54312611
         },
         {
           "driver": "gcc",
           "optimization": "-O2",
           "times_ns": [
-            45881195,
-            44802852,
-            46602682,
-            45888694,
-            45398141,
-            47722838,
-            46024534
+            47422868,
+            45160297,
+            46910657,
+            45423596,
+            45012328,
+            46132863,
+            47456505
           ],
+          "build_wall_ns": 21966050065,
           "text_bytes": 2589230,
           "status": "passed",
           "output_sha256": "d7ddeb755a09e6b2b05cd1aa0e3c80ce3ecce1dd9500dca1cbf421b241e91506",
-          "median_ns": 45888694
+          "median_ns": 46132863
         },
         {
           "driver": "clang-14",
           "optimization": "-O0",
           "times_ns": [
-            54867030,
-            53478829,
-            53891112,
-            53928791,
-            54297079,
-            64385322,
-            55950534
+            55437751,
+            62612924,
+            59946681,
+            55736773,
+            53530512,
+            56752713,
+            54000881
           ],
+          "build_wall_ns": 11376349167,
           "text_bytes": 3671678,
           "status": "passed",
           "output_sha256": "d7ddeb755a09e6b2b05cd1aa0e3c80ce3ecce1dd9500dca1cbf421b241e91506",
-          "median_ns": 54297079
+          "median_ns": 55736773
         },
         {
           "driver": "clang-14",
           "optimization": "-O2",
           "times_ns": [
-            45216644,
-            45492533,
-            47897767,
-            46086602,
-            45540698,
-            46976545,
-            47661020
+            45769346,
+            49268109,
+            45917889,
+            45750664,
+            54063955,
+            46538889,
+            47231934
           ],
+          "build_wall_ns": 20147848290,
           "text_bytes": 2701646,
           "status": "passed",
           "output_sha256": "d7ddeb755a09e6b2b05cd1aa0e3c80ce3ecce1dd9500dca1cbf421b241e91506",
-          "median_ns": 46086602
+          "median_ns": 46538889
         },
         {
           "driver": "/compiler",
           "optimization": "-O0",
           "times_ns": [
-            72868646,
-            69944072,
-            70548100,
-            70556477,
-            71292909,
-            69657653,
-            70434129
+            70290730,
+            71206090,
+            70312728,
+            77486386,
+            69506620,
+            69627624,
+            72663197
           ],
-          "text_bytes": 26524286,
+          "build_wall_ns": 31904441129,
+          "text_bytes": 26354638,
           "status": "passed",
           "output_sha256": "d7ddeb755a09e6b2b05cd1aa0e3c80ce3ecce1dd9500dca1cbf421b241e91506",
-          "median_ns": 70548100
+          "median_ns": 70312728
         },
         {
           "driver": "/compiler",
           "optimization": "-O2",
           "times_ns": [
-            69584649,
-            68469353,
-            69222431,
-            70648127,
-            68948899,
-            69726275,
-            68571145
+            63775163,
+            57064801,
+            59883255,
+            62439787,
+            59332820,
+            62257153,
+            62746286
           ],
-          "text_bytes": 26839406,
+          "build_wall_ns": 33827151300,
+          "text_bytes": 23259566,
           "status": "passed",
           "output_sha256": "d7ddeb755a09e6b2b05cd1aa0e3c80ce3ecce1dd9500dca1cbf421b241e91506",
-          "median_ns": 69222431
+          "median_ns": 62257153
         }
       ]
     }

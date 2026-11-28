@@ -1,6 +1,6 @@
 {
-  "compiler_sha256": "1b67b28112f3f8d4321454720958bd597407364093cd97dbaccd120cb3de41a3",
-  "browser_compiler_sha256": "c5beabed63a552abd45ca2328f810981dae5b00117a0361bc58e3e48c9c1dc37",
+  "compiler_sha256": "ff1857fcd7b437e96bc472f2b8cd70a393724c7e0a82ad261d52256cbb635801",
+  "browser_compiler_sha256": "cffb535371be407bd24e9f4026cc0cd4ba2ddf08e46996eb580458502bee8b16",
   "demos": {
     "lua": {
       "source": {
@@ -47,8 +47,8 @@
         "linit.c",
         "lua.c"
       ],
-      "sha256": "192b89416d7d88cbe1915823573118776c17b76e2f67dcfc4b9aed6b6438c6d8",
-      "bytes": 789412
+      "sha256": "b4f98e4a3f95ef26ed20575dfdbceb71cf96c08a9397eae47015dcd075825d92",
+      "bytes": 784086
     },
     "sqlite": {
       "source": {
@@ -66,8 +66,8 @@
         "sqlite3.c",
         "sqlite.c"
       ],
-      "sha256": "10adfda05d567cf631cf65b2a095102362ceb95ab00edeaacb4069b8774c37df",
-      "bytes": 2980722
+      "sha256": "22ba99d5fd3a142f0698b323c6504bb21e63b138f2822f69bad87c9cc5c6668a",
+      "bytes": 2952552
     }
   }
 }

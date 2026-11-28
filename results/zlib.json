@@ -4,11 +4,12 @@
     "url": "https://zlib.net/fossils/zlib-1.3.1.tar.gz",
     "sha256": "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
   },
-  "compiler_sha256": "16c437e8e41e44d704c9b21ab31cc92552561d00e34c5deb45c51e91918d7999",
+  "compiler_sha256": "89212f7efce15cfd67d6f755d169d4bb278e11bbb9fc3b20e5b5c57bd1d52c9a",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82",
   "builds": [
     {
       "driver": "gcc",
+      "optimization": "default",
       "defines": [
         "-DHAVE_UNISTD_H",
         "-DHAVE_STDARG_H"
@@ -105,6 +106,104 @@
     },
     {
       "driver": "/compiler",
+      "optimization": "-O0",
+      "defines": [
+        "-DHAVE_UNISTD_H",
+        "-DHAVE_STDARG_H"
+      ],
+      "objects": [
+        {
+          "source": "adler32.c",
+          "status": "passed"
+        },
+        {
+          "source": "crc32.c",
+          "status": "passed"
+        },
+        {
+          "source": "deflate.c",
+          "status": "passed"
+        },
+        {
+          "source": "infback.c",
+          "status": "passed"
+        },
+        {
+          "source": "inffast.c",
+          "status": "passed"
+        },
+        {
+          "source": "inflate.c",
+          "status": "passed"
+        },
+        {
+          "source": "inftrees.c",
+          "status": "passed"
+        },
+        {
+          "source": "trees.c",
+          "status": "passed"
+        },
+        {
+          "source": "zutil.c",
+          "status": "passed"
+        },
+        {
+          "source": "compress.c",
+          "status": "passed"
+        },
+        {
+          "source": "uncompr.c",
+          "status": "passed"
+        },
+        {
+          "source": "gzclose.c",
+          "status": "passed"
+        },
+        {
+          "source": "gzlib.c",
+          "status": "passed"
+        },
+        {
+          "source": "gzread.c",
+          "status": "passed"
+        },
+        {
+          "source": "gzwrite.c",
+          "status": "passed"
+        },
+        {
+          "source": "test/example.c",
+          "status": "passed"
+        },
+        {
+          "source": "test/minigzip.c",
+          "status": "passed"
+        },
+        {
+          "source": "test/infcover.c",
+          "status": "passed"
+        }
+      ],
+      "tests": [
+        {
+          "name": "example",
+          "status": "passed"
+        },
+        {
+          "name": "minigzip",
+          "status": "passed",
+          "input_sha256": "2bd953aa28c42b900eece6f9f3b5e2a730ef322712ea5b6db2339d63d4d6e1d8"
+        },
+        {
+          "name": "infcover",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "driver": "/compiler",
+      "optimization": "-O2",
       "defines": [
         "-DHAVE_UNISTD_H",
         "-DHAVE_STDARG_H"

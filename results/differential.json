@@ -62,9 +62,9 @@
       "tool": "differential"
     }
   ],
-  "total": 1024,
+  "total": 1025,
   "counts": {
-    "matched": 907,
+    "matched": 908,
     "no oracle checksum": 110,
     "oracle disagreement": 7
   },
@@ -50006,8 +50006,60 @@
       ],
       "source_sha256": "ab80aec3e80c35dbf783ab500734a1744eb34db493f1c0fb629933b9400895e3",
       "status": "no oracle checksum"
+    },
+    {
+      "seed": 20176,
+      "runs": {
+        "gcc -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 86B0BA5E\n",
+          "stderr": ""
+        },
+        "gcc -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 86B0BA5E\n",
+          "stderr": ""
+        },
+        "clang-14 -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 86B0BA5E\n",
+          "stderr": ""
+        },
+        "clang-14 -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 86B0BA5E\n",
+          "stderr": ""
+        },
+        "project -O0": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 86B0BA5E\n",
+          "stderr": ""
+        },
+        "project -O2": {
+          "stage": "executed",
+          "exit": 0,
+          "stdout": "checksum = 86B0BA5E\n",
+          "stderr": ""
+        }
+      },
+      "generator_flags": [
+        "--max-funcs",
+        "5",
+        "--max-block-depth",
+        "3",
+        "--max-expr-complexity",
+        "5"
+      ],
+      "source_sha256": "f9f14595caa5c36840d8cfa76ea255a71d3fa82da4fb63d2d55286d39906429a",
+      "kept_regression": "stack slot shared after register eviction (fixed in the linear-scan allocator)",
+      "status": "matched"
     }
   ],
-  "compiler_sha256": "16c437e8e41e44d704c9b21ab31cc92552561d00e34c5deb45c51e91918d7999",
+  "compiler_sha256": "89212f7efce15cfd67d6f755d169d4bb278e11bbb9fc3b20e5b5c57bd1d52c9a",
   "image": "gcc@sha256:82549aa8f90ada3236a8be70c74543132a76662ef33f0c3271ed802b81584a82"
 }

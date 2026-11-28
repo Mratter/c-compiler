@@ -18,6 +18,12 @@ honoured for the target, or that needs a feature this compiler lacks, counts as 
 and is listed with its reason in the report.
 
 <!-- suites -->
+| Back end | c-testsuite | GCC execute | Project regressions | Report |
+| --- | ---: | ---: | ---: | --- |
+| x86-64, -O0 | 219/220 | 1593/1779 | 29/29 | [x86-64.json](results/x86-64.json) |
+| x86-64, -O2 | 219/220 | 1553/1779 | 29/29 | [x86-64-O2.json](results/x86-64-O2.json) |
+| wasm32, -O0 | 219/220 | 1586/1779 | 29/29 | [wasm32.json](results/wasm32.json) |
+| wasm32, -O2 | 219/220 | 1548/1779 | 29/29 | [wasm32-O2.json](results/wasm32-O2.json) |
 <!-- /suites -->
 
 At -O2 the compiler defines `__OPTIMIZE__`, and some torture tests then expect GCC's
@@ -26,6 +32,26 @@ or inlining. Those cases pass at -O0 and fail at -O2; the table of causes below 
 apart from other failures.
 
 <!-- buckets -->
+| Cause of a GCC execute case not passing | x86-64 -O0 | x86-64 -O2 | wasm32 -O0 | wasm32 -O2 |
+| --- | ---: | ---: | ---: | ---: |
+| assembly input or .x target script | 43 | 43 | 43 | 43 |
+| passes at -O0, fails at -O2 | 0 | 41 | 0 | 39 |
+| other translation rejected | 41 | 41 | 39 | 39 |
+| nested functions or trampolines | 25 | 25 | 26 | 26 |
+| GCC features not implemented (__builtin_apply, return address, decimal float) | 19 | 19 | 19 | 19 |
+| directive or option this harness does not accept | 5 | 5 | 11 | 11 |
+| variably modified types beyond block-scope arrays | 9 | 9 | 9 | 9 |
+| runtime failure (execution failed) | 5 | 5 | 9 | 8 |
+| constant expressions | 8 | 8 | 8 | 8 |
+| attributes | 8 | 8 | 7 | 7 |
+| complex numbers | 8 | 8 | 8 | 8 |
+| __builtin functions | 8 | 8 | 8 | 8 |
+| int128 | 3 | 3 | 3 | 3 |
+| records by value / va_arg records | 2 | 2 | 2 | 2 |
+| needs optimizer (link_error / folded builtins) | 1 | 0 | 0 | 0 |
+| WebAssembly lowering gaps | 0 | 0 | 1 | 1 |
+| GNU inline assembly | 1 | 1 | 0 | 0 |
+| total | 186 | 226 | 193 | 231 |
 <!-- /buckets -->
 
 ## Real programs
@@ -37,6 +63,12 @@ query workload whose results must match the GCC build, and Git's Makefile build 
 its upstream test scripts.
 
 <!-- programs -->
+| Program | GCC reference | This compiler, -O0 | This compiler, -O2 | Report |
+| --- | --- | --- | --- | --- |
+| zlib | 3/3 workloads | 3/3 workloads | 3/3 workloads | [zlib.json](results/zlib.json) |
+| lua | all.lua passed | all.lua passed | all.lua passed | [lua.json](results/lua.json) |
+| sqlite | 6 query groups passed | 6 query groups passed | 6 query groups passed | [sqlite.json](results/sqlite.json) |
+| Git | not built with GCC | 17/17 test scripts | 17/17 test scripts | [git.json](results/git.json) |
 <!-- /programs -->
 
 ## Differential fuzzing
@@ -48,6 +80,13 @@ a regression test (see [PROGRESS.md](PROGRESS.md)). The WebAssembly campaign com
 programs against the x86-64 oracle checksum.
 
 <!-- fuzz -->
+| Campaign | Programs | Matched | Mismatches | No oracle checksum | Oracle disagreement | Other | Raw data |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| check: seeds 1-1024 and 1 kept seed(s), both levels, 4 oracles | 1025 | 908 | 0 | 110 | 7 | 0 | [differential.json](results/differential.json) |
+| campaign: x86-64 at -O0 and -O2, oracles GCC -O0, GCC -O2, Clang -O2, seeds 100001-106000 | 6000 | 5298 | 0 | 698 | 0 | 4 | [native.jsonl](results/fuzz/native.jsonl) |
+| campaign: wasm32 at -O0 and -O2 against the x86-64 oracle checksum, seeds 100001-104399 | 3879 | 3859 | 16 | 0 | 0 | 4 | [wasm.jsonl](results/fuzz/wasm.jsonl) |
+
+Of the 16 wasm32 differences, 15 disappear when GCC rebuilds the program with Csmith's `L` suffixes removed, which gives each constant its wasm32 type ([wasm-ilp32.json](results/fuzz/wasm-ilp32.json), `scripts/fuzz_ilp32.py`).
 <!-- /fuzz -->
 
 ## Performance
@@ -55,7 +94,7 @@ programs against the x86-64 oracle checksum.
 [BENCHMARKS.md](BENCHMARKS.md) is generated from `results/benchmarks.json`. It gives compile
 time, code size and run time for zlib, Lua, SQLite and Git next to GCC and Clang at -O0 and
 -O2, and the effect of disabling each SSA pass on each program. This compiler's -O2 code is
-smaller and faster than its -O0 code, and several times slower than GCC -O0.
+smaller and faster than its -O0 code on all four programs. Against GCC -O0 it is close on zlib, somewhat slower on SQLite and Git, and several times slower on the Lua interpreter loop; GCC -O2 is faster on every program.
 
 ## Limits
 
