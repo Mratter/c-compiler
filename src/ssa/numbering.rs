@@ -91,6 +91,8 @@ impl Ssa<'_> {
                 };
                 let op = match i.op {
                     Op::Frame(_) | Op::Symbol(_) => i.op.clone(),
+                    Op::FloatBinary(op, f, x, y) => Op::FloatBinary(op, f, root(x), root(y)),
+                    Op::FloatCast(a, b, x) => Op::FloatCast(a, b, root(x)),
                     Op::Convert(x) => Op::Convert(root(x)),
                     Op::Unary(op, x) => Op::Unary(op, root(x)),
                     Op::Binary(op, ty, x, y) => {

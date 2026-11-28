@@ -27,6 +27,11 @@ fn evaluate(inst: &Instruction<'_>, facts: &[Fact]) -> Fact {
         | Op::Load(_)
         | Op::Store(..)
         | Op::Opaque(_)
+        | Op::Call(_)
+        | Op::String(_)
+        | Op::Copy(_)
+        | Op::FloatBinary(..)
+        | Op::FloatCast(..)
         | Op::Reload(_) => return Varying,
         Op::Convert(v) => match facts[v] {
             Constant(n) => n,

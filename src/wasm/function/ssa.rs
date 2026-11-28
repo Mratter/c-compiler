@@ -123,7 +123,8 @@ impl Body<'_> {
                             .map(|p| if extended(&p.ty) { 2 } else { 1 })
                             .sum::<usize>();
                     self.get(p);
-                    self.from_abi(&ty)?;
+                    let declared = self.func.params.iter().find(|p| p.offset == off).unwrap().ty.clone();
+                    self.from_abi(&declared)?;
                 }
                 Op::Reload(off) => {
                     self.local_addr(off);
@@ -158,6 +159,7 @@ impl Body<'_> {
                     }
                     match opaque.kind {
                         OpaqueKind::Value(e) => {
+                            // Floating expressions leave their bits as i64, like integers.
                             self.expr(e)?;
                             if crate::ssa::scalar(&e.ty().decay()).is_some() {
                                 self.normalize(i.ty);
@@ -207,6 +209,52 @@ impl Body<'_> {
                     self.integer_op(op, t.unsigned, &ty)?;
                 }
                 Op::Global(_) => unreachable!("only expression regions read globals by name"),
+                Op::Call(_) => unreachable!("wasm32 calls stay opaque"),
+                Op::FloatBinary(op, f, x, y) => {
+                    let fty = Type::Float(f);
+                    a.get(self, x);
+                    self.to_abi(&fty)?;
+                    a.get(self, y);
+                    self.to_abi(&fty)?;
+                    let (code, cmp) = match op {
+                        "+" => (0x92, false),
+                        "-" => (0x93, false),
+                        "*" => (0x94, false),
+                        "/" => (0x95, false),
+                        "==" => (0x5b, true),
+                        "!=" => (0x5c, true),
+                        "<" => (0x5d, true),
+                        ">" => (0x5e, true),
+                        "<=" => (0x5f, true),
+                        ">=" => (0x60, true),
+                        _ => return Err("invalid float operator".into()),
+                    };
+                    let double = if cmp { 6 } else { 14 };
+                    self.code.push(code + if f == crate::float::Float::Double { double } else { 0 });
+                    if cmp {
+                        self.code.push(0xad);
+                    } else {
+                        self.from_abi(&fty)?;
+                    }
+                }
+                Op::FloatCast(from, to, x) => {
+                    a.get(self, x);
+                    self.cast(&from.ty(), &to.ty())?;
+                }
+                Op::String(s) => {
+                    self.address(ir.strings[s])?;
+                    self.code.push(0xad);
+                }
+                Op::Copy(index) => {
+                    let (d, s, size) = ir.copies[index];
+                    a.get(self, d);
+                    self.code.push(0xa7);
+                    a.get(self, s);
+                    self.code.push(0xa7);
+                    self.i32(size);
+                    self.copy();
+                    continue;
+                }
             }
             match dst {
                 Some(dst) => self.set(dst),

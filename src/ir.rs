@@ -6,6 +6,21 @@ use std::collections::HashMap;
 
 pub type Value = usize;
 
+// The C type of a scalar SSA value. Floating values are held as their bits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Scalar {
+    Int(Integer),
+    Float(crate::float::Float),
+}
+impl Scalar {
+    pub fn ty(self) -> Type {
+        match self {
+            Self::Int(i) => Type::Integer(i),
+            Self::Float(f) => Type::Float(f),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Op<'a> {
     Constant(u64),
@@ -23,6 +38,16 @@ pub enum Op<'a> {
     Store(Value, Value),
     // Code from the direct generator, by index in the opaque table.
     Opaque(usize),
+    // A call with integer and pointer arguments, by index in the call table.
+    Call(usize),
+    // The address of a string literal, by index in the string table.
+    String(usize),
+    // Copies a record between two addresses, by index in the copy table.
+    Copy(usize),
+    // Arithmetic or a comparison on floating bits; comparisons give an int.
+    FloatBinary(&'a str, crate::float::Float, Value, Value),
+    // A conversion that involves a floating type.
+    FloatCast(Scalar, Scalar, Value),
     // Reads a promoted local back from its frame slot after opaque code wrote it.
     Reload(usize),
 }
@@ -30,8 +55,8 @@ pub enum Op<'a> {
 impl Op<'_> {
     pub fn inputs(&self) -> impl Iterator<Item = Value> {
         let pair = match *self {
-            Op::Convert(a) | Op::Unary(_, a) | Op::Load(a) => [Some(a), None],
-            Op::Binary(_, _, a, b) | Op::Store(a, b) => [Some(a), Some(b)],
+            Op::Convert(a) | Op::Unary(_, a) | Op::Load(a) | Op::FloatCast(_, _, a) => [Some(a), None],
+            Op::Binary(_, _, a, b) | Op::Store(a, b) | Op::FloatBinary(_, _, a, b) => [Some(a), Some(b)],
             _ => [None, None],
         };
         pair.into_iter().flatten()

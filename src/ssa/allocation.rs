@@ -135,7 +135,7 @@ impl Analysis {
             pos += 1;
             for &v in &ir.blocks[b].code {
                 at[v] = pos;
-                if matches!(&ir.defs[v], Def::Inst(Instruction { op: Op::Opaque(_), .. })) {
+                if matches!(&ir.defs[v], Def::Inst(Instruction { op: Op::Opaque(_) | Op::Call(_), .. })) {
                     clobbers.push(pos);
                 }
                 pos += 1;

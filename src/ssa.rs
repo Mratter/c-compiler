@@ -11,9 +11,10 @@ mod analysis;
 mod numbering;
 use crate::{
     ast::{Expr, Local, Type},
+    float::Float,
     flow::{Action, End, Graph},
     integer::{Integer, Rank},
-    ir::{Instruction, Op, Value},
+    ir::{Instruction, Op, Scalar, Value},
     parser::{Function, InitialValue, Stmt},
 };
 pub use allocation::Pools;
@@ -81,6 +82,21 @@ pub struct Opaque<'a> {
     pub spills: Vec<(usize, Value, Integer)>,
 }
 
+#[derive(Debug)]
+pub enum Callee<'a> {
+    Direct(&'a str),
+    Indirect(Value),
+}
+
+#[derive(Debug)]
+pub struct Call<'a> {
+    pub callee: Callee<'a>,
+    pub args: Vec<Value>,
+    // For each argument, its floating type if it travels in a vector register.
+    pub floats: Vec<Option<Float>>,
+    pub result: &'a Type,
+}
+
 #[derive(Default)]
 pub struct Block {
     pub phis: Vec<Value>,
@@ -97,6 +113,10 @@ pub struct Ssa<'a> {
     pub blocks: Vec<Block>,
     pub entry: usize,
     pub opaques: Vec<Opaque<'a>>,
+    pub calls: Vec<Call<'a>>,
+    pub strings: Vec<&'a Expr>,
+    // Record copies: destination address, source address, size in bytes.
+    pub copies: Vec<(Value, Value, usize)>,
     // Global objects and functions named by Symbol instructions.
     pub symbols: Vec<&'a Expr>,
     // Frame offsets of promoted locals and parameters.
@@ -109,6 +129,8 @@ pub struct Ssa<'a> {
 pub const WORD: Integer = Integer::new(Rank::Long, true);
 const SIGNED_WORD: Integer = Integer::new(Rank::Long, false);
 
+// The SSA type of a value: integers keep their type, pointers are words, and
+// float and double hold their bits zero-extended to 64 bits.
 pub fn scalar(t: &Type) -> Option<Integer> {
     if t.qualifiers().volatile {
         return None;
@@ -116,7 +138,28 @@ pub fn scalar(t: &Type) -> Option<Integer> {
     match t.bare() {
         Type::Integer(i) => Some(*i),
         Type::Pointer(_) => Some(WORD),
+        Type::Float(Float::Single) => Some(Integer::new(Rank::Int, true)),
+        Type::Float(Float::Double) => Some(Integer::new(Rank::LongLong, true)),
         _ => None,
+    }
+}
+fn kind(t: &Type) -> Option<Scalar> {
+    scalar(t)?;
+    Some(match t.bare() {
+        Type::Float(f) => Scalar::Float(*f),
+        _ => Scalar::Int(scalar(t)?),
+    })
+}
+fn floating(t: &Type) -> Option<Float> {
+    match kind(&t.clone().decay())? {
+        Scalar::Float(f) => Some(f),
+        Scalar::Int(_) => None,
+    }
+}
+fn one(f: Float) -> u64 {
+    match f {
+        Float::Single => 1.0f32.to_bits() as u64,
+        _ => 1.0f64.to_bits(),
     }
 }
 
@@ -300,6 +343,9 @@ impl<'a> Ssa<'a> {
             defs: vec![],
             types: vec![],
             opaques: vec![],
+            calls: vec![],
+            strings: vec![],
+            copies: vec![],
             symbols: vec![],
             promoted,
             pending: vec![],
@@ -325,6 +371,15 @@ impl<'a> Ssa<'a> {
                             }
                             let v = ir.expr(&mut b, &init.expr)?;
                             ir.write(b, var.offset, scalar(&var.ty)?, v);
+                        } else if let [init] = *values
+                            && init.bits.is_none()
+                            && init.offset == 0
+                            && let Some(ty) = scalar(&var.ty)
+                        {
+                            let a = ir.inst(b, Op::Frame(var.offset), WORD);
+                            let v = ir.expr(&mut b, &init.expr)?;
+                            let v = ir.inst(b, Op::Convert(v), ty);
+                            ir.inst(b, Op::Store(a, v), ty);
                         } else {
                             ir.opaque(&mut b, OpaqueKind::Init(var, values), Integer::INT);
                         }
@@ -373,6 +428,15 @@ impl<'a> Ssa<'a> {
     pub fn inputs(&self, op: &Op<'_>) -> Vec<Value> {
         match op {
             Op::Opaque(i) => self.opaques[*i].spills.iter().map(|s| s.1).collect(),
+            Op::Copy(i) => vec![self.copies[*i].0, self.copies[*i].1],
+            Op::Call(i) => {
+                let call = &self.calls[*i];
+                let mut inputs = call.args.clone();
+                if let Callee::Indirect(v) = call.callee {
+                    inputs.push(v);
+                }
+                inputs
+            }
             op => op.inputs().collect(),
         }
     }
@@ -381,7 +445,7 @@ impl<'a> Ssa<'a> {
         matches!(
             &self.defs[v],
             Def::Inst(Instruction {
-                op: Op::Store(..) | Op::Opaque(_),
+                op: Op::Store(..) | Op::Opaque(_) | Op::Call(_) | Op::Copy(_),
                 ..
             })
         )
@@ -490,6 +554,21 @@ impl<'a> Ssa<'a> {
                 self.effect(b, r)
             }
             _ if scalar(&e.ty().decay()).is_some() || e.ty() == Type::Void => self.expr(b, e).map(|_| ()),
+            // Record assignment between memory objects copies their bytes.
+            Expr::Assign(target, value)
+                if matches!(target.ty().bare(), Type::Record(_))
+                    && !target.ty().qualifiers().volatile
+                    && !value.ty().qualifiers().volatile
+                    && self.plain(target)
+                    && self.plain(value)
+                    && target.ty().size() <= 256 =>
+            {
+                let d = self.address(b, target)?;
+                let s = self.address(b, value)?;
+                self.copies.push((d, s, target.ty().size()));
+                self.inst(*b, Op::Copy(self.copies.len() - 1), Integer::INT);
+                Some(())
+            }
             _ => {
                 self.opaque(b, OpaqueKind::Value(e), Integer::INT);
                 Some(())
@@ -499,6 +578,11 @@ impl<'a> Ssa<'a> {
 
     // A branch condition: any nonzero scalar is true.
     fn condition(&mut self, b: &mut usize, e: &'a Expr) -> Option<Value> {
+        if let Some(f) = floating(&e.ty()) {
+            let v = self.expr(b, e)?;
+            let zero = self.constant(*b, 0, self.types[v]);
+            return Some(self.inst(*b, Op::FloatBinary("!=", f, v, zero), Integer::INT));
+        }
         if matches!(e.ty().bare(), Type::Float(_)) {
             return Some(self.opaque(b, OpaqueKind::Truth(e), Integer::INT));
         }
@@ -531,6 +615,10 @@ impl<'a> Ssa<'a> {
         Some(match e {
             Expr::Local(l) if !self.promoted.contains(&l.offset) => self.inst(*b, Op::Frame(l.offset), WORD),
             Expr::Global(..) | Expr::Function(..) => self.symbol(*b, e),
+            Expr::StringLiteral(..) => {
+                self.strings.push(e);
+                self.inst(*b, Op::String(self.strings.len() - 1), WORD)
+            }
             Expr::Deref(p, _) => self.expr(b, p)?,
             Expr::Member(base, field) if field.offset == 0 => self.address(b, base)?,
             Expr::Member(base, field) => {
@@ -555,10 +643,48 @@ impl<'a> Ssa<'a> {
         scalar(&e.ty()).is_some() && self.plain(e)
     }
 
+    // Calls the x86-64 code generator makes itself: integer and pointer
+    // arguments in registers, an integer, pointer or void result.
+    fn call(&mut self, b: &mut usize, e: &'a Expr) -> Option<Option<Value>> {
+        let Expr::Call(callee, args, result, None) = e else {
+            return Some(None);
+        };
+        let floats: Vec<Option<Float>> = args.iter().map(|(_, t)| floating(t)).collect();
+        let sse = floats.iter().flatten().count();
+        let native = crate::target::Target::current() == crate::target::Target::X86
+            && args.len() - sse <= 6
+            && sse <= 8
+            && args.iter().all(|(_, t)| scalar(t).is_some())
+            && (*result == Type::Void || scalar(result).is_some())
+            && !matches!(&**callee, Expr::Function(n, _) if n == "alloca");
+        if !native {
+            return Some(None);
+        }
+        let callee = match &**callee {
+            Expr::Function(name, _) => Callee::Direct(name),
+            other => Callee::Indirect(self.expr(b, other)?),
+        };
+        let mut values = Vec::new();
+        for (arg, _) in args {
+            values.push(self.expr(b, arg)?);
+        }
+        let index = self.calls.len();
+        self.calls.push(Call {
+            callee,
+            args: values,
+            floats,
+            result,
+        });
+        Some(Some(self.inst(*b, Op::Call(index), scalar(result).unwrap_or(Integer::INT))))
+    }
+
     fn expr(&mut self, b: &mut usize, e: &'a Expr) -> Option<Value> {
+        if let Some(v) = self.call(b, e)? {
+            return Some(v);
+        }
         let et = e.ty();
         if matches!(et.bare(), Type::Array(..) | Type::Function(_))
-            && (self.plain(e) || matches!(e, Expr::Function(..)))
+            && (self.plain(e) || matches!(e, Expr::Function(..) | Expr::StringLiteral(..)))
         {
             return self.address(b, e);
         }
@@ -603,7 +729,30 @@ impl<'a> Ssa<'a> {
                 Op::Load(self.address(b, e)?)
             }
             Expr::Address(lv) => return self.address(b, lv),
-            Expr::Cast(x, _) if operand(x) => Op::Convert(self.expr(b, x)?),
+            Expr::Cast(x, to) if operand(x) => {
+                let (from, to) = (kind(&x.ty().decay())?, kind(to)?);
+                let v = self.expr(b, x)?;
+                match (from, to) {
+                    (Scalar::Int(_), Scalar::Int(_)) => Op::Convert(v),
+                    (a, c) if a == c => Op::Convert(v),
+                    _ => Op::FloatCast(from, to, v),
+                }
+            }
+            Expr::Unary(op, x) if let Some(f) = floating(&x.ty()) => {
+                let v = self.expr(b, x)?;
+                match op.as_str() {
+                    "+" => Op::Convert(v),
+                    "-" => {
+                        let sign = self.constant(*b, if f == Float::Single { 1 << 31 } else { 1 << 63 }, ty);
+                        Op::Binary("^", ty, v, sign)
+                    }
+                    "!" => {
+                        let zero = self.constant(*b, 0, self.types[v]);
+                        Op::FloatBinary("==", f, v, zero)
+                    }
+                    _ => return None,
+                }
+            }
             Expr::Unary(op, x) if operand(x) => Op::Unary(op, self.expr(b, x)?),
             Expr::Binary(op, l, r) if matches!(op.as_str(), "&&" | "||") => {
                 let left = self.truth(b, l)?;
@@ -616,6 +765,10 @@ impl<'a> Ssa<'a> {
                 } else {
                     self.join(b, left, Integer::INT, &mut keep, &mut rest)
                 };
+            }
+            Expr::Binary(op, l, r) if let Some(f) = floating(&l.ty()) => {
+                let x = self.expr(b, l)?;
+                Op::FloatBinary(op, f, x, self.expr(b, r)?)
             }
             Expr::Binary(op, l, r) if operand(l) && operand(r) => {
                 let lt = scalar(&l.ty().decay())?;
@@ -673,9 +826,10 @@ impl<'a> Ssa<'a> {
                 increment,
                 post,
             } => {
+                let float = floating(&target.ty());
                 let step = match target.ty().decay() {
                     Type::Pointer(elem) => elem.size() as u64,
-                    _ => 1,
+                    _ => float.map_or(1, one),
                 };
                 let local = match &**target {
                     Expr::Local(l) if self.promoted.contains(&l.offset) => Some(l.offset),
@@ -692,7 +846,11 @@ impl<'a> Ssa<'a> {
                     }
                 };
                 let one = self.constant(*b, step, ty);
-                let sum = self.inst(*b, Op::Binary(if *increment { "+" } else { "-" }, ty, old, one), ty);
+                let sign = if *increment { "+" } else { "-" };
+                let sum = match float {
+                    Some(f) => self.inst(*b, Op::FloatBinary(sign, f, old, one), ty),
+                    None => self.inst(*b, Op::Binary(sign, ty, old, one), ty),
+                };
                 let new = match (address, local) {
                     (Some(a), _) => {
                         let v = self.inst(*b, Op::Convert(sum), ty);
@@ -776,6 +934,21 @@ pub fn describe(functions: &[Function], disabled: Disabled) -> String {
             }
             writeln!(out, "    {:?} -> {:?}", block.exit.as_ref().unwrap(), a.edges[b]).unwrap();
         }
+        for (i, o) in ir.opaques.iter().enumerate() {
+            let what = match &o.kind {
+                OpaqueKind::Value(e) => format!("value {} {:?}", variant(e), e.ty()),
+                OpaqueKind::Address(e) => format!("address {}", variant(e)),
+                OpaqueKind::Truth(e) => format!("truth {}", variant(e)),
+                OpaqueKind::Init(l, _) => format!("init {:?}", l.ty),
+            };
+            writeln!(out, "  opaque {i}: {what}, {} spills", o.spills.len()).unwrap();
+        }
     }
     out
+}
+
+// The constructor name of an expression, for describing opaque code.
+fn variant(e: &Expr) -> String {
+    let debug = format!("{e:?}");
+    debug.split(['(', ' ', '{']).next().unwrap_or_default().to_string()
 }

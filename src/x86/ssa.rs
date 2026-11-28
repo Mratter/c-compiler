@@ -537,6 +537,24 @@ impl Emitter {
                         }
                     }
                     Op::Symbol(s) => self.address(ir.symbols[s]),
+                    Op::String(s) => self.address(ir.strings[s]),
+                    Op::Copy(index) => {
+                        let (d, s, size) = ir.copies[index];
+                        let d = a.operand(self, d);
+                        let s = a.operand(self, s);
+                        writeln!(self.asm, "  mov r11, {}\n  mov rcx, {}", text(&d), text(&s)).unwrap();
+                        let mut k = 0;
+                        for (width, word, reg) in
+                            [(8, "QWORD", "rax"), (4, "DWORD", "eax"), (2, "WORD", "ax"), (1, "BYTE", "al")]
+                        {
+                            while size - k >= width {
+                                writeln!(self.asm, "  mov {reg}, {word} PTR [rcx+{k}]\n  mov {word} PTR [r11+{k}], {reg}")
+                                    .unwrap();
+                                k += width;
+                            }
+                        }
+                        continue;
+                    }
                     Op::Load(p) => {
                         let address = self.address_of(&a, &folded, p);
                         self.load_into(&target, &address, i.ty);
@@ -624,6 +642,73 @@ impl Emitter {
                         }
                     }
                     Op::Global(_) => unreachable!("only expression regions read globals by name"),
+                    Op::FloatBinary(op, f, x, y) => {
+                        let x = a.operand(self, x);
+                        let y = a.operand(self, y);
+                        writeln!(self.asm, "  mov rax, {}\n  mov rcx, {}", text(&x), text(&y)).unwrap();
+                        self.float_binary(op, f);
+                        self.convert(&ty);
+                    }
+                    Op::FloatCast(from, to, x) => {
+                        let x = a.operand(self, x);
+                        writeln!(self.asm, "  mov rax, {}", text(&x)).unwrap();
+                        self.scalar_cast(&from.ty(), &to.ty());
+                        self.convert(&ty);
+                    }
+                    Op::Call(index) => {
+                        let call = &ir.calls[index];
+                        if let crate::ssa::Callee::Indirect(f) = call.callee {
+                            let f = a.operand(self, f);
+                            writeln!(self.asm, "  mov r11, {}", text(&f)).unwrap();
+                        }
+                        // Vector registers first: filling them reads general
+                        // registers that the integer moves below may overwrite.
+                        let mut sse = 0;
+                        let mut integers = vec![];
+                        for (&x, float) in call.args.iter().zip(&call.floats) {
+                            let x = a.operand(self, x);
+                            if float.is_some() {
+                                match x {
+                                    Imm(_) => writeln!(self.asm, "  mov rax, {}\n  movq xmm{sse}, rax", text(&x)).unwrap(),
+                                    _ => writeln!(self.asm, "  movq xmm{sse}, {}", text(&x)).unwrap(),
+                                }
+                                sse += 1;
+                            } else {
+                                integers.push(x);
+                            }
+                        }
+                        let mut moves: Vec<(String, &str)> = integers
+                            .iter()
+                            .zip(ARGUMENTS)
+                            .map(|(x, r)| (text(x), r))
+                            .filter(|(s, r)| s != r)
+                            .collect();
+                        while let Some(k) = moves.iter().position(|(_, d)| moves.iter().all(|(s, _)| s != d)) {
+                            let (s, d) = moves.remove(k);
+                            writeln!(self.asm, "  mov {d}, {s}").unwrap();
+                        }
+                        for (s, _) in &moves {
+                            writeln!(self.asm, "  push {s}").unwrap();
+                        }
+                        for (_, d) in moves.iter().rev() {
+                            writeln!(self.asm, "  pop {d}").unwrap();
+                        }
+                        // al counts the vector registers for a variadic callee.
+                        writeln!(self.asm, "  mov eax, {sse}").unwrap();
+                        match call.callee {
+                            crate::ssa::Callee::Direct(name) => {
+                                writeln!(self.asm, ".att_syntax prefix\n  call {name}\n.intel_syntax noprefix").unwrap()
+                            }
+                            crate::ssa::Callee::Indirect(_) => self.line("call r11"),
+                        }
+                        match call.result.bare() {
+                            Type::Integer(i) if i.rank == Rank::Bool => self.line("movzx eax, al"),
+                            Type::Float(crate::float::Float::Single) => self.line("movd eax, xmm0"),
+                            Type::Float(_) => self.line("movq rax, xmm0"),
+                            _ => {}
+                        }
+                        self.convert(call.result);
+                    }
                 }
                 if let Some(slot) = a.slots[v] {
                     let dst = self.location(slot);
@@ -634,6 +719,9 @@ impl Emitter {
                 if let Some(v) = v {
                     let value = a.operand(self, *v);
                     writeln!(self.asm, "  mov rax, {}", text(&value)).unwrap();
+                    if matches!(self.result.bare(), Type::Float(_)) {
+                        self.line("movq xmm0, rax");
+                    }
                 } else {
                     self.line("xor eax, eax");
                 }
