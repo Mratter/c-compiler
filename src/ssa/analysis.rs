@@ -57,6 +57,7 @@ fn evaluate(inst: &Instruction<'_>, facts: &[Fact]) -> Fact {
 pub struct Analysis {
     pub facts: Vec<Fact>,
     pub edges: Vec<BTreeSet<usize>>,
+    #[allow(dead_code)]
     pub reachable: Vec<bool>,
     pub alias: Vec<Value>,
     pub live: BTreeSet<Value>,

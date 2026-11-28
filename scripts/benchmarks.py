@@ -15,6 +15,10 @@ import zipfile
 import differential
 import programs
 
+# Timings use the optimized build of this compiler when the check provides one;
+# the test suites keep the debug build with its overflow checks.
+PROJECT = "/compiler-release" if Path("/compiler-release").exists() else "/compiler"
+
 
 def inputs(name, archive, root, repo):
     if name == "sqlite":
@@ -47,29 +51,41 @@ def benchmark(name, archive, repo, includes, env):
         sources, flags, libs, args, data = inputs(name,archive,root,repo)
         rows=[]
         binaries=[]
-        for driver in ("gcc","clang-14","/compiler"):
-            for level in ("-O0","-O2"):
-                row = dict(driver=driver,optimization=level,times_ns=[])
-                rows.append(row)
-                work=root/(Path(driver).name+level)
-                work.mkdir()
-                def build(source):
-                    return programs.build_object(driver,source,work/(source.stem+".o"),work,flags,
-                                                 includes,source.name,level,env)
-                with ThreadPoolExecutor(max_workers=4) as pool:
-                    objects=list(pool.map(build,sources))
-                failed=[o for o in objects if o["status"]!="passed"]
-                if failed:
-                    row.update(status="build failed", failures=failed)
-                    continue
-                binary=work/"program"
-                linked=programs.invoke(["gcc","-o",binary,*(s.stem+".o" for s in sources),*libs],work)
-                if linked.returncode:
-                    row.update(programs.failure("link",linked,work))
-                    continue
-                size=subprocess.check_output(["size","-A",binary],text=True)
-                row["text_bytes"]=int(re.search(r"^\.text\s+(\d+)",size,re.M)[1])
-                binaries.append((row,binary))
+        # Each project build with one SSA pass disabled measures that pass.
+        configurations=[(d,l,None) for d in ("gcc","clang-14","/compiler") for l in ("-O0","-O2")]
+        configurations+=[("/compiler","-O2",p) for p in ("constants","copies","numbering","dead","registers")]
+        for driver,level,disabled in configurations:
+            row = dict(driver=driver,optimization=level,times_ns=[])
+            extra=[]
+            if disabled:
+                row["disabled_pass"]=disabled
+                extra=["--disable-ssa="+disabled]
+            rows.append(row)
+            work=root/(Path(driver).name+level+(disabled or ""))
+            work.mkdir()
+            def build(source):
+                start=time.perf_counter_ns()
+                actual=PROJECT if driver=="/compiler" else driver
+                built=programs.build_object(actual,source,work/(source.stem+".o"),work,extra+flags,
+                                            includes,source.name,level,env)
+                built["compile_ns"]=time.perf_counter_ns()-start
+                return built
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                objects=list(pool.map(build,sources))
+            # The sum over objects does not depend on how builds overlap.
+            row["compile_ns"]=sum(o.pop("compile_ns") for o in objects)
+            failed=[o for o in objects if o["status"]!="passed"]
+            if failed:
+                row.update(status="build failed", failures=failed)
+                continue
+            binary=work/"program"
+            linked=programs.invoke(["gcc","-o",binary,*(s.stem+".o" for s in sources),*libs],work)
+            if linked.returncode:
+                row.update(programs.failure("link",linked,work))
+                continue
+            size=subprocess.check_output(["size","-A",binary],text=True)
+            row["text_bytes"]=int(re.search(r"^\.text\s+(\d+)",size,re.M)[1])
+            binaries.append((row,binary))
 
         return time_programs(name,root,rows,binaries,args,data)
 
@@ -132,9 +148,13 @@ def git_benchmark(archive, includes, env):
                     cc="python3 /repo/scripts/git_cc.py" if driver=="/compiler" else driver
                     options=["COMPUTE_HEADER_DEPENDENCIES=no","NO_GETTEXT=YesPlease","NO_TCLTK=YesPlease",
                              "CC="+cc,"CFLAGS="+level]
+                    start=time.perf_counter_ns()
                     build=subprocess.run(["make","-j4",*options,"git"],cwd=source,
-                                         env=dict(env,PROJECT_CC=driver,PROJECT_C_INCLUDE=os.pathsep.join(p[2:] for p in includes)),
+                                         env=dict(env,PROJECT_CC=PROJECT if driver=="/compiler" else driver,
+                                                  PROJECT_C_INCLUDE=os.pathsep.join(p[2:] for p in includes)),
                                          capture_output=True,timeout=2400)
+                    # Git builds with four parallel jobs, so this is wall-clock time.
+                    row["build_wall_ns"]=time.perf_counter_ns()-start
                     if build.returncode:
                         row.update(programs.failure("build",build,source))
                         continue

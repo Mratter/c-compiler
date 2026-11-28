@@ -37,7 +37,25 @@ def programs(level, names):
         print("git", r["stages"], [(t["script"], t["status"]) for t in r["tests"]], flush=True)
 
 
+def bench(names):
+    import benchmarks
+    import differential
+    gcc_headers = subprocess.check_output(["gcc", "-print-file-name=include"], text=True).strip()
+    flags = ["-I" + d for d in (gcc_headers, "/usr/include/x86_64-linux-gnu", "/usr/include")]
+    pins = json.loads((REPO / "scripts/sources.json").read_text())
+    prefixes = {"zlib": "zlib-", "lua": "lua-5", "sqlite": "sqlite-amalgamation"}
+    with differential.oracle_tools(suites.ARCHIVES, [p for p in pins if p.get("tool") == "differential"]) as (_, env):
+        for name in names:
+            pin = next(p for p in pins if p["file"].startswith(prefixes[name]) and "-tests" not in p["file"])
+            for r in benchmarks.benchmark(name, suites.ARCHIVES / pin["file"], REPO, flags, env):
+                print(name, r["driver"], r["optimization"], r.get("disabled_pass", ""), r.get("status"),
+                      round(r.get("median_ns", 0) / 1e6, 2), r.get("text_bytes"), round(r.get("compile_ns", 0) / 1e9, 2),
+                      flush=True)
+
+
 def main():
+    if sys.argv[1] == "bench":
+        return bench(sys.argv[2:])
     if sys.argv[1] == "programs":
         return programs(sys.argv[2], sys.argv[3:])
     level = sys.argv[1]

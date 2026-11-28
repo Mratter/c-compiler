@@ -30,6 +30,7 @@ impl Pools {
     }
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub struct Allocation {
     pub order: Vec<usize>,
     pub slots: Vec<Option<Location>>,
@@ -41,6 +42,7 @@ pub struct Allocation {
     hi: Vec<usize>,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 impl Allocation {
     // Pairs of values whose intervals overlap but share a location.
     pub fn conflicts(&self) -> Vec<(Value, Value)> {
