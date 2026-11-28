@@ -36,9 +36,8 @@ impl Subobject {
                     .with_layout(|l| l.fields.get(n).cloned())
                     .flatten()
                     .ok_or("no such record member")?;
-                if matches!(f.ty, Type::Array(_, None)) {
-                    return Err("initializing flexible array member unsupported".into());
-                }
+                // A GNU static initializer may give a flexible array member
+                // elements; the object grows to hold them.
                 (f.ty, f.offset, f.bits)
             }
             _ => return Err("initializer designates a scalar subobject".into()),
@@ -240,6 +239,8 @@ impl Parser<'_> {
         let mut stack = Vec::new();
         let mut extent = 0;
         loop {
+            // A GNU range designator [a ... b] as the last designator.
+            let mut range = None;
             if matches!(self.peek(), "." | "[") {
                 stack.clear();
                 while matches!(self.peek(), "." | "[") {
@@ -260,24 +261,85 @@ impl Parser<'_> {
                             return Err("index designator requires an array".into());
                         }
                         let n = crate::constant::integer(&self.expression(1)?)?;
+                        let n = usize::try_from(n).map_err(|_| "array index out of range")?;
+                        range = None;
+                        if self.take("...") {
+                            let m = crate::constant::integer(&self.expression(1)?)?;
+                            let m = usize::try_from(m).map_err(|_| "array index out of range")?;
+                            if m < n {
+                                return Err("empty index range in initializer".into());
+                            }
+                            range = Some((n, m));
+                        }
                         self.expect("]")?;
-                        stack.push(
-                            parent.child(
-                                usize::try_from(n).map_err(|_| "array index out of range")?,
-                            )?,
-                        );
+                        stack.push(parent.child(n)?);
                     }
                 }
                 self.expect("=")?;
+                if let Some((n, m)) = range {
+                    // Every element of the range gets the same initializer.
+                    let start = self.tokens;
+                    let parent = if stack.len() > 1 {
+                        stack[stack.len() - 2].clone()
+                    } else {
+                        root.clone()
+                    };
+                    let depth = stack.len();
+                    for k in n..m {
+                        self.tokens = start;
+                        stack.truncate(depth - 1);
+                        stack.push(parent.child(k)?);
+                        extent = self.fill(root, values, &mut stack, extent)?;
+                    }
+                    self.tokens = start;
+                    stack.truncate(depth - 1);
+                    stack.push(parent.child(m)?);
+                }
             } else if stack.is_empty() {
                 if extent != 0 {
                     return Err("too many initializers".into());
                 }
                 stack.push(root.child(0)?);
             }
-            extent = extent.max(stack[0].path.last().unwrap() + 1);
-            values.select(root, &stack);
+            extent = self.fill(root, values, &mut stack, extent)?;
+            if self.peek() != "," || self.tokens.get(1) == Some(&"}") {
+                break;
+            }
+            self.expect(",")?;
+            if !matches!(self.peek(), "." | "[") {
+                Subobject::next(root, &mut stack)?;
+            }
+        }
+        Ok(extent)
+    }
+
+    // Initialize the subobject at the top of the designator stack.
+    fn fill(
+        &mut self,
+        root: &Subobject,
+        values: &mut Values,
+        stack: &mut Vec<Subobject>,
+        extent: usize,
+    ) -> Result<usize, String> {
+        {
+            let extent = extent.max(stack[0].path.last().unwrap() + 1);
+            values.select(root, stack);
             let mut item = stack.last().unwrap().clone();
+            // With elided braces, a string literal initializes the first
+            // character array it reaches through nested aggregates.
+            if crate::literal::is_string(self.peek()) && item.aggregate() && !item.string_array() {
+                let mut probe = item.clone();
+                let mut path = Vec::new();
+                while probe.aggregate() && !probe.string_array() {
+                    probe = probe.child(0)?;
+                    path.push(probe.clone());
+                }
+                if probe.string_array() {
+                    stack.extend(path);
+                    values.select(root, &stack);
+                    item = probe;
+                }
+            }
             if self.peek() == "{" || item.string_array() && crate::literal::is_string(self.peek()) {
                 values.clear(&item.path);
                 self.initialize_object(&item, values)?;
@@ -297,14 +359,7 @@ impl Parser<'_> {
                 }
                 values.put(&item, expr.cast(item.ty.clone().unqualified()));
             }
-            if self.peek() != "," || self.tokens.get(1) == Some(&"}") {
-                break;
-            }
-            self.expect(",")?;
-            if !matches!(self.peek(), "." | "[") {
-                Subobject::next(root, &mut stack)?;
-            }
+            Ok(extent)
         }
-        Ok(extent)
     }
 }

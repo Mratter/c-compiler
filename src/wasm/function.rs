@@ -22,7 +22,13 @@ struct Body<'a> {
     jump_state: Option<(usize, usize)>,
     jump_sites: usize,
     label_blocks: std::collections::HashMap<usize, usize>,
+    // Inside a statement expression, the graph's exit block leaves the nested
+    // dispatch loop instead of returning from the function.
+    nested: bool,
 }
+
+// The program counter value that ends a nested dispatch loop.
+const LEAVE: usize = i32::MAX as usize;
 
 pub(super) fn emit(
     f: &Function,
@@ -44,6 +50,7 @@ pub(super) fn emit(
         jump_state: None,
         jump_sites: 0,
         label_blocks: Default::default(),
+        nested: false,
     };
     if optimize && let Some(ir) = crate::ssa::Ssa::build(f) {
         b.ssa_body(&ir, disabled)?;
@@ -160,6 +167,11 @@ impl Body<'_> {
             self.code.push(0x0b);
             return Ok(());
         }
+        if self.nested && lo == 0 {
+            self.i32(LEAVE);
+            self.set(self.pc);
+            return Ok(());
+        }
         let block = &g.blocks[lo];
         for a in &block.actions {
             match a {
@@ -229,6 +241,32 @@ impl Body<'_> {
         }
         Ok(())
     }
+    // A statement expression gets its own control-flow graph and dispatch loop
+    // over a fresh program counter. Its result is evaluated after the loop.
+    fn statement_expression(&mut self, body: &[crate::parser::Stmt], result: Option<&Expr>) -> Result<(), String> {
+        let graph = Graph::build_slice(body);
+        let saved = (self.pc, self.nested, std::mem::take(&mut self.label_blocks));
+        self.pc = self.local(I32);
+        self.nested = true;
+        self.label_blocks = graph.label_blocks();
+        self.i32(graph.resolve(graph.entry)?);
+        self.set(self.pc);
+        self.code.extend([0x03, 0x40]);
+        let outcome = self.dispatch(&graph, 0, graph.blocks.len());
+        self.get(self.pc);
+        self.i32(LEAVE);
+        self.code.extend([0x47, 0x0d, 0x00, 0x0b]);
+        (self.pc, self.nested, self.label_blocks) = saved;
+        outcome?;
+        match result {
+            Some(e) => self.expr(e),
+            None => {
+                self.i64(0);
+                Ok(())
+            }
+        }
+    }
+
     fn to_abi(&mut self, t: &Type) -> Result<(), String> {
         match value_type(t)? {
             I32 => self.code.push(0xa7),
@@ -908,7 +946,8 @@ impl Body<'_> {
                 self.get(v);
                 self.load(t)?;
             }
-            Expr::Statements(..) => return Err("statement expressions on wasm32".into()),
+            Expr::Statements(body, result) => self.statement_expression(body, result.as_deref())?,
+
         }
         Ok(())
     }

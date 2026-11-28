@@ -32,14 +32,18 @@ pub struct Graph<'a> {
 }
 
 impl<'a> Graph<'a> {
+    // Block 0 is the fall-through exit of the statement list.
     pub fn build(stmt: &'a Stmt) -> Self {
+        Self::build_slice(std::slice::from_ref(stmt))
+    }
+    pub fn build_slice(stmts: &'a [Stmt]) -> Self {
         let mut g = Self {
             blocks: Vec::new(),
             entry: Target::Block(0),
             labels: HashMap::new(),
         };
         let exit = g.block(None, End::Return(None));
-        g.entry = g.lower(stmt, exit);
+        g.entry = stmts.iter().rev().fold(exit, |cont, s| g.lower(s, cont));
         g
     }
     // The block of every label, for label values.

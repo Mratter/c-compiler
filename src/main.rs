@@ -229,7 +229,15 @@ fn run() -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
-    match run() {
+    // The parser and code generators recurse on nested expressions. Real sources
+    // such as Lua nest deeply enough to overflow a 1 MB Windows main stack.
+    let result = std::thread::Builder::new()
+        .stack_size(256 << 20)
+        .spawn(run)
+        .map_err(|e| e.to_string())
+        .and_then(|t| t.join().map_err(|_| "compiler thread panicked".to_string()))
+        .and_then(|r| r);
+    match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
             eprintln!("{message}");

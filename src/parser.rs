@@ -64,6 +64,8 @@ pub struct Data {
 }
 pub struct Object {
     pub align: usize,
+    // Storage beyond the type's size, for initialized flexible array members.
+    pub extent: usize,
     pub ty: Type,
     pub internal: bool,
     pub defined: bool,
@@ -1026,6 +1028,7 @@ impl<'a> Parser<'a> {
         let attrs = self.attrs.clone();
         let obj = self.globals.entry(name.clone()).or_insert_with(|| Object {
             align: 0,
+            extent: 0,
             ty: ty.clone(),
             internal,
             defined: false,
@@ -1054,6 +1057,10 @@ impl<'a> Parser<'a> {
             let obj = self.globals.get_mut(&name).unwrap();
             if obj.value.is_some() {
                 return Err(format!("duplicate definition of '{name}'"));
+            }
+            let end = data.iter().map(|d| d.offset + d.width).max().unwrap_or(0);
+            if end > ty.size() {
+                obj.extent = end;
             }
             obj.ty = ty.clone();
             obj.value = Some(data);
@@ -1113,6 +1120,7 @@ impl<'a> Parser<'a> {
                 name.clone(),
                 Object {
                     align: 0,
+                    extent: 0,
                     ty: ty.clone(),
                     internal: true,
                     defined: true,
@@ -1266,6 +1274,11 @@ impl<'a> Parser<'a> {
                     let var = self.declare(name, ty.clone())?;
                     if self.take("=") {
                         let entries = self.initializer(&mut ty)?;
+                        if entries.iter().any(|e| {
+                            e.offset >= ty.size() || e.bits.is_none() && e.offset + e.ty.size() > ty.size()
+                        }) {
+                            return Err("non-static initialization of a flexible array member".into());
+                        }
                         items.push(Stmt::Initialize(var, entries));
                     }
                 }
@@ -1764,6 +1777,11 @@ impl<'a> Parser<'a> {
                 return Err("cast to array type".into());
             }
             let arg = self.prefix()?;
+            if matches!(ty.bare(), Type::Record(_)) && ty.bare() == arg.ty().bare() {
+                // GNU C: a cast to the operand's own record type yields its value.
+                let nothing = Expr::Cast(Box::new(Expr::Int(0, Integer::INT)), Type::Void);
+                return Ok(Expr::Comma(Box::new(nothing), Box::new(arg)));
+            }
             if ty != Type::Void && !(ty.scalar() && arg.ty().decay().scalar()) {
                 return Err("cast from void".into());
             }
@@ -1962,6 +1980,7 @@ impl<'a> Parser<'a> {
                 .entry(symbol.clone())
                 .or_insert_with(|| Object {
                     align: 0,
+                    extent: 0,
                     ty: ty.clone(),
                     internal: true,
                     defined: true,

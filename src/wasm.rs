@@ -282,7 +282,7 @@ pub fn emit(
                 if m.globals.contains_key(&name) {
                     return Err(format!("multiple definitions of '{name}'"));
                 }
-                let addr = m.allocate(obj.ty.size(), obj.ty.align().max(obj.align))?;
+                let addr = m.allocate(obj.ty.size().max(obj.extent), obj.ty.align().max(obj.align))?;
                 m.globals.insert(name, addr);
             }
         }

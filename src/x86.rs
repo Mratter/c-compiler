@@ -95,8 +95,8 @@ pub fn emit(unit: &Unit, optimize: bool, disabled: crate::ssa::Disabled) -> Resu
             }
             cursor = data.offset + data.width;
         }
-        if obj.ty.size() > cursor {
-            writeln!(out.asm, "  .zero {}", obj.ty.size() - cursor).unwrap();
+        if obj.ty.size().max(obj.extent) > cursor {
+            writeln!(out.asm, "  .zero {}", obj.ty.size().max(obj.extent) - cursor).unwrap();
         }
         writeln!(out.asm, ".size {name}, .-{name}").unwrap();
     }

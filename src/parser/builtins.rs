@@ -497,6 +497,22 @@ impl Parser<'_> {
         Ok(Some(seq(steps, result.cast(Type::Integer(Integer::INT)))))
     }
 
+    // C type compatibility, ignoring top-level qualifiers.
+    fn compatible(a: &Type, b: &Type) -> bool {
+        let (a, b) = (a.clone().unqualified(), b.clone().unqualified());
+        match (&a, &b) {
+            (Type::Enumeration(i, _), Type::Enumeration(j, _)) => i == j,
+            (Type::Enumeration(..), other) | (other, Type::Enumeration(..)) => {
+                let underlying = if matches!(a, Type::Enumeration(..)) { a.bare() } else { b.bare() };
+                underlying == other
+            }
+            (Type::Array(x, n), Type::Array(y, m)) => {
+                Self::compatible(x, y) && (n == m || n.is_none() || m.is_none())
+            }
+            _ => a == b,
+        }
+    }
+
     fn classify(ty: &Type) -> u64 {
         match ty {
             Type::Void => 0,
@@ -557,7 +573,7 @@ impl Parser<'_> {
                     types.push(self.declarator(base, true)?.ty.unqualified());
                     self.expect(if i == 0 { "," } else { ")" })?;
                 }
-                let same = types[0].bare() == types[1].bare();
+                let same = Self::compatible(&types[0], &types[1]);
                 return Ok(Some(Expr::Int(u64::from(same), Integer::INT)));
             }
             "choose_expr" => {

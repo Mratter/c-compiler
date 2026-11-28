@@ -7,7 +7,7 @@ int main(void) {
     Node local = chain[1];
     union value v = {0x1234};
     Node *p = chain;
-    if (sizeof(Node) != 24 || sizeof(v) != 8 || sizeof(chain) != 48) return 1;
+    if (sizeof(Node) != (sizeof(void *) == 8 ? 24 : 16) || sizeof(v) != 8 || sizeof(chain) != 2 * sizeof(Node)) return 1;
     p->next = &local;
     p->next->samples[2] = 91;
     if (local.tag != 'B' || local.samples[0] != 5 || local.samples[1]) return 2;
