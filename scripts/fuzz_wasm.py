@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main(compiler, sysroot, fuzz, jobs=2):
-    fuzz = Path(fuzz)
+    fuzz = Path(fuzz).resolve()
+    compiler = Path(compiler).resolve()
     includes = ["-I" + str(ROOT / "include"), "-I" + str(wasm_runtime.prepare(Path(sysroot))),
                 "-I" + str(fuzz / "csmith-include")]
     log = fuzz / "wasm.jsonl"
